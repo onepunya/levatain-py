@@ -64,8 +64,8 @@ async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: 
         raise MyEditError("File audio kosong", 400)
 
     ext = Path(filename).suffix.lstrip(".").lower() or "mp3"
-    aes_key = AESGCM.generate_key(bit_length=256)
-    aesgcm = AESGCM(aes_key)
+    raw_key = AESGCM.generate_key(bit_length=256)
+    aesgcm = AESGCM(raw_key)
     public_key = serialization.load_der_public_key(base64.b64decode(PUBLIC_KEY_B64))
 
     last_ts = 0
@@ -95,12 +95,12 @@ async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: 
 
         ts = next_ts()
         # Sesi myedit butuh receipt + key terenkripsi (sama seperti MD).
-        raw_key = aesgcm_key = AESGCM.generate_key(bit_length=256)
+        # Satu kunci dipakai untuk receipt, s_token, dan URL sesi.
         receipt_plain = json.dumps(
             {"product": "MyEdit", "version": "3.9.0", "versiontype": "3.9.0", "platform": "web"},
             separators=(",", ":"),
         ).encode("utf-8")
-        receipt = AESGCM(raw_key).encrypt(_gcm_nonce(ts), receipt_plain, None)
+        receipt = aesgcm.encrypt(_gcm_nonce(ts), receipt_plain, None)
         encrypted_key = public_key.encrypt(
             raw_key,
             asym_padding.OAEP(mgf=asym_padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None),
@@ -124,7 +124,7 @@ async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: 
         if not session.get("s_token") or session.get("s_id") is None:
             raise MyEditError("Respons sesi tidak lengkap", 502)
 
-        token = AESGCM(raw_key).decrypt(_gcm_nonce(ts), base64.b64decode(session["s_token"]), None).decode("utf-8")
+        token = aesgcm.decrypt(_gcm_nonce(ts), base64.b64decode(session["s_token"]), None).decode("utf-8")
         sid = int(session["s_id"])
         media_id = session.get("mediaId")
 

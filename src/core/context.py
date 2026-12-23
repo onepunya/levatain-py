@@ -76,24 +76,50 @@ class Context:
         found = media_message(self.raw, wanted)
         if not found:
             return None
+
+        candidates = [found]
+        stanza = (self.quoted or {}).get("stanzaId") if isinstance(self.quoted, dict) else None
         if found.get("source") == "quoted" or not media_has_source(found["media"]):
             from src.wa.sock import cached_media_message
 
-            stanza = (self.quoted or {}).get("stanzaId") if isinstance(self.quoted, dict) else None
             if stanza:
                 cached = cached_media_message(self.chat, stanza, wanted)
-                if cached and media_has_source(cached["media"]):
-                    found = cached
-        if not media_has_source(found["media"]):
-            return None
-        data = await self.sock.client.download_any(as_media_message(found["type"], found["media"]))
-        mimetype = getattr(found["media"], "mimetype", "") or ""
-        return {
-            "buffer": data,
-            "type": found["type"],
-            "media": found["media"],
-            "mimetype": mimetype,
-        }
+                if cached:
+                    candidates.insert(0, cached)
+
+        last_error = None
+        for item in candidates:
+            try:
+                data = await self.sock.client.download_any(as_media_message(item["type"], item["media"]))
+            except Exception as exc:
+                last_error = exc
+                continue
+            if not data:
+                last_error = RuntimeError("media kosong")
+                continue
+            mimetype = getattr(item["media"], "mimetype", "") or ""
+            return {
+                "buffer": data,
+                "type": item["type"],
+                "media": item["media"],
+                "mimetype": mimetype,
+            }
+
+        # Terakhir: coba unduh wrapper quoted apa adanya (view-once V1/V2).
+        raw_quoted = (self.quoted or {}).get("raw", {}).get("message") if isinstance(self.quoted, dict) else None
+        if raw_quoted is not None and raw_quoted.ListFields():
+            try:
+                data = await self.sock.client.download_any(raw_quoted)
+            except Exception as exc:
+                last_error = exc
+            else:
+                if data:
+                    return {"buffer": data, "type": found["type"], "media": found["media"], "mimetype": ""}
+        if last_error is not None:
+            from src.util.logger import logger
+
+            logger.debug(f"[ctx.download] gagal: {last_error}")
+        return None
 
     async def get_media(self, *types) -> dict | None:
         return await self.download(*types)

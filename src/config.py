@@ -1,5 +1,4 @@
 import os
-import uuid
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -47,32 +46,6 @@ def _extras(name: str, extra: str) -> str:
     return os.environ.get(name + extra) or (os.environ.get(f"{name}_1", "") if extra == "" else "")
 
 
-def _deepseek_accounts() -> tuple[dict, ...]:
-    accounts: list[dict] = []
-    seen: set[str] = set()
-    for suffix in ("", "_1", "_2", "_3", "_4", "_5"):
-        token = (
-            os.environ.get("DEEPSEEK_TOKEN" + suffix)
-            or (os.environ.get("DEEPSEEK_TOKEN_1", "") if suffix == "" else "")
-            or (os.environ.get("DEEPSEEK_TOKEN", "") if suffix == "_1" else "")
-        ).strip()
-        if not token or token in seen:
-            continue
-        seen.add(token)
-        accounts.append(
-            {
-                "name": f"deepseek-web-{len(accounts) + 1}",
-                "token": token,
-                "cookie": (os.environ.get("DEEPSEEK_COOKIE" + suffix) or "").strip(),
-                "device_id": (os.environ.get("DEEPSEEK_DEVICE_ID" + suffix) or "").strip() or str(uuid.uuid4()),
-                "shumei_id": (os.environ.get("DEEPSEEK_SHUMEI_ID" + suffix) or "").strip(),
-                "hif_dliq": (os.environ.get("DEEPSEEK_HIF_DLIQ" + suffix) or "").strip(),
-                "hif_leim": (os.environ.get("DEEPSEEK_HIF_LEIM" + suffix) or "").strip(),
-            }
-        )
-    return tuple(accounts)
-
-
 @dataclass(frozen=True)
 class Settings:
     base_dir: Path
@@ -111,14 +84,6 @@ class Settings:
     gemini_api_key: str
     gemini_model: str
     gemini_push_id: str
-    deepseek_accounts: tuple[dict, ...]
-    deepseek_api_key: str
-    deepseek_api_base: str
-    deepseek_api_model: str
-    deepseek_thinking: bool
-    deepseek_search: bool
-    deepseek_delete_session: bool
-    deepseek_timeout_ms: int
     agent_max_steps: int
     agent_timeout_ms: int
     agent_max_steps_user: int
@@ -214,7 +179,7 @@ def load_settings(base_dir: Path = BASE_DIR) -> Settings:
         bot_triggers=tuple(w.strip() for w in _text("BOT_TRIGGERS", "lev,levatain,leva").split(",") if w.strip()),
         sticker_pack=_text("STICKER_PACK", _text("BOT_NAME", "Levatain-MD")),
         sticker_author=_text("STICKER_AUTHOR", _text("BOT_PERSONA", "Levatain")),
-        repo_url=_text("BOT_REPO_URL", "https://github.com/onepunya/levatain-md.git"),
+        repo_url=_text("BOT_REPO_URL", "https://github.com/onepunya/levatain-py.git"),
         community_url=_text("BOT_COMMUNITY_URL", "https://bit.ly/4xcwdXq"),
         link=_text("BOT_LINK", "https://levatain-wabot.edgeone.app/"),
         thumb=_text(
@@ -247,14 +212,6 @@ def load_settings(base_dir: Path = BASE_DIR) -> Settings:
         gemini_api_key=_text("GEMINI_API_KEY"),
         gemini_model=_text("GEMINI_MODEL", "gemini-2.5-flash"),
         gemini_push_id=_text("GEMINI_PUSH_ID", "feeds/mcudyrk2a4khkz"),
-        deepseek_accounts=_deepseek_accounts(),
-        deepseek_api_key=_text("DEEPSEEK_API_KEY"),
-        deepseek_api_base=_text("DEEPSEEK_API_BASE", "https://api.deepseek.com"),
-        deepseek_api_model=_text("DEEPSEEK_API_MODEL", "deepseek-chat"),
-        deepseek_thinking=_text("DEEPSEEK_THINKING", "false") == "true",
-        deepseek_search=_text("DEEPSEEK_SEARCH", "false") == "true",
-        deepseek_delete_session=_text("DEEPSEEK_DELETE_SESSION", "true") != "false",
-        deepseek_timeout_ms=max(15000, _int("DEEPSEEK_TIMEOUT_MS", 90000)),
         agent_max_steps=max(1, _int("AGENT_MAX_STEPS", 8) or 8),
         agent_timeout_ms=max(10000, _int("AGENT_TIMEOUT_MS", 300000) or 300000),
         agent_max_steps_user=max(1, _int("AGENT_MAX_STEPS_USER", 4) or 4),

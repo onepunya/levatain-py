@@ -11,9 +11,12 @@ async def run(sock, ctx):
             caption = format_gempa(g)
             url = shakemap_url(g)
             if url:
-                await send_remote_media(sock, ctx.chat, url, "image", caption, quoted=ctx.raw)
-            else:
-                await ctx.reply(caption)
+                try:
+                    await send_remote_media(sock, ctx.chat, url, "image", caption, quoted=ctx.raw)
+                    return
+                except Exception:
+                    pass
+            await ctx.reply(caption)
         except Exception as exc:
             await ctx.reply(msg("fail.bmkg", {"msg": exc}))
         return

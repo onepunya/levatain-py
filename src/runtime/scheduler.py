@@ -4,7 +4,8 @@ from src.storage.db import load_db, save_db
 from src.util.logger import logger
 from src.util.utils import fetch_json
 
-AUTOGEMPA_URL = "https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json"
+AUTOGEMPA_URL = "https://www.bmkg.go.id/publik/gempa"
+TEWS_URL = "https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json"
 WATCH_INTERVAL = 3 * 60
 _tasks: list[asyncio.Task] = []
 
@@ -34,7 +35,7 @@ def shakemap_url(g: dict) -> str | None:
 BMKG_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/137.0.0.0 Mobile Safari/537.36",
-    "Accept": "application/json, text/plain, */*",
+    "Accept": "application/json",
     "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
     "Referer": "https://www.bmkg.go.id/",
     "Origin": "https://www.bmkg.go.id",
@@ -44,7 +45,7 @@ BMKG_HEADERS = {
 async def fetch_gempa() -> dict:
     """Ambil gempa terbaru. www.bmkg.go.id/data sering 403, jadi pakai endpoint TEWS."""
     last_error = None
-    for url in (AUTOGEMPA_URL, "https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json"):
+    for url in (AUTOGEMPA_URL, TEWS_URL):
         try:
             data = await fetch_json(url, {"timeout": 20000, "headers": BMKG_HEADERS})
         except Exception as exc:

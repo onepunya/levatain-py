@@ -141,13 +141,29 @@ async def _send_audio_sticker(sock, jid, audio_buf: bytes, visual_buf: bytes):
         raise RuntimeError("build_sticker_message tidak mengisi stickerMessage")
     if not audio_msg.HasField("audioMessage"):
         raise RuntimeError("build_audio_message tidak mengisi audioMessage")
-    try:
-        sticker_msg.stickerMessage.audioMessage.CopyFrom(audio_msg.audioMessage)
-    except AttributeError:
-        sticker_msg.stickerMessage.mimetype = "image/webp"
-    sticker_msg.stickerMessage.mimetype = "image/webp"
+
+    # WA hanya memutar audio pada sticker bila dikirim lewat field 134
+    # (audioStickerMessage / FutureProofMessage), sama seperti versi MD.
+    from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import FutureProofMessage, Message
+
+    sticker = sticker_msg.stickerMessage
+    sticker.mimetype = "image/webp"
+    sticker.audioMessage.CopyFrom(audio_msg.audioMessage)
+
+    audio_key = bytes(sticker.audioMessage.mediaKey)
+    sticker_key = bytes(sticker.mediaKey)
+    if audio_key:
+        domain = sticker.audioMessage.contextInfo.mediaDomainInfo
+        domain.mediaKeyDomain = 1
+        domain.mediaKey = audio_key
+    if sticker_key:
+        domain = sticker.contextInfo.mediaDomainInfo
+        domain.mediaKeyDomain = 1
+        domain.mediaKey = sticker_key
+
+    payload = Message(audioStickerMessage=FutureProofMessage(message=Message(stickerMessage=sticker)))
     target = to_jid(jid)
-    return await client.send_message(target, sticker_msg)
+    return await client.send_message(target, payload)
 
 
 async def run(sock, ctx):

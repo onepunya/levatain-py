@@ -70,7 +70,6 @@ async def main():
         bot_mode="public",
         plugins_dir=ROOT / "plugins",
         gemini_api_key="",
-        deepseek_api_key="",
         dashboard_password="",
     )
     set_config(settings)

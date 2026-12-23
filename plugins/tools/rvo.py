@@ -3,9 +3,6 @@ from src.wa.messages import msg
 
 
 async def run(sock, ctx):
-    if not ctx.quoted:
-        await ctx.reply(msg("need.viewonce"))
-        return
     try:
         media = await ctx.download("image", "video", "audio")
         if not media:
