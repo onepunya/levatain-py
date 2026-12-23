@@ -73,15 +73,22 @@ class Context:
 
     async def download(self, *types) -> dict | None:
         wanted = types or ("image", "video", "audio", "sticker", "document")
+        from src.wa.sock import cached_media_message
+
+        info = context_info(self.raw)
         found = media_message(self.raw, wanted)
+        stanza = getattr(info, "stanzaID", "") if info is not None else ""
+        if not stanza and isinstance(self.quoted, dict):
+            stanza = self.quoted.get("stanzaId") or ""
+        # WA kadang mengirim quotedMessage kosong untuk view-once.
+        # Isi asli tetap ada di cache pesan, jadi pakai stanzaID.
+        if not found and stanza:
+            found = cached_media_message(self.chat, stanza, wanted)
         if not found:
             return None
 
         candidates = [found]
-        stanza = (self.quoted or {}).get("stanzaId") if isinstance(self.quoted, dict) else None
         if found.get("source") == "quoted" or not media_has_source(found["media"]):
-            from src.wa.sock import cached_media_message
-
             if stanza:
                 cached = cached_media_message(self.chat, stanza, wanted)
                 if cached:

@@ -100,7 +100,7 @@ async def on_message(sock, event) -> None:
         source = event.Info.MessageSource
         if source.IsFromMe:
             return
-        chat = str(source.Chat)
+        chat = jid_to_string(source.Chat)
         message_id = event.Info.ID
         stamp = int(getattr(event.Info, "Timestamp", 0) or 0)
         if stamp > 10**11:  # neonize mengirim milidetik

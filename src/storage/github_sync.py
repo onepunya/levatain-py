@@ -11,7 +11,7 @@ from src.util.logger import logger
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = ("plugins", "src", "tests")
-ROOT_FILES = ("index.py", "magic.py", "requirements.txt", "README.md", ".env.example", ".gitignore")
+ROOT_FILES = ("LICENSE", "index.py", "magic.py", "requirements.txt", "README.md", ".env.example", ".gitignore")
 SUFFIXES = {".py", ".html", ".md", ".txt", ".css", ".js", ".json"}
 
 

@@ -5,6 +5,7 @@ import asyncio
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 import httpx
@@ -30,6 +31,9 @@ DEFAULT_VOICES = (
 
 class VoiceError(RuntimeError):
     pass
+
+
+_naga_blocked_until = 0.0
 
 
 def _naga_key() -> str:
@@ -97,7 +101,11 @@ async def generate_voice_note(text: str, voice: str | None = None) -> bytes:
     # Match MD: generic Naga voices use configured Speechma voice; custom voice IDs pass through.
     speechma_voice = settings.speechma_voice if chosen in ("Shimmer", "bella", None, "") else chosen
     try:
-        from src.api.speechma import SpeechmaError, synthesize
+        from src.api.speechma import SpeechmaError, _captcha_key, synthesize
+
+        # Tanpa solver CAPTCHA, Speechma pasti gagal: jangan buang 5 percobaan.
+        if not (shutil.which("tesseract") or _captcha_key()):
+            raise RuntimeError("tidak ada solver CAPTCHA")
 
         timeout_ms = max(1000, int(os.environ.get("SPEECHMA_TIMEOUT_MS", "55000")))
         try:
@@ -114,11 +122,15 @@ async def generate_voice_note(text: str, voice: str | None = None) -> bytes:
         chosen = "Nova"
     elif low not in {v.lower() for v in DEFAULT_VOICES}:
         pass
-    try:
-        return await naga_tts(text, chosen)
-    except VoiceError as exc:
-        logger.warn(f"[tts] Naga failed ({exc}), falling back to ElevenLabs...")
-        return await elevenlabs(text)
+    global _naga_blocked_until
+    if time.monotonic() >= _naga_blocked_until:
+        try:
+            return await naga_tts(text, chosen)
+        except VoiceError as exc:
+            if "credit" in str(exc).lower():
+                _naga_blocked_until = time.monotonic() + 3600
+            logger.warn(f"[tts] Naga failed ({exc}), falling back to ElevenLabs...")
+    return await elevenlabs(text)
 
 
 async def elevenlabs(text: str, voice: str = "bella", pitch: float = 0, speed: float = 0.9) -> bytes:
@@ -133,6 +145,10 @@ async def elevenlabs(text: str, voice: str = "bella", pitch: float = 0, speed: f
         raise VoiceError(f"ElevenLabs error: {response.status_code}")
     if len(response.content) < 100:
         raise VoiceError("ElevenLabs returned empty/invalid audio.")
+    ctype = response.headers.get("content-type", "")
+    if "json" in ctype or "text/" in ctype:
+        raise VoiceError(f"Termai membalas bukan audio: {response.text[:150]}")
+    logger.info(f"[tts] Termai OK {len(response.content)}B {ctype}")
     return response.content
 
 
@@ -148,7 +164,7 @@ def to_voice_note_opus(mp3_or_audio: bytes) -> bytes:
             dst = Path(tmp) / "out.ogg"
             src.write_bytes(mp3_or_audio)
             subprocess.run(
-                [ffmpeg, "-y", "-i", str(src), "-c:a", "libopus", "-b:a", "48k", "-vbr", "on", str(dst)],
+                [ffmpeg, "-y", "-i", str(src), "-vn", "-ac", "1", "-ar", "48000", "-c:a", "libopus", "-b:a", "48k", "-vbr", "on", str(dst)],
                 check=True,
                 capture_output=True,
                 timeout=60,
