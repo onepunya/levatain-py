@@ -61,7 +61,7 @@ async def _delayed_expire(sock, group_id: str, user_key: str, delay: float) -> N
 async def start_captcha(sock, group_id: str, user_jid, group: dict) -> None:
     a = random_int(1, 10)
     b = random_int(1, 10)
-    key = jid_to_string(user_jid)
+    key = str(user_jid)
     until = time.time() * 1000 + CAPTCHA_TIMEOUT
     group.setdefault("captchaPending", {})[key] = {"answer": str(a + b), "until": until}
     await save_db()
@@ -78,7 +78,7 @@ async def start_captcha(sock, group_id: str, user_jid, group: dict) -> None:
 async def handle_captcha_answer(sock, event, body: str) -> bool:
     source = event.Info.MessageSource
     from_key = jid_to_string(source.Chat)
-    user_key = jid_to_string(source.Sender)
+    user_key = str(source.Sender)
     db = await load_db()
     group = db.get("groups", {}).get(from_key)
     pending = (group or {}).get("captchaPending", {}).get(user_key)
@@ -160,7 +160,7 @@ async def participants_update(sock, event) -> None:
     try:
         for action, jids in (("add", event.Join), ("remove", event.Leave), ("promote", event.Promote), ("demote", event.Demote)):
             for user_jid in jids:
-                user_key = jid_to_string(user_jid)
+                user_key = str(user_jid)
                 number = jid_number(user_key)
                 if action == "add":
                     if is_blacklisted(user_key, group):

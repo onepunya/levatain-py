@@ -87,17 +87,12 @@ async def handler(sock, event) -> None:
     for bad in ("null", "undefined"):
         db["users"].pop(bad, None)
         db["groups"].pop(bad, None)
-    if identity["lid"]:
-        # Data lama tersimpan sebagai <lid>@s.whatsapp.net akibat bug konversi JID.
-        merge_alternate_user(db, primary_id, identity["lid"].replace("@lid", "@s.whatsapp.net"))
     merge_alternate_user(db, primary_id, identity["alt_id"])
     ensure_user(db, primary_id, event)
     if identity["jid"]:
         db["users"][primary_id]["jid"] = identity["jid"]
     if identity["lid"]:
         db["users"][primary_id]["lid"] = identity["lid"]
-    if event.Info.Pushname:
-        db["users"][primary_id]["pushname"] = event.Info.Pushname
     if is_group:
         ensure_group(db, from_key)
 
@@ -201,9 +196,6 @@ async def handler(sock, event) -> None:
                 return
             if group.get("antimedia") and await groupGuards.enforce_media(sock, ctx, _is_media(event), is_bot_admin):
                 return
-        guards = [k for k in ("antilink", "antispam", "antitoxic", "antitagsw", "antiforward", "antimedia") if group.get(k)]
-        if guards and (is_owner or is_admin or not is_bot_admin):
-            logger.info(f"[guard] aktif={guards} owner={is_owner} admin={is_admin} botAdmin={is_bot_admin}")
         await process_afk(sock, ctx, group)
 
     if not is_owner and body and is_target(ctx.sender_ids) and not (is_cmd and command in plugins):

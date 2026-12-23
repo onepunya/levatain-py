@@ -10,7 +10,6 @@ from src.config import config_ref
 from src.core.identity import mentions_bot
 from src.util.logger import logger
 from src.wa.messages import msg
-from src.wa.progress import ProgressMessage
 from src.wa.rich import detect_device, send_lang_picker
 
 _last: dict[str, float] = {}
@@ -138,23 +137,19 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
     }
     if not ctx.is_owner:
         tool_ctx["step_budget"] = _steps_left(ctx.primary_id)
-    progress = None
-    if ctx.settings.ai_progress:
-        progress = await ProgressMessage(sock, ctx.chat, quoted=ctx.raw).start("💭 _Thinking..._")
+    progress = {}
 
-    async def notify(steps, running=()):
-        if progress is None:
+    async def notify(steps):
+        if not ctx.settings.ai_progress or not ctx.is_owner:
             return
-        rows = [f"{'✅' if s['ok'] else '❌'} {s.get('label') or s['command']}" for s in steps[-8:]]
-        rows += [f"⏳ {name}" for name in running]
-        status = "_Running tools..._" if running else "_Thinking..._"
-        await progress.update("\n".join([f"🧠 *{ctx.settings.bot_persona}* {status}", *rows]), force=True)
-
-    async def finish(text):
-        if progress is None:
-            await ctx.reply(text)
+        rows = "\n".join(f"{'🟢' if s['ok'] else '🔴'} {s['command']}" for s in steps)
+        content = {"text": f"🧠 *{ctx.settings.bot_persona} bekerja...*\n{rows}"}
+        if progress.get("id"):
+            content["edit"] = progress["id"]
+            await sock.send_message(ctx.chat, content)
         else:
-            await progress.done(text)
+            sent = await sock.send_message(ctx.chat, content)
+            progress["id"] = getattr(sent, "ID", None)
 
     stop_typing = asyncio.Event()
 
@@ -172,12 +167,6 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
     typer = asyncio.create_task(keep_typing())
     try:
         result, steps = await run_agent_loop(text, history, user, tool_ctx, notify)
-    except Exception:
-        if progress is not None:
-            await progress.fail("Something went wrong. Please try again.")
-            logger.exception("[AI] agent loop failed")
-            return
-        raise
     finally:
         stop_typing.set()
         typer.cancel()
@@ -188,22 +177,13 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
     command = result["command"].lower()
     if command == "reset_memory":
         await memory.clear_history(ctx.primary_id)
-        await finish(result["message"] or "🧹 Memori obrolan dihapus.")
+        await ctx.reply(result["message"] or "🧹 Memori obrolan dihapus.")
         return
     if command != "chat":
-        if progress is not None:
-            await progress.done(result.get("preReply") or f"⚙️ _Executing .{command}..._")
-        elif result.get("preReply"):
+        if result.get("preReply"):
             await ctx.reply(result["preReply"])
         await ctx.typing()
-        try:
-            await dispatch_plugin(sock, ctx, command, result.get("args", ""), tool_ctx["tainted"])
-        except Exception as exc:
-            logger.error(f"[AI dispatch] {command}: {type(exc).__name__}: {exc}")
-            await finish(f"❌ Failed to execute .{command}")
-            return
-        if progress is not None and not result.get("preReply"):
-            await progress.done(f"✅ _Executed .{command}_")
+        await dispatch_plugin(sock, ctx, command, result.get("args", ""), tool_ctx["tainted"])
         await memory.add_messages(
             ctx.primary_id,
             {"role": "user", "content": text},
@@ -214,7 +194,7 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
     if result["message"] and result["message"] not in chunks:
         chunks.append(result["message"])
     if not chunks:
-        await finish("⚠️ AI tidak memberi jawaban.")
+        await ctx.reply("⚠️ AI tidak memberi jawaban.")
         return
     answer = "\n\n".join(chunks)
     if not result.get("error"):
@@ -228,9 +208,8 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
 
             audio, mime = await generate_ptt(answer)
             await ctx.reply({"audio": audio, "ptt": True, "mimetype": mime})
-            if progress is not None:
-                await progress.done("🎙️ _Voice reply_")
             return
         except Exception as exc:
             logger.warn(f"[AI voice] fallback teks: {exc}")
-    await finish(answer)
+    for chunk in chunks:
+        await ctx.reply(chunk)

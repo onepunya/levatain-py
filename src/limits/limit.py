@@ -39,6 +39,7 @@ FEATURE_COST = {
     "speedup": 1.5,
     "8d": 1.5,
     "gempa": 0.5,
+    "rvo": 1.0,
     "ttprofile": 1.5,
     "impostor": 2.0,
     "pesawat": 2.0,

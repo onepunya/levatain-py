@@ -78,7 +78,7 @@ async def intent(text: str, history: list, user: dict, scratch: list) -> dict:
         f"LANGUAGE: {language} Routing command harus paham input Indonesia maupun Inggris.",
         "VISION: gambar terlampir langsung; lihat dan jawab sendiri." if user.get("images") else "",
         f"AVAILABLE COMMANDS:\n{command_list(owner)}",
-        f"AGENT TOOLS (active now; the bot executes them from your JSON \"command\"/\"args\", they are not native functions):\n{tools_prompt(owner)}",
+        f"AGENT TOOLS:\n{tools_prompt(owner)}",
         "RULES:\n" + _prompt("rules"),
         _prompt("rules-tools"),
         _prompt("rules-exec") if owner else "",

@@ -125,12 +125,12 @@ class AisongMakerClient:
 
     async def ensure_session(self, min_credit: int = 10, force_new: bool = False, on_status=None) -> dict:
         """Pastikan ada sesi valid. Kalau kosong/kredit habis, buat akun baru otomatis."""
-        def status(text):
-            if on_status:
-                result = on_status(text)
-                if asyncio.iscoroutine(result):
-                    return result
-            return None
+        async def status(text):
+            if not on_status:
+                return None
+            result = on_status(text)
+            if asyncio.iscoroutine(result):
+                await result
 
         await status("Memeriksa akun")
         if not self.access_token and not self.refresh_token:
@@ -206,12 +206,12 @@ class AisongMakerClient:
 
     async def auto_login(self, email: str | None = None, on_status=None) -> dict:
         """Buat akun AisongMaker lewat OTP email sementara, lalu simpan sesi."""
-        def status(text):
-            if on_status:
-                result = on_status(text)
-                if asyncio.iscoroutine(result):
-                    return result
-            return None
+        async def status(text):
+            if not on_status:
+                return None
+            result = on_status(text)
+            if asyncio.iscoroutine(result):
+                await result
 
         await status("Create new akun")
         address = email or self._temp_email()

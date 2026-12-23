@@ -2,12 +2,8 @@
 from __future__ import annotations
 
 import asyncio
-import io
-import os
 import time
 from collections import OrderedDict
-
-from PIL import Image
 
 from src.core.plugin import plugin
 from src.media.mediaLimit import assert_buffer_under_limit
@@ -150,21 +146,9 @@ async def _send_audio_sticker(sock, jid, audio_buf: bytes, visual_buf: bytes):
     # (audioStickerMessage / FutureProofMessage), sama seperti versi MD.
     from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import FutureProofMessage, Message
 
-    now = int(time.time())
-    audio = audio_msg.audioMessage
-    audio.mimetype = "audio/ogg; codecs=opus"
-    audio.mediaKeyTimestamp = now
-
     sticker = sticker_msg.stickerMessage
     sticker.mimetype = "image/webp"
-    sticker.mediaKeyTimestamp = now
-    sticker.stickerSentTS = now * 1000
-    with Image.open(io.BytesIO(webp)) as picture:
-        sticker.width, sticker.height = picture.size
-        sticker.isAnimated = bool(getattr(picture, "is_animated", False))
-    # Penanda yang dipakai MD supaya WhatsApp menampilkan stiker beraudio.
-    sticker.contextInfo.experienceIDs.append(13001)
-    sticker.audioMessage.CopyFrom(audio)
+    sticker.audioMessage.CopyFrom(audio_msg.audioMessage)
 
     # Nama field protobuf: mediaKeyDomain (1) dan e2EeMediaKey (2), bukan mediaKey.
     audio_key = bytes(sticker.audioMessage.mediaKey)
@@ -179,7 +163,6 @@ async def _send_audio_sticker(sock, jid, audio_buf: bytes, visual_buf: bytes):
         domain.e2EeMediaKey = sticker_key
 
     payload = Message(audioStickerMessage=FutureProofMessage(message=Message(stickerMessage=sticker)))
-    payload.messageContextInfo.messageSecret = os.urandom(32)
     target = to_jid(jid)
     return await client.send_message(target, payload)
 

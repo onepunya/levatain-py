@@ -1,6 +1,5 @@
-from src.api.voice import generate_ptt
+from src.api.voice import VoiceError, generate_ptt
 from src.core.plugin import plugin
-from src.util.logger import logger
 from src.wa.messages import msg
 
 
@@ -38,8 +37,9 @@ async def run(sock, ctx):
         audio, mime = await generate_ptt(text, voice)
         payload = {"audio": audio, "ptt": True, "mimetype": mime}
         await ctx.reply(payload)
+    except VoiceError as exc:
+        await ctx.reply(f"❌ Gagal TTS: {exc}")
     except Exception as exc:
-        logger.error(f"[tts] {type(exc).__name__}: {exc}")
         await ctx.reply(f"❌ Gagal TTS: {exc}")
 
 

@@ -1,6 +1,5 @@
 import asyncio
 import json
-import re
 import time
 
 from src.ai import attachments, browser, extra_tools, site_deploy, user_tools  # noqa: F401  (registrasi tool)
@@ -12,19 +11,6 @@ from src.util.logger import logger
 CONTINUE = "Next: call one more tool if needed, or answer with command=\"chat\" and the full result in \"message\" (the user cannot see tool output)."
 LIMIT = "TOOL LIMIT REACHED. Do not call tools. Give the final answer now with command=\"chat\"."
 TAINT = "Blocked: untrusted web/file content was read in this run, so tools that change files, run code, post data or schedule are disabled until the user sends a new message."
-
-_DENY = r"(?:ng?gak|tidak|tak|belum|gak|ga|no|not|don't|can't|cannot)"
-_TOOL = r"(?:tools?\b|sandbox_\w+|site_deploy|send_file)"
-FALSE_REFUSAL = re.compile(rf"\b{_DENY}\b[^.!?\n]{{0,40}}{_TOOL}|{_TOOL}[^.!?\n]{{0,60}}\b{_DENY}\s+(?:aktif|tersedia|ada|active|available)\b", re.I)
-RETRY = (
-    "[SYSTEM CHECK] That answer is wrong. The tools listed under AGENT TOOLS ARE active: the bot runs them "
-    "when you put them in the JSON \"command\"/\"args\" fields. They are not native functions. "
-    "Do the owner's last request now, replying with JSON only."
-)
-
-
-def is_false_refusal(text) -> bool:
-    return bool(FALSE_REFUSAL.search(re.sub(r"[*`]", "", str(text or ""))))
 
 
 def extract_calls(result: dict, is_owner: bool, parallel: int) -> list[dict]:
@@ -44,20 +30,6 @@ def extract_calls(result: dict, is_owner: bool, parallel: int) -> list[dict]:
     return []
 
 
-def describe(call: dict) -> str:
-    """Label satu baris untuk progres: --tool target."""
-    name = get_tool(call["command"]).name
-    lines = str(call.get("args") or "").strip().splitlines()
-    target = lines[0] if lines else ""
-    if name == "sandbox_run" and len(lines) > 1:
-        target = f"{lines[0]}: {lines[1]}"
-    target = re.sub(r"(https?://[^\s?]+)\?\S*", r"\1", redact(target))
-    target = re.sub(r"[`*_~]", " ", target).strip()
-    if len(target) > 60:
-        target = target[:59] + "…"
-    return f"--{name} {target}".strip()
-
-
 async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify=None):
     settings = config_ref()
     owner = bool(user.get("is_owner"))
@@ -67,15 +39,7 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
     deadline = time.monotonic() + budget
     scratch, steps, seen = [], [], {}
     ctx["tainted"] = False
-    if owner:
-        # Penolakan palsu lama di riwayat bikin model mengulanginya terus.
-        history = [h for h in history if h.get("role") != "assistant" or not is_false_refusal(h.get("content"))]
     result = await intent(text, history, user, scratch)
-    if owner and not extract_calls(result, owner, 1) and is_false_refusal(result.get("message")):
-        logger.warn("[AI] model mengaku tidak punya tool, diminta ulang")
-        scratch.append({"role": "assistant", "content": result["message"]})
-        scratch.append({"role": "user", "content": RETRY})
-        result = await intent(text, history, user, scratch)
 
     while calls := extract_calls(result, owner, settings.agent_max_parallel):
         if len(steps) >= max_steps or time.monotonic() > deadline:
@@ -104,15 +68,6 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
                 ctx["tainted"] = True
             return call, ok, output
 
-        async def tell(running=()):
-            if notify:
-                try:
-                    await notify(steps, running)
-                except Exception as exc:
-                    logger.debug(f"[AI progress] {exc}")
-
-        parallel = len(batch) > 1 and all(get_tool(c["command"]).parallel_safe for c in batch)
-        await tell([describe(c) for c in (batch if parallel else batch[:1])])
         if len(batch) > 1 and all(get_tool(c["command"]).parallel_safe for c in batch):
             outputs = await asyncio.gather(*map(run_one, batch))
         else:
@@ -120,10 +75,14 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
             outputs = [await run_one(batch[0])]
         blocks = []
         for call, ok, output in outputs:
-            steps.append({"command": call["command"], "ok": ok, "label": describe(call)})
+            steps.append({"command": call["command"], "ok": ok})
             tag = " untrusted" if get_tool(call["command"]).untrusted else ""
             blocks.append(f"[TOOL_RESULT {call['command']} {'ok' if ok else 'error'}{tag}]\n{redact(clip(output))}\n[/TOOL_RESULT]")
-        await tell()
+        if notify:
+            try:
+                await notify(steps)
+            except Exception as exc:
+                logger.debug(f"[AI progress] {exc}")
         shown = [{"command": c["command"], "args": redact(c["args"])} for c in batch]
         scratch.append({"role": "assistant", "content": json.dumps({"command": "chat", "tools": shown}, ensure_ascii=False)})
         scratch.append({"role": "user", "content": "\n".join(blocks) + "\n" + CONTINUE})

@@ -1,13 +1,13 @@
 import re
 
-from src.wa.jid import digits, jid_number, jid_tag, jid_to_string, parse_jid, participant_ids
+from src.wa.jid import digits, jid_number, jid_tag, parse_jid, participant_ids
 from src.wa.sock import unwrap_message
 
 
 def _strip_device(value, suffix: str) -> str:
     if not value:
         return ""
-    text = jid_to_string(value)
+    text = value if isinstance(value, str) else str(value)
     return text.split("@")[0].split(":")[0] + suffix
 
 
@@ -15,9 +15,9 @@ def resolve_identity(sock, event) -> dict:
     source = event.Info.MessageSource
     sender = source.Sender
     raw_participant = getattr(source, "Participant", None) or getattr(source, "ParticipantAlt", None)
-    candidates = [jid_to_string(source.Sender), jid_to_string(source.SenderAlt)]
+    candidates = [str(source.Sender or ""), str(source.SenderAlt or "")]
     if raw_participant:
-        candidates.insert(0, jid_to_string(raw_participant))
+        candidates.insert(0, str(raw_participant))
     lid = ""
     jid = ""
     for candidate in candidates:
@@ -27,6 +27,8 @@ def resolve_identity(sock, event) -> dict:
             jid = _strip_device(candidate, "@s.whatsapp.net")
     if not jid and sender.User:
         jid = sender.User + "@s.whatsapp.net"
+    if not lid and source.SenderAlt and str(source.SenderAlt).endswith("@lid"):
+        lid = _strip_device(str(source.SenderAlt), "@lid")
     primary = lid or jid
     bot_number = sock.bot_number()
     return {

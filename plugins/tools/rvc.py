@@ -6,7 +6,7 @@ from pathlib import Path
 
 import httpx
 
-from src.api.aisongmaker import client
+from src.api.aisongmaker import AisongMakerError, client
 from src.api.voicemodels import find_voice_model, list_voice_models
 from src.core.plugin import plugin
 from src.media.mediaLimit import assert_buffer_under_limit, fetch_buffer_limited
@@ -69,12 +69,34 @@ async def run(sock, ctx):
     await bar.start(f"🎤 Voice cover: {voice['title']}\nMenyiapkan audio", 5)
     try:
         assert_buffer_under_limit(media["buffer"], "upload")
-        client.load()
+        await show("Memeriksa sesi AisongMaker", 8)
+        await client.ensure_session(
+            min_credit=10,
+            on_status=lambda status: show(str(status), 10),
+        )
+        note("session", {"user": client.user_id})
+        try:
+            profile = await client.get_profile()
+            note("credit", (profile or {}).get("credit") if isinstance(profile, dict) else profile)
+        except Exception as exc:
+            note("credit_check_failed", str(exc))
         await show("Mengunggah audio", 15)
         url = await client.upload_audio(await to_mp3(media["buffer"]))
         note("upload", url)
         await show("Membuat job cover", 30)
-        created = await client.create_cover(url, voice)
+        try:
+            created = await client.create_cover(url, voice)
+        except AisongMakerError as exc:
+            if "enough credit" not in str(exc).lower():
+                raise
+            note("credit_empty", str(exc))
+            await show("Kredit habis, membuat akun baru", 33)
+            fresh = await client.ensure_session(
+                force_new=True,
+                on_status=lambda status: show(str(status), 33),
+            )
+            note("relogin", {"email": fresh.get("email")})
+            created = await client.create_cover(url, voice)
         note("create", created)
         cover_id = created if isinstance(created, str) else next(
             (created.get(k) for k in ("id", "generationId", "songId") if (created or {}).get(k)), None

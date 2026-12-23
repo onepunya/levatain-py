@@ -88,6 +88,15 @@ class Context:
             return None
 
         candidates = [found]
+        # View-once yang sudah dibuka bisa ditolak server; coba salinan tanpa flag.
+        if getattr(found["media"], "viewOnce", False):
+            try:
+                plain = type(found["media"])()
+                plain.CopyFrom(found["media"])
+                plain.viewOnce = False
+                candidates.insert(0, {**found, "media": plain})
+            except Exception:
+                pass
         if found.get("source") == "quoted" or not media_has_source(found["media"]):
             if stanza:
                 cached = cached_media_message(self.chat, stanza, wanted)

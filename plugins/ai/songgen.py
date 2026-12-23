@@ -94,7 +94,16 @@ async def run(sock, ctx):
     try:
         # Login otomatis (bikin akun baru bila sesi kosong / kredit habis).
         await client.ensure_session(on_status=lambda text: bar.stage(str(text)))
-        data = await client.generate_song(**song)
+        try:
+            data = await client.generate_song(**song)
+        except AisongMakerError as exc:
+            if "enough credit" not in str(exc).lower():
+                raise
+            await bar.stage("Kredit habis, membuat akun baru")
+            fresh = await client.ensure_session(force_new=True, on_status=lambda text: bar.stage(str(text)))
+            if fresh.get("email"):
+                await bar.stage(f"Akun baru: {fresh['email']}")
+            data = await client.generate_song(**song)
         items = extract_audio_items(data)
         song_id = extract_id(data)
         if not items and song_id:

@@ -1,9 +1,6 @@
 import asyncio
-import base64
 import json
-import os
 from dataclasses import dataclass
-from pathlib import Path
 
 from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message as ProtoMessage
 from neonize.utils import ParticipantChange
@@ -160,31 +157,6 @@ def mentioned_jids(event) -> list[str]:
     return out
 
 
-async def to_buffer(media) -> bytes:
-    """Semua media dijadikan bytes dulu: URL, data URI/base64, path file, bytearray."""
-    if isinstance(media, str):
-        if media.startswith(("http://", "https://")):
-            # neonize tidak mengikuti redirect, jadi unduh sendiri
-            from src.media.mediaLimit import fetch_buffer_limited
-
-            media = await fetch_buffer_limited(media)
-        elif media.startswith("data:"):
-            media = base64.b64decode(media.split(",", 1)[1])
-        elif os.path.isfile(media):
-            media = await asyncio.to_thread(Path(media).read_bytes)
-        else:
-            raise ValueError("media string bukan URL, data URI, atau file")
-    elif isinstance(media, os.PathLike):
-        media = await asyncio.to_thread(Path(media).read_bytes)
-    elif isinstance(media, (bytearray, memoryview)):
-        media = bytes(media)
-    elif hasattr(media, "getvalue"):
-        media = media.getvalue()
-    if not isinstance(media, bytes) or not media:
-        raise ValueError("media kosong atau tipenya tidak dikenal")
-    return media
-
-
 class ParticipantError(RuntimeError):
     def __init__(self, code: int):
         super().__init__(f"status {code}")
@@ -238,12 +210,6 @@ class Sock:
         content = dict(content or {})
         mentions = content.get("mentions") or []
         ghost = " ".join(f"@{jid_number(item)}" for item in mentions if jid_number(item)) or None
-        # Grup mode LID: tanpa flag ini neonize menandai @nomor@s.whatsapp.net,
-        # sehingga yang tampil cuma deretan angka, bukan nama.
-        lids = any(
-            (jid_to_string(item) if hasattr(item, "User") else str(item)).endswith("@lid")
-            for item in mentions
-        )
         if content.get("delete"):
             chat, sender, message_id = content["delete"]
             try:
@@ -279,7 +245,12 @@ class Sock:
         ):
             if kind in content and content[kind] is not None:
                 method = getattr(self.client, method_name)
-                media = await to_buffer(content[kind])
+                media = content[kind]
+                if isinstance(media, str) and media.startswith(("http://", "https://")):
+                    # neonize tidak mengikuti redirect, jadi unduh sendiri
+                    from src.media.mediaLimit import fetch_buffer_limited
+
+                    media = await fetch_buffer_limited(media)
                 kwargs = {"quoted": quoted}
                 if kind == "sticker":
                     kwargs.update(
@@ -288,12 +259,15 @@ class Sock:
                             "packname": content.get("packname") or self.settings.sticker_pack,
                         }
                     )
+                    # Sticker sudah berupa webp dari src/util/sticker.py. Kirim apa adanya
+                    # (passthrough) supaya neonize tidak encode ulang lewat ffmpeg.
+                    # ffmpeg Debian tidak bisa decode webp animasi (chunk ANIM/ANMF).
+                    if isinstance(media, (bytes, bytearray)) and len(media) > 12 and media[:4] == b"RIFF" and media[8:12] == b"WEBP":
+                        kwargs["passthrough"] = True
                 elif kind == "audio":
                     kwargs["ptt"] = bool(content.get("ptt"))
                 else:
                     kwargs["caption"] = content.get("caption")
-                if kind == "audio":
-                    return await self._send_audio(jid, media, bool(content.get("ptt")), quoted)
                 if kind in ("image", "video") and content.get("viewOnce"):
                     kwargs["viewonce"] = True
                 if kind == "video" and content.get("gifPlayback"):
@@ -302,8 +276,6 @@ class Sock:
                     kwargs["mimetype"] = content["mimetype"]
                 if kind in ("image", "video", "document"):
                     kwargs["ghost_mentions"] = ghost
-                    if lids:
-                        kwargs["mentions_are_lids"] = True
                 if kind == "document":
                     filename = content.get("filename")
                     if filename:
@@ -313,39 +285,11 @@ class Sock:
         kwargs = {}
         if ghost:
             kwargs["ghost_mentions"] = ghost
-        if lids:
-            kwargs["mentions_are_lids"] = True
         if content.get("link_preview"):
             kwargs["link_preview"] = True
         if quoted is not None:
             return await self.client.reply_message(text, quoted, to=jid, **kwargs)
         return await self.client.send_message(jid, text, **kwargs)
-
-    async def _send_audio(self, jid, media, ptt: bool, quoted):
-        logger.info(f"[audio] menyiapkan {len(media)}B ptt={ptt} (upload + ffprobe)")
-        try:
-            message = await asyncio.wait_for(self.client.build_audio_message(media, ptt, quoted), 60)
-        except Exception as exc:
-            logger.error(f"[audio] build gagal: {type(exc).__name__}: {exc}")
-            if quoted is None:
-                raise
-            logger.info("[audio] coba lagi tanpa quoted")
-            message = await asyncio.wait_for(self.client.build_audio_message(media, ptt, None), 60)
-        audio = message.audioMessage
-        if audio.mimetype in ("audio/ogg", "application/ogg"):
-            # neonize menebak "audio/ogg" saja; voice note butuh codec-nya disebut.
-            audio.mimetype = "audio/ogg; codecs=opus"
-        elif ptt:
-            # Bukan Opus (konversi gagal): kirim sebagai audio biasa supaya bisa diputar.
-            audio.PTT = False
-        logger.info(f"[audio] mengirim {audio.mimetype} {audio.seconds}s")
-        try:
-            result = await asyncio.wait_for(self.client.send_message(jid, message), 60)
-        except Exception as exc:
-            logger.error(f"[audio] kirim gagal: {type(exc).__name__}: {exc}")
-            raise
-        logger.info(f"[audio] terkirim id={getattr(result, 'ID', '?')} {audio.mimetype} {audio.fileLength}B {audio.seconds}s")
-        return result
 
     async def send_presence_update(self, state: str, jid) -> None:
         try:
