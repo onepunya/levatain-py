@@ -1,0 +1,875 @@
+[
+ {
+  "id": "65a0dc50d40ca12b54ce43af",
+  "key": "custom-adolf-hitler-24",
+  "channel_id": 11,
+  "title": "Adolf Hitler",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/adolf-hitler.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "676003913bdc61118d360704",
+  "key": "aitana-2-FsKip",
+  "channel_id": 11,
+  "title": "Aitana",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/aitana.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "64ca8325550a104c2d7ceb53",
+  "key": "custom-amitabh-bachchan2",
+  "channel_id": 11,
+  "title": "Amitabh Bachchan",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/amitabh-bachchan.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "65a9e6c1508f006e95112c77",
+  "key": "custom-anuel-aa-rvc-rvmpe---400-epochs",
+  "channel_id": 11,
+  "title": "Anuel AA",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/anuel-aa.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "654f43600954ff7e2b8e8c1f",
+  "key": "custom-arataki-itto-eng-va",
+  "channel_id": 11,
+  "title": "Arataki Itto",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/arataki-itto.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "667e43c82b65b0834c2b4377",
+  "key": "custom-arnold-s",
+  "channel_id": 11,
+  "title": "Arnold Schwarzenegger",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/arnold-schwarzenegger.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "66cac8bd10c66591d35021f5",
+  "key": "arthur-test-51pjD",
+  "channel_id": 11,
+  "title": "Arthur Morgan",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/arthur-morgan.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "65c647c60c99cef2425ff0aa",
+  "key": "custom-ashley-tisdale",
+  "channel_id": 11,
+  "title": "Ashley",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/ashley.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "669362c0d93e1342352254e5",
+  "key": "avril-lavigne--officialbrandoncollins-Rmn4e",
+  "channel_id": 11,
+  "title": "Avril Ramona Lavigne",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/avril-ramona-lavigne.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "6795cb53312d250eda54fec8",
+  "key": "bangchan---stray-kids-JBF8J",
+  "channel_id": 11,
+  "title": "Bangchan",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/bangchan.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64b452bfec632bc229b61066",
+  "key": "bartsimpson",
+  "channel_id": 11,
+  "title": "Bart Simpson",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/bart-simpson-singing.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "66a93b858f6bfb01f030424c",
+  "key": "beyonceai-MXLv2",
+  "channel_id": 11,
+  "title": "Beyonce",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/beyonce.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "69d25a3ffae3f8a585e7e4c2",
+  "key": "bibi-kmdVF",
+  "channel_id": 11,
+  "title": "Bibi",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/bibi.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "64fa2ba462b5364104adf4e8",
+  "key": "custom-billie-eilish-better",
+  "channel_id": 11,
+  "title": "Billie Eilish",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/billie-eilish.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "67cd0f19b291097377184426",
+  "key": "jennie-all-round-improved-YG5Aw",
+  "channel_id": 11,
+  "title": "Blackpink Jennie",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/blackpink-jennie.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "66aa9b31e9bcf6c0bf4f225e",
+  "key": "brendon-urie-panic-at-the-disco-wlWtI",
+  "channel_id": 11,
+  "title": "Brendon Boyd Urie",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/brendon-boyd-urie.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "653d116d7b040869705ad2cc",
+  "key": "custom-bruno-mars-20",
+  "channel_id": 11,
+  "title": "Bruno Mars",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/bruno-mars.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "659f1c2dd64ead78fc756e20",
+  "key": "custom-caseoh-ai",
+  "channel_id": 11,
+  "title": "Caseoh",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/caseoh.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "66ee9254db2bc8e0d44f7a11",
+  "key": "fujiwara-chika-ylvei",
+  "channel_id": 11,
+  "title": "Chika Fujiwara",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/chika-fujiwara.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "65297833805115d5c592ad4e",
+  "key": "custom-cho-miyeon",
+  "channel_id": 11,
+  "title": "Cho Miyeon",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/cho-miyeon.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "65d3b8ad9a39fb5c2d887d4e",
+  "key": "custom-daft-punk-vocoder",
+  "channel_id": 11,
+  "title": "Daft Punk",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/daft-punk.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "67590b53726bd7ebe7e920c5",
+  "key": "dalmata-imNSz",
+  "channel_id": 11,
+  "title": "Dalmata",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/dalmata.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64ebd4f955329e7ab50090ab",
+  "key": "darthvader",
+  "channel_id": 11,
+  "title": "Darth Vader",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/darth-vader.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6448186ce6a310d12f2d1d2c",
+  "key": "donaldtrump",
+  "channel_id": 11,
+  "title": "Donald Trump",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/donald-trump.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "65269e71d63368e1b4dee0d4",
+  "key": "custom-dora-3",
+  "channel_id": 11,
+  "title": "Dora",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/dora.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "661aa83059a0785a5b0910a9",
+  "key": "custom-drake-",
+  "channel_id": 11,
+  "title": "Drake",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/drake.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64c499f0835ad606d603039d",
+  "key": "custom-dreamybull",
+  "channel_id": 11,
+  "title": "Dreamybull",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/dreamybull.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "67649b418f6fe382d5ef87f2",
+  "key": "dua-leepah-hq-fbiB8",
+  "channel_id": 11,
+  "title": "Dua Lipa",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/dua-lipa.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "6535d438d3cd364dc5c5cc85",
+  "key": "custom-four-bfb",
+  "channel_id": 11,
+  "title": "Four",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/four.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "669d54dd2f3fb236b069dac1",
+  "key": "frank-sinatra---weights-ytQqZ",
+  "channel_id": 11,
+  "title": "Frank Sinatra",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/frank-sinatra.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64a878cc001222d76797f59b",
+  "key": "custom-glados",
+  "channel_id": 11,
+  "title": "GLaDOS",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/g-lados.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "647cf6a781420d3a8b9e4d18",
+  "key": "goku",
+  "channel_id": 11,
+  "title": "Goku",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/goku.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6572d8393211f3637170f0c2",
+  "key": "custom-haechan-from-nct",
+  "channel_id": 11,
+  "title": "Haechan",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/haechan.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "650670250ba384c5227ca1de",
+  "key": "custom-kamala-harris",
+  "channel_id": 11,
+  "title": "Harris",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/harris.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "649e6448c494be6f2ecadc2e",
+  "key": "custom-ai-miku-hatsune-model",
+  "channel_id": 11,
+  "title": "Hatsune Miku",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/hatsune-miku.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "659ec2bedcb800af38c792d6",
+  "key": "custom-heeseung-en-",
+  "channel_id": 11,
+  "title": "HEESEUNG",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/heeseung.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64eb6ff4485ba4b41c39276b",
+  "key": "hutao",
+  "channel_id": 11,
+  "title": "Hu Tao",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/hu-tao.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "65d61c4711d2397a2a528a42",
+  "key": "custom-iu2000",
+  "channel_id": 11,
+  "title": "Iu",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/iu.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "679ad28a8c752f0adb49abd1",
+  "key": "jeonghan-IA5rD",
+  "channel_id": 11,
+  "title": "Jeonghan",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/jeonghan.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6535d28dd4b98787c1ed66d0",
+  "key": "custom-jigsaw-v2",
+  "channel_id": 11,
+  "title": "Jigsaw Killer",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/jigsaw-killer.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "65f887db2917fa443c14bbe4",
+  "key": "custom-ai-jimin-bts",
+  "channel_id": 11,
+  "title": "Jimin",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/jimin.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6618db887558d0844cd3438f",
+  "key": "custom-jinx-arcane-ai",
+  "channel_id": 11,
+  "title": "Jinx",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/jinx.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "67d371f76accbd2d2f34edb9",
+  "key": "jisoo-all-round-v2-improved-oeCqS",
+  "channel_id": 11,
+  "title": "Jisoo",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/jisoo.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "65517d6750b2e3de9bc34991",
+  "key": "custom-joe-rogan",
+  "channel_id": 11,
+  "title": "Joe Rogan",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/joseph-james-rogan.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6528f4956c591f77c82133f5",
+  "key": "custom-juice-wrld-v2",
+  "channel_id": 11,
+  "title": "Juice WRLD",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/juice-wrl.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "656bb1300aaf2da23bd9d027",
+  "key": "custom-jungkook900",
+  "channel_id": 11,
+  "title": "Jungkook",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/jungkook.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64ceba70223c71ecd4abf55e",
+  "key": "custom-kamisatoayaka",
+  "channel_id": 11,
+  "title": "Kamisato Ayaka",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/kamisato-ayaka.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "66768f5d02f9367a8d5edea3",
+  "key": "custom-karina-ai",
+  "channel_id": 11,
+  "title": "Karina",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/karina.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "654313ce2e2902f3c30443af",
+  "key": "custom-kazuma-kiryu",
+  "channel_id": 11,
+  "title": "Kazuma Kiryu",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/kazuma-kiryu.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "66203548f511edb9dd09e79a",
+  "key": "custom-kheaa",
+  "channel_id": 11,
+  "title": "Khea",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/khea.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "682722c48b8833f71b604748",
+  "key": "taehyung-5AZN6",
+  "channel_id": 11,
+  "title": "Kim Tae-hyung (BTS)",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/kim-tae-hyung-bts.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6660ea6f0648e2940aa83e62",
+  "key": "custom-lana-del-rey-2019---2021",
+  "channel_id": 11,
+  "title": "Lana Del Rey",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/lana-del-rey.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "66858f54887575329de0fe47",
+  "key": "custom-leeseo-model",
+  "channel_id": 11,
+  "title": "Leeseo",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/leeseo.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "6778dd126edf20ef5110d003",
+  "key": "lilas-ikuta-HtQn6",
+  "channel_id": 11,
+  "title": "Lilas Ikuta",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/lilas-ikuta.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "65720319d2788521272cbe08",
+  "key": "custom-luciano-pavarotti",
+  "channel_id": 11,
+  "title": "Luciano Pavarotti",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/luciano-pavarotti.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6764d3b9049aab42f229061e",
+  "key": "mariah-carey-1999-era-MY2jy",
+  "channel_id": 11,
+  "title": "Mariah Carey",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/mariah-carey.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "64bbf049bad54177e517b169",
+  "key": "markiplier",
+  "channel_id": 11,
+  "title": "Markiplier",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/markiplier.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6504d3a3ca12a930d3b9f61b",
+  "key": "custom-meatwad",
+  "channel_id": 11,
+  "title": "Meatwad",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/meatwad.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "651822f0785d9583c165299a",
+  "key": "custom-mf-doom",
+  "channel_id": 11,
+  "title": "Mf Doom",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/mf-doom.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "65f404e7ac2f367ddebd2169",
+  "key": "custom-michael-jackson-re-upload",
+  "channel_id": 11,
+  "title": "Michael Jackson",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/michael-jackson.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64c2ecc5d983fbafd1181709",
+  "key": "custom-mickey-mouse",
+  "channel_id": 11,
+  "title": "Mickey Mouse",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/mickey-mouse.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "65fe4a4461fcb339400579ff",
+  "key": "custom-myoui-mina-twice",
+  "channel_id": 11,
+  "title": "Mina",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/mina.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "64abba1b993af06c21f6f8cc",
+  "key": "custom-minecraftvillager",
+  "channel_id": 11,
+  "title": "Minecraft Villager",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/minecraft-villager.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6813852aae0f0f666ab0b263",
+  "key": "morgenshtern-1-aONAr",
+  "channel_id": 11,
+  "title": "Morgenshtern",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/morgenshtern.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "66bd9316b79fbc36ebef9447",
+  "key": "mrbeast-voice-ai-QaLaB",
+  "channel_id": 11,
+  "title": "Mrbeast",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/mrbeast.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64a1eda57f2a9761a809fdc4",
+  "key": "naruto",
+  "channel_id": 11,
+  "title": "Naruto",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/naruto.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "652ed53f216a4cca225d690d",
+  "key": "custom-nicki-minaj-model",
+  "channel_id": 11,
+  "title": "Nicki Minaj",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/nicki-minaj.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "644852e8b5301477990f7a96",
+  "key": "barackobama",
+  "channel_id": 11,
+  "title": "Obama",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/obama.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "677365ca76f3ae52359f8716",
+  "key": "ozna-tFkUE",
+  "channel_id": 11,
+  "title": "Ozuna",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/ozuna.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "662ed1e92ee23b5bcf97e798",
+  "key": "custom-paul-mccartney-1963-1965",
+  "channel_id": 11,
+  "title": "Paul McCartney",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/paul-mccartney.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64ef9f8b6030f08fc2af73e5",
+  "key": "custom-peppapig",
+  "channel_id": 11,
+  "title": "Peppa Pig",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/peppa-pig.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "64a17d237ec18f8c5d7c0935",
+  "key": "petergriffin",
+  "channel_id": 11,
+  "title": "Peter Griffin",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/peter-griffin.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64bbed409ba1d8632f39082b",
+  "key": "pikachu",
+  "channel_id": 11,
+  "title": "Pikachu",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/pikachu.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "684e3e2d01658a20c5adbec2",
+  "key": "-rN6yr",
+  "channel_id": 11,
+  "title": "Rayman",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/rayman.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64bd8b35b5749b56d5b7f93f",
+  "key": "ronaldo",
+  "channel_id": 11,
+  "title": "Ronaldo",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/ronaldo.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "67ceffbb44857868c71fd4c9",
+  "key": "rosie-all-round-improved-D6oLy",
+  "channel_id": 11,
+  "title": "Rose",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/rose.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "66a190a3bfeba8ede5a6efa0",
+  "key": "saiba-momoi-isGxI",
+  "channel_id": 11,
+  "title": "Saiba Momoi",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/saiba-momoi.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "691825b754e0c5aca50f1f2e",
+  "key": "santa-claus-NXGvh",
+  "channel_id": 11,
+  "title": "Santa Claus",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/santa-claus.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6698ef39e611279b029aa3dc",
+  "key": "ai-satoru-gojo-english-dub-hZgzf",
+  "channel_id": 11,
+  "title": "Satoru Gojo",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/satoru-gojo.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6a5a34348f925f115e1fb5d8",
+  "key": "sayu-tsukisaka-restage-rKGei",
+  "channel_id": 11,
+  "title": "Sayu",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/sayu-custom1.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "65077a9661914126b28a883d",
+  "key": "custom-plankton-v2",
+  "channel_id": 11,
+  "title": "Sheldon J. Plankton",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/sheldon-j-plankton.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6568bbf391027e21d1fed5a1",
+  "key": "custom-shuhua",
+  "channel_id": 11,
+  "title": "Shuhua Yeh",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/shuhua-yeh.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64937a8879f613096af46b47",
+  "key": "custom-sidhu-moose",
+  "channel_id": 11,
+  "title": "Sidhu",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/sidhu.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64cb17baec68fe129a13f45e",
+  "key": "custom-smg4",
+  "channel_id": 11,
+  "title": "SMG4",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/smg4.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "658b744e51efacc374f2fc50",
+  "key": "custom-smurfette-lucille-bliss",
+  "channel_id": 11,
+  "title": "Smurfette",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/smurfette.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "65f145d03a6bc16de7ba9822",
+  "key": "custom-sonic-the-hedgehogroger-craig-smith",
+  "channel_id": 11,
+  "title": "Sonic",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/sonic-2.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "654bfac851ea429ef12b9e69",
+  "key": "custom-soojin",
+  "channel_id": 11,
+  "title": "Soojin",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/soojin.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "652bd8c7fdb6cd83a5353651",
+  "key": "custom-spongebob-1000",
+  "channel_id": 11,
+  "title": "Spongebob Squarepants",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/spongebob-squarepants.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64e695ffc7f34ef60eba634f",
+  "key": "tanjiro",
+  "channel_id": 11,
+  "title": "Tanjiro",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/tanjiro.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64d900d72635e4d9e477885d",
+  "key": "toad",
+  "channel_id": 11,
+  "title": "Toad Jr",
+  "tag": "Game",
+  "img": "https://storage.aisongmaker.io/voicemodel/toad-jr.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "65dabb5f05cef1cfd76059f4",
+  "key": "custom-travis-scott-v2",
+  "channel_id": 11,
+  "title": "Travis Scott",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/travis-scott.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "66ffc2dd076fd7b4dbe76436",
+  "key": "lilas-ikuta-yjYmK",
+  "channel_id": 11,
+  "title": "Yoasobi",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/yoasobi.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "64c899b84342bf099ee687e0",
+  "key": "custom-ahn-yujin",
+  "channel_id": 11,
+  "title": "Yujin",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/yujin.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "6597a2f3959ff743c0c2a41d",
+  "key": "custom-yuno-miles",
+  "channel_id": 11,
+  "title": "Yuno Miles",
+  "tag": "Music",
+  "img": "https://storage.aisongmaker.io/voicemodel/yuno-miles.jpeg",
+  "voice": "female"
+ },
+ {
+  "id": "64a31053909044e6fac3c538",
+  "key": "zoro",
+  "channel_id": 11,
+  "title": "Zoro",
+  "tag": "Anime",
+  "img": "https://storage.aisongmaker.io/voicemodel/zoro.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "65e4ea688d83d9f8023ce8c7",
+  "key": "custom-kafu-",
+  "channel_id": 11,
+  "title": "可不（KAFU）",
+  "tag": "Cartoon",
+  "img": "https://storage.aisongmaker.io/voicemodel/kafu.jpeg",
+  "voice": "male"
+ },
+ {
+  "id": "656f58d7263a41bea23816b5",
+  "key": "custom---yoon-seok-yeol-koreng",
+  "channel_id": 11,
+  "title": "윤석열(Yoon SukYeol)",
+  "tag": "Celebrity",
+  "img": "https://storage.aisongmaker.io/voicemodel/yoon-suk-yeol.jpeg",
+  "voice": "male"
+ }
+]
