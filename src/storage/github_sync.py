@@ -10,8 +10,8 @@ from src.config import config_ref
 from src.util.logger import logger
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDERS = ("plugins", "src", "tests")
-ROOT_FILES = ("index.py", "magic.py", "requirements.txt", "README.md", ".env.example", ".gitignore")
+FOLDERS = ("plugins", "src", "tests", "assets")
+ROOT_FILES = ("index.py", "magic.py", "requirements.txt", "README.md", ".env.example", ".gitignore", "LICENSE")
 SUFFIXES = {".py", ".html", ".md", ".txt", ".css", ".js", ".json"}
 
 
@@ -30,7 +30,7 @@ def source_files() -> list[Path]:
             path
             for path in base.rglob("*")
             if path.is_file()
-            and path.suffix in SUFFIXES
+            and (folder == "assets" or path.suffix in SUFFIXES)
             and not path.is_symlink()
             and "__pycache__" not in path.parts
         ]
