@@ -12,7 +12,9 @@ async def run(sock, ctx):
             url = shakemap_url(g)
             if url:
                 try:
-                    await send_remote_media(sock, ctx.chat, url, "image", caption, quoted=ctx.raw)
+                    await send_remote_media(
+                        sock, ctx.chat, url, "image", caption, quoted=ctx.raw
+                    )
                     return
                 except Exception:
                     pass
@@ -37,16 +39,21 @@ async def run(sock, ctx):
     await ctx.reply(msg("done.gempa_off"))
 
 
-PLUGIN = plugin("gempa", "cekgempa", "gempaon", "gempaoff").in_("tools").desc(
-    "Check latest earthquake info (BMKG) & set auto alerts in this chat"
-).show_all_aliases().signal(
-    'User asks for latest earthquake info with command="gempa", or to enable notifications',
-    [
-        "any earthquakes?",
-        "check latest earthquake",
-        "earthquake info today",
-        "enable earthquake alerts here",
-        "disable earthquake notifications",
-        "subscribe to automatic earthquake info",
-    ],
-).run(run)
+PLUGIN = (
+    plugin("gempa", "cekgempa", "gempaon", "gempaoff")
+    .in_("tools")
+    .desc("Check latest earthquake info (BMKG) & set auto alerts in this chat")
+    .show_all_aliases()
+    .signal(
+        'User asks for latest earthquake info with command="gempa", or to enable notifications',
+        [
+            "any earthquakes?",
+            "check latest earthquake",
+            "earthquake info today",
+            "enable earthquake alerts here",
+            "disable earthquake notifications",
+            "subscribe to automatic earthquake info",
+        ],
+    )
+    .run(run)
+)

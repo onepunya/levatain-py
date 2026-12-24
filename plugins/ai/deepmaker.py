@@ -2,6 +2,7 @@
 
 Membuat akun sementara + verifikasi email otomatis, lalu memakai API bertanda tangan.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -35,15 +36,89 @@ W5INRmlhepe6GUanrHykqKdlIB4kcJiu8dHC/FJeppOXVoKz82pvwZCmSUrF/1yr
 rnmUDjqUefDu8myjhcbio6CnG5TtQfwN2pz3g6yHkLgp8cFfyPSWwyOCMMMsTU9s
 snOjvdDb4wiZI8x3UwIDAQAB
 -----END PUBLIC KEY-----"""
-DOMAINS = ["dracinku.app", "dracinku.my.id", "nbteam.dev", "dramastream.dev", "pastego.my.id"]
+DOMAINS = [
+    "dracinku.app",
+    "dracinku.my.id",
+    "nbteam.dev",
+    "dramastream.dev",
+    "pastego.my.id",
+]
 NAMES = [
-    "adi", "agus", "aditya", "ahmad", "ali", "andi", "angga", "ani", "anisa", "arif", "ayu",
-    "bayu", "budi", "candra", "dani", "dedi", "desi", "dewi", "dian", "dika", "dimas", "dwi",
-    "eka", "eko", "endang", "eni", "fajar", "fitri", "galih", "gunawan", "hadi", "hendra",
-    "heri", "ika", "ilham", "imam", "indah", "indra", "irma", "joko", "kurnia", "lina", "lisa",
-    "maya", "mega", "muhammad", "nanda", "novi", "nurul", "putra", "putri", "rani", "ratna",
-    "reza", "rika", "rini", "rizal", "rizki", "sari", "siti", "sri", "suci", "susi", "tia",
-    "tika", "tri", "wahyu", "wati", "wulan", "yani", "yuli", "yuni", "yusuf", "zainal", "herawati",
+    "adi",
+    "agus",
+    "aditya",
+    "ahmad",
+    "ali",
+    "andi",
+    "angga",
+    "ani",
+    "anisa",
+    "arif",
+    "ayu",
+    "bayu",
+    "budi",
+    "candra",
+    "dani",
+    "dedi",
+    "desi",
+    "dewi",
+    "dian",
+    "dika",
+    "dimas",
+    "dwi",
+    "eka",
+    "eko",
+    "endang",
+    "eni",
+    "fajar",
+    "fitri",
+    "galih",
+    "gunawan",
+    "hadi",
+    "hendra",
+    "heri",
+    "ika",
+    "ilham",
+    "imam",
+    "indah",
+    "indra",
+    "irma",
+    "joko",
+    "kurnia",
+    "lina",
+    "lisa",
+    "maya",
+    "mega",
+    "muhammad",
+    "nanda",
+    "novi",
+    "nurul",
+    "putra",
+    "putri",
+    "rani",
+    "ratna",
+    "reza",
+    "rika",
+    "rini",
+    "rizal",
+    "rizki",
+    "sari",
+    "siti",
+    "sri",
+    "suci",
+    "susi",
+    "tia",
+    "tika",
+    "tri",
+    "wahyu",
+    "wati",
+    "wulan",
+    "yani",
+    "yuli",
+    "yuni",
+    "yusuf",
+    "zainal",
+    "herawati",
 ]
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -60,7 +135,11 @@ def _email() -> str:
 
 
 def _base_headers() -> dict:
-    return {"User-Agent": UA, "origin": "https://deepfakemaker.io", "referer": "https://deepfakemaker.io/"}
+    return {
+        "User-Agent": UA,
+        "origin": "https://deepfakemaker.io",
+        "referer": "https://deepfakemaker.io/",
+    }
 
 
 def _nonce() -> str:
@@ -72,13 +151,17 @@ def _aes_cbc_b64(text: str, key: str, iv: str) -> str:
     padded = padder.update(text.encode("utf-8")) + padder.finalize()
     cipher = Cipher(algorithms.AES(key.encode("utf-8")), modes.CBC(iv.encode("utf-8")))
     encryptor = cipher.encryptor()
-    return base64.b64encode(encryptor.update(padded) + encryptor.finalize()).decode("utf-8")
+    return base64.b64encode(encryptor.update(padded) + encryptor.finalize()).decode(
+        "utf-8"
+    )
 
 
 def _sign_params(extra: dict | None = None) -> dict:
     t = int(time.time())
     nonce = _nonce()
-    aes_key = "".join(random.choice(string.ascii_letters + string.digits) for _ in range(16))
+    aes_key = "".join(
+        random.choice(string.ascii_letters + string.digits) for _ in range(16)
+    )
     public_key = serialization.load_pem_public_key(PUBLIC_KEY.encode("utf-8"))
     secret_key = base64.b64encode(
         public_key.encrypt(
@@ -124,7 +207,9 @@ async def _request(
         return {"raw": response.text[:300], "httpCode": response.status_code}
 
 
-async def _api(method: str, path: str, token: str | None = None, body: dict | None = None):
+async def _api(
+    method: str, path: str, token: str | None = None, body: dict | None = None
+):
     async with httpx.AsyncClient(timeout=120, follow_redirects=True) as client:
         return await _request(client, method, f"{API_BASE}{path}", token, body)
 
@@ -156,11 +241,15 @@ async def _wait_verify_link(address: str, max_wait: float = 180) -> str | None:
     async with httpx.AsyncClient(timeout=60, follow_redirects=True) as client:
         while time.time() < deadline:
             try:
-                listing = await client.get(f"{TEMPMAIL_API}/api/emails", params={"address": address})
+                listing = await client.get(
+                    f"{TEMPMAIL_API}/api/emails", params={"address": address}
+                )
                 items = listing.json() if listing.status_code < 400 else []
                 if isinstance(items, list):
                     for item in items:
-                        detail = await client.get(f"{TEMPMAIL_API}/api/emails/{item.get('id')}")
+                        detail = await client.get(
+                            f"{TEMPMAIL_API}/api/emails/{item.get('id')}"
+                        )
                         if detail.status_code >= 400:
                             continue
                         data = detail.json()
@@ -211,10 +300,18 @@ async def _create_account(bar=None) -> dict:
                     f"{DEEPFAKE_API}/login",
                     body={"email": email, "password": PASSWORD},
                 )
-                payload = data.get("data") if isinstance(data.get("data"), dict) else data
-                token = payload.get("token") or payload.get("access_token") or data.get("token")
+                payload = (
+                    data.get("data") if isinstance(data.get("data"), dict) else data
+                )
+                token = (
+                    payload.get("token")
+                    or payload.get("access_token")
+                    or data.get("token")
+                )
                 if not token:
-                    raise RuntimeError(data.get("msg") or "Login failed, could not get token")
+                    raise RuntimeError(
+                        data.get("msg") or "Login failed, could not get token"
+                    )
                 try:
                     await _sign_get(client, f"{API_BASE}/user/v2/reward", token)
                 except Exception:
@@ -242,15 +339,25 @@ async def _sign_get(
 
 
 async def _check_credit(client: httpx.AsyncClient, token: str) -> int:
-    data = await _sign_get(client, f"{API_BASE}/user/v2/credit", token, {"country_code": "ID"})
+    data = await _sign_get(
+        client, f"{API_BASE}/user/v2/credit", token, {"country_code": "ID"}
+    )
     payload = data.get("data") if isinstance(data.get("data"), dict) else {}
-    return int(payload.get("rewardPoints") or 0) + int(payload.get("purchasePoints") or 0) + int(
-        payload.get("gift_credits") or 0
+    return (
+        int(payload.get("rewardPoints") or 0)
+        + int(payload.get("purchasePoints") or 0)
+        + int(payload.get("gift_credits") or 0)
     )
 
 
-async def _upload_image(client: httpx.AsyncClient, token: str, buffer: bytes, mimetype: str) -> str:
-    ext = "png" if "png" in (mimetype or "") else "webp" if "webp" in (mimetype or "") else "jpg"
+async def _upload_image(
+    client: httpx.AsyncClient, token: str, buffer: bytes, mimetype: str
+) -> str:
+    ext = (
+        "png"
+        if "png" in (mimetype or "")
+        else "webp" if "webp" in (mimetype or "") else "jpg"
+    )
     filename = f"upload_{int(time.time() * 1000)}.{ext}"
     digest = hashlib.sha256(buffer).hexdigest()
     sign = await _sign_get(
@@ -273,12 +380,18 @@ async def _upload_image(client: httpx.AsyncClient, token: str, buffer: bytes, mi
         raise RuntimeError("Direct upload to OSS failed")
     import re
 
-    match = re.search(r"https?://[^\s]+?\.(?:jpg|png|jpeg|webp)(?=\?|$)", signed_url, re.I)
+    match = re.search(
+        r"https?://[^\s]+?\.(?:jpg|png|jpeg|webp)(?=\?|$)", signed_url, re.I
+    )
     clean = match.group(0) if match else signed_url.split("?")[0]
-    return clean.replace("mrpa-chatpdf.oss-us-west-1.aliyuncs.com", "cdn.deepfakemaker.io")
+    return clean.replace(
+        "mrpa-chatpdf.oss-us-west-1.aliyuncs.com", "cdn.deepfakemaker.io"
+    )
 
 
-async def _create_task(client: httpx.AsyncClient, token: str, image_url: str, prompt: str) -> dict:
+async def _create_task(
+    client: httpx.AsyncClient, token: str, image_url: str, prompt: str
+) -> dict:
     payload = {"prompt": prompt, "image": image_url, "platform": "remover"}
     last = None
     for attempt in range(1, 5):
@@ -298,14 +411,18 @@ async def _create_task(client: httpx.AsyncClient, token: str, image_url: str, pr
         ):
             return last
         text = str(last.get("msg") or "")
-        if last.get("code") == 50004 or any(w in text.lower() for w in ("busy", "total_points", "nonetype", "try again")):
+        if last.get("code") == 50004 or any(
+            w in text.lower() for w in ("busy", "total_points", "nonetype", "try again")
+        ):
             await asyncio.sleep(3 * attempt)
             continue
         break
     raise RuntimeError((last or {}).get("msg") or "Gagal membuat task")
 
 
-async def _poll_task(client: httpx.AsyncClient, token: str, task_id: str, bar=None) -> str:
+async def _poll_task(
+    client: httpx.AsyncClient, token: str, task_id: str, bar=None
+) -> str:
     for attempt in range(1, 61):
         result = await _sign_get(
             client,
@@ -317,11 +434,18 @@ async def _poll_task(client: httpx.AsyncClient, token: str, task_id: str, bar=No
         if result.get("code") == 20000 and data.get("generate_url"):
             return data["generate_url"]
         if result.get("code") in (401, 410001):
-            raise RuntimeError(f"Auth error ({result.get('code')}): {result.get('msg') or 'Token expired'}")
+            raise RuntimeError(
+                f"Auth error ({result.get('code')}): {result.get('msg') or 'Token expired'}"
+            )
         if result.get("code") in (40270, 40271, 40203, 40204):
-            raise RuntimeError(f"Task failed ({result.get('code')}): {result.get('msg') or 'Generation failed'}")
+            raise RuntimeError(
+                f"Task failed ({result.get('code')}): {result.get('msg') or 'Generation failed'}"
+            )
         if bar:
-            await bar.update(f"🎨 Generating AI result... (Attempt {attempt}/60)", min(95, int(attempt / 60 * 100)))
+            await bar.update(
+                f"🎨 Generating AI result... (Attempt {attempt}/60)",
+                min(95, int(attempt / 60 * 100)),
+            )
         await asyncio.sleep(10)
     raise RuntimeError("Polling timeout — task did not complete in time")
 
@@ -344,9 +468,13 @@ async def run(sock, ctx):
             await bar.update("🔍 Checking account credits...", 40)
             credits = await _check_credit(client, token)
             if credits < 20:
-                raise RuntimeError(f"Not enough credits ({credits}). Need at least 20. Try again later.")
+                raise RuntimeError(
+                    f"Not enough credits ({credits}). Need at least 20. Try again later."
+                )
             await bar.update(f"📤 Uploading image to cloud... (Credits: {credits})", 60)
-            cdn = await _upload_image(client, token, buffer, media.get("mimetype") or "image/jpeg")
+            cdn = await _upload_image(
+                client, token, buffer, media.get("mimetype") or "image/jpeg"
+            )
             await bar.update("🎨 Submitting generation task...", 75)
             task = await _create_task(client, token, cdn, prompt)
             data = task.get("data") if isinstance(task.get("data"), dict) else {}
@@ -357,7 +485,12 @@ async def run(sock, ctx):
         if not generate_url:
             raise RuntimeError(str(task)[:300])
         await bar.done("✅ Generation complete! Sending result...")
-        await ctx.reply({"image": generate_url, "caption": f"🎨 *AI DeepFakeMaker*\n\n*Prompt:* {prompt}"})
+        await ctx.reply(
+            {
+                "image": generate_url,
+                "caption": f"🎨 *AI DeepFakeMaker*\n\n*Prompt:* {prompt}",
+            }
+        )
     except Exception as exc:
         text = str(exc)
         if "total_points" in text or "NoneType" in text:
@@ -373,7 +506,11 @@ PLUGIN = (
     .cooldown(30)
     .signal(
         "User asks to remove clothes from an image using AI",
-        ["deepmaker remove all clothes", "remover naked body", "undress change to bikini"],
+        [
+            "deepmaker remove all clothes",
+            "remover naked body",
+            "undress change to bikini",
+        ],
     )
     .run(run)
 )

@@ -23,7 +23,10 @@ async def run(sock, ctx):
     parts = (ctx.body or "").strip().split()[1:]
     action = (parts[0] if parts else "").lower()
     if not action or action == "info":
-        await ctx.reply(build_party_text(ctx.gdb, get_party(ctx.gdb, char), lang) + "\n\n*.party create / invite / accept / leave*")
+        await ctx.reply(
+            build_party_text(ctx.gdb, get_party(ctx.gdb, char), lang)
+            + "\n\n*.party create / invite / accept / leave*"
+        )
         return
     if action in ("create", "buat"):
         result = create_party(ctx.gdb, ctx.primary_id, char)
@@ -40,7 +43,11 @@ async def run(sock, ctx):
             return
         target_id = resolve_target_id(ctx)
         if not target_id:
-            await ctx.reply("❌ Tag or reply to invite." if lang == "en" else "❌ Tag atau reply untuk undang.")
+            await ctx.reply(
+                "❌ Tag or reply to invite."
+                if lang == "en"
+                else "❌ Tag atau reply untuk undang."
+            )
             return
         found = find_user_in_db(ctx.gdb, target_id)
         if not found:
@@ -56,10 +63,14 @@ async def run(sock, ctx):
                 "ALREADY_MEMBER": t("party_in", lang),
                 "FULL": t("party_full", lang),
             }
-            await ctx.reply(messages.get(result.get("reason"), f"❌ {result.get('reason')}"))
+            await ctx.reply(
+                messages.get(result.get("reason"), f"❌ {result.get('reason')}")
+            )
             return
         await ctx.save_db()
-        await ctx.reply(t("party_invited", lang, display_name(ctx.gdb, found["id"], "Player")))
+        await ctx.reply(
+            t("party_invited", lang, display_name(ctx.gdb, found["id"], "Player"))
+        )
         return
     if action in ("accept", "terima"):
         result = accept_invite(ctx.gdb, ctx.primary_id, char)
@@ -69,7 +80,9 @@ async def run(sock, ctx):
                 "NO_INVITE": t("party_no_invite", lang),
                 "FULL": t("party_full", lang),
             }
-            await ctx.reply(messages.get(result.get("reason"), f"❌ {result.get('reason')}"))
+            await ctx.reply(
+                messages.get(result.get("reason"), f"❌ {result.get('reason')}")
+            )
             return
         await ctx.save_db()
         await ctx.reply(t("party_accepted", lang))
@@ -85,6 +98,21 @@ async def run(sock, ctx):
     await ctx.reply("*.party* · create · invite · accept · leave")
 
 
-PLUGIN = plugin("party", "tim").in_("rpg").desc("Party system — create, invite, accept, leave").prefix_only().cooldown(2).signal(
-    "User wants party create invite accept leave", [".party", ".party create", ".party invite @user", ".party accept", ".party leave"]
-).run(run)
+PLUGIN = (
+    plugin("party", "tim")
+    .in_("rpg")
+    .desc("Party system — create, invite, accept, leave")
+    .prefix_only()
+    .cooldown(2)
+    .signal(
+        "User wants party create invite accept leave",
+        [
+            ".party",
+            ".party create",
+            ".party invite @user",
+            ".party accept",
+            ".party leave",
+        ],
+    )
+    .run(run)
+)

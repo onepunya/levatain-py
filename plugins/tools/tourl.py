@@ -20,7 +20,11 @@ async def run(sock, ctx):
     await ctx.typing()
     await ctx.reply(msg("wait.upload"))
     try:
-        mimetype = result.get("mimetype") or "image/webp" if result["type"] == "sticker" else result.get("mimetype") or ""
+        mimetype = (
+            result.get("mimetype") or "image/webp"
+            if result["type"] == "sticker"
+            else result.get("mimetype") or ""
+        )
         mimetype = mimetype or mime_from_name("file.bin")
         url = await tourl(result["buffer"], mimetype)
         label = LABELS.get(result["type"], "📁 File")
@@ -29,7 +33,14 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.upload", {"msg": exc}))
 
 
-PLUGIN = plugin("tourl", "geturl", "uploadfile").in_("tools").desc("Upload media and get its URL").prefix_only().signal(
-    "User asks to upload a file, convert media to a link/url, or get a url from an image",
-    ["tourl", "make this a link", "upload this image", "make url from this video"],
-).run(run)
+PLUGIN = (
+    plugin("tourl", "geturl", "uploadfile")
+    .in_("tools")
+    .desc("Upload media and get its URL")
+    .prefix_only()
+    .signal(
+        "User asks to upload a file, convert media to a link/url, or get a url from an image",
+        ["tourl", "make this a link", "upload this image", "make url from this video"],
+    )
+    .run(run)
+)

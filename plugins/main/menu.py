@@ -12,7 +12,12 @@ from src.menu.menuCatalog import (
 )
 from src.util.utils import get_args
 from src.wa.messages import msg
-from src.wa.rich import detect_device, device_label, send_category_menu, send_thumb_from_url
+from src.wa.rich import (
+    detect_device,
+    device_label,
+    send_category_menu,
+    send_thumb_from_url,
+)
 
 
 async def run(sock, ctx):
@@ -21,7 +26,13 @@ async def run(sock, ctx):
     target = resolve_menu_arg(arg, ctx.is_owner)
     settings = ctx.settings
     if target["type"] == "all":
-        await send_thumb_from_url(sock, ctx.chat, build_all_menu_text(ctx.pushname, ctx.is_owner), ctx.raw, settings.thumb)
+        await send_thumb_from_url(
+            sock,
+            ctx.chat,
+            build_all_menu_text(ctx.pushname, ctx.is_owner),
+            ctx.raw,
+            settings.thumb,
+        )
         return
     if target["type"] == "tag":
         grouped = collect_grouped(ctx.is_owner)["grouped"]
@@ -29,7 +40,10 @@ async def run(sock, ctx):
         if not items:
             await ctx.reply(msg("menu.missing_cat", {"tag": target["tag"]}))
             return
-        meta = TAG_META.get(target["tag"]) or {"emoji": "📋", "label": labelize(target["tag"])}
+        meta = TAG_META.get(target["tag"]) or {
+            "emoji": "📋",
+            "label": labelize(target["tag"]),
+        }
         caption = (
             f"✦ *{settings.bot_name}* — {meta['emoji']} {meta['label']}\n\n"
             f"{build_category_text(target['tag'], items)}\n\n{back_hint()}"
@@ -49,8 +63,14 @@ async def run(sock, ctx):
     )
 
 
-PLUGIN = plugin("menu", "allmenu").in_("main").desc(
-    "Category menu (Android list / iPhone text) and allmenu"
-).show_all_aliases().signal(
-    "User asks for command list, menu, help, or allmenu", ["menu", "allmenu", "command apa aja", "help"]
-).run(run)
+PLUGIN = (
+    plugin("menu", "allmenu")
+    .in_("main")
+    .desc("Category menu (Android list / iPhone text) and allmenu")
+    .show_all_aliases()
+    .signal(
+        "User asks for command list, menu, help, or allmenu",
+        ["menu", "allmenu", "command apa aja", "help"],
+    )
+    .run(run)
+)

@@ -21,14 +21,20 @@ async def run(sock, ctx):
                 if index == 0
                 else f"🖼️ *{item.get('resolution') or 'HD'}* — {item.get('page_url') or item.get('hd_url')}"
             )
-            await send_remote_media(sock, ctx.chat, item["hd_url"], "image", caption, quoted=ctx.raw)
+            await send_remote_media(
+                sock, ctx.chat, item["hd_url"], "image", caption, quoted=ctx.raw
+            )
     except Exception as exc:
         await ctx.reply(f"❌ Gagal mengambil wallpaper: {exc}")
 
 
-PLUGIN = plugin("wallpaper", "wp", "wallhaven").in_("download").desc(
-    "Search and send HD wallpapers from Wallhaven"
-).signal(
-    "User asks to search or download HD wallpapers from Wallhaven",
-    ["wallpaper anime", "wp cyberpunk", "wallhaven landscape"],
-).run(run)
+PLUGIN = (
+    plugin("wallpaper", "wp", "wallhaven")
+    .in_("download")
+    .desc("Search and send HD wallpapers from Wallhaven")
+    .signal(
+        "User asks to search or download HD wallpapers from Wallhaven",
+        ["wallpaper anime", "wp cyberpunk", "wallhaven landscape"],
+    )
+    .run(run)
+)

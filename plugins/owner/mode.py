@@ -24,6 +24,11 @@ async def run(sock, ctx):
     await ctx.reply(msg("done.mode_set", {"mode": LABELS[arg]}))
 
 
-PLUGIN = plugin("mode").in_("owner").desc(
-    "Set bot mode: public (all chats), group (groups only), private (owner only)"
-).prefix_only().owner_only().run(run)
+PLUGIN = (
+    plugin("mode")
+    .in_("owner")
+    .desc("Set bot mode: public (all chats), group (groups only), private (owner only)")
+    .prefix_only()
+    .owner_only()
+    .run(run)
+)

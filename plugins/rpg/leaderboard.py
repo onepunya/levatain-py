@@ -12,7 +12,11 @@ async def run(sock, ctx):
 
         await ctx.reply(t("not_registered", "id") + "\n\n" + t("not_registered", "en"))
         return
-    char = (user.get("rpg") or {}) if user.get("rpg") and user["rpg"].get("class") else None
+    char = (
+        (user.get("rpg") or {})
+        if user.get("rpg") and user["rpg"].get("class")
+        else None
+    )
     lang = (char or {}).get("lang") or "id"
     parts = (ctx.body or "").strip().split()[1:]
     type_raw = (parts[0] if parts else "").lower()
@@ -34,6 +38,15 @@ async def run(sock, ctx):
     await ctx.reply(text)
 
 
-PLUGIN = plugin("leaderboard", "lb", "rank", "ranking", "top").in_("rpg").desc("RPG leaderboard — aether, level, power").prefix_only().cooldown(3).signal(
-    "User wants RPG leaderboard or ranking", [".leaderboard", ".lb", ".lb aether", ".rank power"]
-).run(run)
+PLUGIN = (
+    plugin("leaderboard", "lb", "rank", "ranking", "top")
+    .in_("rpg")
+    .desc("RPG leaderboard — aether, level, power")
+    .prefix_only()
+    .cooldown(3)
+    .signal(
+        "User wants RPG leaderboard or ranking",
+        [".leaderboard", ".lb", ".lb aether", ".rank power"],
+    )
+    .run(run)
+)

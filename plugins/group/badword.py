@@ -11,12 +11,18 @@ async def run(sock, ctx):
     words_list = group.setdefault("badwords", [])
     if ctx.command == "badwordlist":
         if not words_list:
-            await ctx.reply("ℹ️ No custom toxic words yet. Built-in words are always active.")
+            await ctx.reply(
+                "ℹ️ No custom toxic words yet. Built-in words are always active."
+            )
             return
-        listing = "\n".join(f"{index}. {word}" for index, word in enumerate(words_list, start=1))
+        listing = "\n".join(
+            f"{index}. {word}" for index, word in enumerate(words_list, start=1)
+        )
         await ctx.reply(f"🤬 *Custom toxic words*\n\n{listing}")
         return
-    words = [word.strip().lower() for word in get_args(ctx.body).split(",") if word.strip()]
+    words = [
+        word.strip().lower() for word in get_args(ctx.body).split(",") if word.strip()
+    ]
     if not words:
         await ctx.reply("❌ Example: *.addbadword kata1, kata2*")
         return
@@ -44,9 +50,18 @@ async def run(sock, ctx):
     await ctx.reply(f"✅ Removed: {', '.join(removed)}")
 
 
-PLUGIN = plugin("badwordlist", "addbadword", "delbadword").in_("group").desc(
-    "Manage custom toxic words for this group (built-in words are always checked)"
-).show_all_aliases().admin_only().group_only().signal(
-    "User asks to view, add, or remove custom toxic words for the group",
-    ["badwordlist", "addbadword kata1, kata2", "delbadword kata1"],
-).run(run)
+PLUGIN = (
+    plugin("badwordlist", "addbadword", "delbadword")
+    .in_("group")
+    .desc(
+        "Manage custom toxic words for this group (built-in words are always checked)"
+    )
+    .show_all_aliases()
+    .admin_only()
+    .group_only()
+    .signal(
+        "User asks to view, add, or remove custom toxic words for the group",
+        ["badwordlist", "addbadword kata1, kata2", "delbadword kata1"],
+    )
+    .run(run)
+)

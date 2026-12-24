@@ -24,7 +24,9 @@ SYSTEM = (
 
 async def generate(kind, name):
     ask = "light TRUTH question" if kind == "truth" else "safe easy DARE"
-    result = await chat([{"role": "user", "content": f'Create ONE funny {ask} for "{name}"'}], SYSTEM)
+    result = await chat(
+        [{"role": "user", "content": f'Create ONE funny {ask} for "{name}"'}], SYSTEM
+    )
     cleaned = result.strip().strip("\"' ")
     if not cleaned or len(cleaned) > 300:
         raise ValueError("Invalid AI response")
@@ -41,6 +43,12 @@ async def run(sock, ctx):
     await ctx.reply(f"{label}\n\n*{ctx.pushname or 'You'}* got:\n_{question}_")
 
 
-PLUGIN = plugin("tod", "truth", "dare").in_("fun").desc("Truth or Dare").show_all_aliases().cooldown(3).signal(
-    "User wants to play truth or dare", ["tod", "truth", "dare"]
-).run(run)
+PLUGIN = (
+    plugin("tod", "truth", "dare")
+    .in_("fun")
+    .desc("Truth or Dare")
+    .show_all_aliases()
+    .cooldown(3)
+    .signal("User wants to play truth or dare", ["tod", "truth", "dare"])
+    .run(run)
+)

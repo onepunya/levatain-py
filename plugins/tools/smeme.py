@@ -111,7 +111,14 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("smeme").in_("tools").desc("Make a meme sticker with your own top/bottom text").prefix_only().signal(
-    "User asks to make a meme sticker with custom top/bottom text on an image or sticker",
-    ["smeme welcome | guys", "smeme guys", "smeme | guys"],
-).run(run)
+PLUGIN = (
+    plugin("smeme")
+    .in_("tools")
+    .desc("Make a meme sticker with your own top/bottom text")
+    .prefix_only()
+    .signal(
+        "User asks to make a meme sticker with custom top/bottom text on an image or sticker",
+        ["smeme welcome | guys", "smeme guys", "smeme | guys"],
+    )
+    .run(run)
+)

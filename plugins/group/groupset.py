@@ -29,9 +29,17 @@ async def run(sock, ctx):
         await ctx.reply(msg("done.link_reset", {"code": code}))
 
 
-PLUGIN = plugin("setgname", "setgdesc", "linkgroup", "revoklink").in_("group").desc(
-    "Change group name/description, get or revoke invite link"
-).show_all_aliases().admin_only().group_only().bot_admin().signal(
-    "User asks to change group name, description, get invite link, or reset the group link",
-    ["setgname Nama Baru", "setgdesc Deskripsi baru", "linkgroup", "revoklink"],
-).run(run)
+PLUGIN = (
+    plugin("setgname", "setgdesc", "linkgroup", "revoklink")
+    .in_("group")
+    .desc("Change group name/description, get or revoke invite link")
+    .show_all_aliases()
+    .admin_only()
+    .group_only()
+    .bot_admin()
+    .signal(
+        "User asks to change group name, description, get invite link, or reset the group link",
+        ["setgname Nama Baru", "setgdesc Deskripsi baru", "linkgroup", "revoklink"],
+    )
+    .run(run)
+)

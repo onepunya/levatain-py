@@ -1,4 +1,5 @@
 """Sticker Audio — gabung gambar/stiker + audio/VN (port MD saudio.js via Neonize)."""
+
 from __future__ import annotations
 
 import asyncio
@@ -11,7 +12,12 @@ from src.util.logger import logger
 from src.util.sticker import make_sticker
 from src.wa.jid import to_jid
 from src.wa.messages import msg
-from src.wa.sock import as_media_message, get_quoted_message, media_message, unwrap_message
+from src.wa.sock import (
+    as_media_message,
+    get_quoted_message,
+    media_message,
+    unwrap_message,
+)
 
 SESSION_TTL = 5 * 60
 SESSION_CAP = 10
@@ -106,7 +112,10 @@ async def _to_opus(data: bytes) -> bytes:
         )
         _, err = await asyncio.wait_for(proc.communicate(), 90)
         if proc.returncode != 0 or not dst.exists():
-            raise RuntimeError((err or b"").decode("utf-8", errors="replace")[:200] or "ffmpeg opus gagal")
+            raise RuntimeError(
+                (err or b"").decode("utf-8", errors="replace")[:200]
+                or "ffmpeg opus gagal"
+            )
         return dst.read_bytes()
 
 
@@ -121,12 +130,16 @@ async def _to_webp(buf: bytes, mimetype: str = "") -> bytes:
     low = (mimetype or "").lower()
     if "video" in low or "gif" in low:
         kind = "video"
-    return await make_sticker(buf, sticker_type=kind, mimetype=mimetype or "", mode="orig")
+    return await make_sticker(
+        buf, sticker_type=kind, mimetype=mimetype or "", mode="orig"
+    )
 
 
 async def _send_audio_sticker(sock, jid, audio_buf: bytes, visual_buf: bytes):
     client = getattr(sock, "client", None) or sock
-    if not hasattr(client, "build_sticker_message") or not hasattr(client, "build_audio_message"):
+    if not hasattr(client, "build_sticker_message") or not hasattr(
+        client, "build_audio_message"
+    ):
         raise RuntimeError("Client Neonize tidak mendukung build_sticker/build_audio")
 
     opus = await _to_opus(audio_buf)
@@ -162,7 +175,9 @@ async def _send_audio_sticker(sock, jid, audio_buf: bytes, visual_buf: bytes):
         domain.mediaKeyDomain = 1
         domain.e2EeMediaKey = sticker_key
 
-    payload = Message(audioStickerMessage=FutureProofMessage(message=Message(stickerMessage=sticker)))
+    payload = Message(
+        audioStickerMessage=FutureProofMessage(message=Message(stickerMessage=sticker))
+    )
     target = to_jid(jid)
     return await client.send_message(target, payload)
 
@@ -176,7 +191,11 @@ async def run(sock, ctx):
         await ctx.reply("🧹 Sesi sticker audio dihapus.")
         return
 
-    inner = unwrap_message(ctx.raw.Message) if getattr(ctx.raw, "Message", None) is not None else None
+    inner = (
+        unwrap_message(ctx.raw.Message)
+        if getattr(ctx.raw, "Message", None) is not None
+        else None
+    )
     quoted_inner = unwrap_message(get_quoted_message(ctx.raw))
 
     current_visual = _media_from_inner(inner, ("image", "sticker"))
@@ -198,7 +217,9 @@ async def run(sock, ctx):
     session = _get_session(sid) or {}
 
     visual_buf = visual["buffer"] if visual else session.get("visual_buf")
-    visual_mime = (visual.get("mimetype") if visual else None) or session.get("visual_mime") or ""
+    visual_mime = (
+        (visual.get("mimetype") if visual else None) or session.get("visual_mime") or ""
+    )
     audio_buf = audio["buffer"] if audio else session.get("audio_buf")
 
     if visual and not audio_buf:

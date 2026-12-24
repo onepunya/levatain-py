@@ -48,13 +48,32 @@ async def run(sock, ctx):
             "INVALID": t("item_not_found", lang),
             "TARGET_FULL": t("target_full", lang),
         }
-        await ctx.reply(messages.get(result.get("reason"), f"❌ {result.get('reason')}"))
+        await ctx.reply(
+            messages.get(result.get("reason"), f"❌ {result.get('reason')}")
+        )
         return
     await ctx.save_db()
     item_name = result["item"]["name"].get(lang) or result["item"]["name"]["en"]
-    await ctx.reply(t("give_ok", lang, item_name, result["qty"], display_name(ctx.gdb, found["id"], "Player")))
+    await ctx.reply(
+        t(
+            "give_ok",
+            lang,
+            item_name,
+            result["qty"],
+            display_name(ctx.gdb, found["id"], "Player"),
+        )
+    )
 
 
-PLUGIN = plugin("give", "kasih", "beri").in_("rpg").desc("Give item to another player").prefix_only().cooldown(3).signal(
-    "User wants to give item to another player", [".give @user wooden_sword", ".kasih iron_sword"]
-).run(run)
+PLUGIN = (
+    plugin("give", "kasih", "beri")
+    .in_("rpg")
+    .desc("Give item to another player")
+    .prefix_only()
+    .cooldown(3)
+    .signal(
+        "User wants to give item to another player",
+        [".give @user wooden_sword", ".kasih iron_sword"],
+    )
+    .run(run)
+)

@@ -20,7 +20,9 @@ async def run(sock, ctx):
             "FULL": t("inv_full", lang),
             "BAD_SLOT": t("unequip_need_slot", lang),
         }
-        await ctx.reply(messages.get(result.get("reason"), f"❌ {result.get('reason')}"))
+        await ctx.reply(
+            messages.get(result.get("reason"), f"❌ {result.get('reason')}")
+        )
         return
     await ctx.save_db()
     item = get_item(result["itemId"])
@@ -28,6 +30,12 @@ async def run(sock, ctx):
     await ctx.reply(t("unequip_ok", lang, name, result["slot"]))
 
 
-PLUGIN = plugin("unequip", "unwear", "lepas").in_("rpg").desc("Unequip an item by slot").prefix_only().cooldown(2).signal(
-    "User wants to unequip an item", [".unequip weapon", ".lepas armor"]
-).run(run)
+PLUGIN = (
+    plugin("unequip", "unwear", "lepas")
+    .in_("rpg")
+    .desc("Unequip an item by slot")
+    .prefix_only()
+    .cooldown(2)
+    .signal("User wants to unequip an item", [".unequip weapon", ".lepas armor"])
+    .run(run)
+)

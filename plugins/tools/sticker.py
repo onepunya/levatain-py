@@ -23,6 +23,14 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("sticker", "s").in_("tools").desc("Convert image/video to a WhatsApp sticker").prefix_only().signal(
-    "User asks to make a sticker from a sent image or video", ["make this a sticker", "sticker from this image"]
-).run(run)
+PLUGIN = (
+    plugin("sticker", "s")
+    .in_("tools")
+    .desc("Convert image/video to a WhatsApp sticker")
+    .prefix_only()
+    .signal(
+        "User asks to make a sticker from a sent image or video",
+        ["make this a sticker", "sticker from this image"],
+    )
+    .run(run)
+)

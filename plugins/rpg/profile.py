@@ -11,6 +11,14 @@ async def run(sock, ctx):
     await ctx.reply(build_profile(char, user.get("username") or ctx.pushname))
 
 
-PLUGIN = plugin("profile", "me", "profil", "char").in_("rpg").desc("View RPG character profile").prefix_only().signal(
-    "User wants to see RPG profile or character stats", [".profile", ".me", ".profil"]
-).run(run)
+PLUGIN = (
+    plugin("profile", "me", "profil", "char")
+    .in_("rpg")
+    .desc("View RPG character profile")
+    .prefix_only()
+    .signal(
+        "User wants to see RPG profile or character stats",
+        [".profile", ".me", ".profil"],
+    )
+    .run(run)
+)

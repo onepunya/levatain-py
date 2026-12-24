@@ -40,7 +40,7 @@ def _inside(base: Path, target: str) -> Path | None:
 def _display(path: Path) -> str:
     text = str(path)
     root = str(WORKSPACE_ROOT)
-    return "~" + text[len(root):] if text.startswith(root) else text
+    return "~" + text[len(root) :] if text.startswith(root) else text
 
 
 async def run(sock, ctx):
@@ -93,7 +93,11 @@ async def run(sock, ctx):
             if failed:
                 out = truncate(stdout + (stderr or f"exit code {proc.returncode}"))
             else:
-                out = truncate(stdout.strip()) or truncate(stderr.strip()) or "(no output)"
+                out = (
+                    truncate(stdout.strip())
+                    or truncate(stderr.strip())
+                    or "(no output)"
+                )
         except asyncio.TimeoutError:
             os.killpg(proc.pid, signal.SIGKILL)
             await proc.wait()
@@ -107,9 +111,23 @@ async def run(sock, ctx):
     else:
         await bar.done(f"✅\n```{out}```")
 
-PLUGIN = plugin("exec", "sh", "term").in_("owner").desc(
-    "Run shell commands (ls, cd, cat, curl, etc.) in the bot workspace. Owner only."
-).prefix_only().owner_only().signal(
-    "Owner asks to run/test shell commands, curl APIs, ls/cd/cat files, or anything that needs shell access",
-    ["run this curl: curl https://api.example.com", "try ls workspace", "cd folder-test then ls", "cat file.json in workspace"],
-).run(run)
+
+PLUGIN = (
+    plugin("exec", "sh", "term")
+    .in_("owner")
+    .desc(
+        "Run shell commands (ls, cd, cat, curl, etc.) in the bot workspace. Owner only."
+    )
+    .prefix_only()
+    .owner_only()
+    .signal(
+        "Owner asks to run/test shell commands, curl APIs, ls/cd/cat files, or anything that needs shell access",
+        [
+            "run this curl: curl https://api.example.com",
+            "try ls workspace",
+            "cd folder-test then ls",
+            "cat file.json in workspace",
+        ],
+    )
+    .run(run)
+)

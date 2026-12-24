@@ -19,6 +19,17 @@ async def run(sock, ctx):
         await ctx.reply({"text": text, "mentions": mentions})
 
 
-PLUGIN = plugin("tagall", "hidetag").in_("group").desc("Tag all group members").show_all_aliases().admin_only().group_only().cooldown(10).signal(
-    "User asks to tag all group members or hidetag", ["tagall attention", "tag all members"]
-).run(run)
+PLUGIN = (
+    plugin("tagall", "hidetag")
+    .in_("group")
+    .desc("Tag all group members")
+    .show_all_aliases()
+    .admin_only()
+    .group_only()
+    .cooldown(10)
+    .signal(
+        "User asks to tag all group members or hidetag",
+        ["tagall attention", "tag all members"],
+    )
+    .run(run)
+)

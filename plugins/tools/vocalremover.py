@@ -21,7 +21,10 @@ async def run(sock, ctx):
             name = "audio.wav"
         result = await remove_vocals(buffer, filename=name)
         sent = 0
-        for file, file_name in ((result.get("music"), "musik.mp3"), (result.get("vocal"), "vokal.mp3")):
+        for file, file_name in (
+            (result.get("music"), "musik.mp3"),
+            (result.get("vocal"), "vokal.mp3"),
+        ):
             if not file:
                 continue
             url = file.get("url") if isinstance(file, dict) else None
@@ -31,7 +34,14 @@ async def run(sock, ctx):
             if not data:
                 continue
             assert_buffer_under_limit(data, "download")
-            await ctx.reply({"audio": data, "mimetype": "audio/mpeg", "filename": file_name, "ptt": False})
+            await ctx.reply(
+                {
+                    "audio": data,
+                    "mimetype": "audio/mpeg",
+                    "filename": file_name,
+                    "ptt": False,
+                }
+            )
             sent += 1
         if not sent:
             await ctx.reply("❌ No separated tracks returned.")
@@ -39,9 +49,15 @@ async def run(sock, ctx):
         await ctx.reply(f"❌ Gagal memisahkan vokal: {exc}")
 
 
-PLUGIN = plugin("vocalremover", "hapusvokal").in_("tools").desc(
-    "Separate vocals and instrumental from an audio file"
-).prefix_only().cooldown(30).signal(
-    "User asks to remove vocals or separate instrumental from a song",
-    ["vocalremover", "pisah vokal", "separate vocals"],
-).run(run)
+PLUGIN = (
+    plugin("vocalremover", "hapusvokal")
+    .in_("tools")
+    .desc("Separate vocals and instrumental from an audio file")
+    .prefix_only()
+    .cooldown(30)
+    .signal(
+        "User asks to remove vocals or separate instrumental from a song",
+        ["vocalremover", "pisah vokal", "separate vocals"],
+    )
+    .run(run)
+)

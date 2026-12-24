@@ -1,4 +1,5 @@
 """TikTok profile — baca data publik dari halaman profil tiktok.com."""
+
 from __future__ import annotations
 
 import json
@@ -20,7 +21,9 @@ HEADERS = {
     "sec-ch-ua-platform": '"Windows"',
 }
 
-SCRIPT_RE = re.compile(r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', re.S)
+SCRIPT_RE = re.compile(
+    r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', re.S
+)
 
 
 def _user_detail(html: str) -> dict | None:
@@ -53,14 +56,18 @@ def parse(html: str) -> dict | None:
         return None
     created = user.get("createTime")
     try:
-        created_text = datetime.fromtimestamp(int(created), tz=timezone.utc).strftime("%d %b %Y")
+        created_text = datetime.fromtimestamp(int(created), tz=timezone.utc).strftime(
+            "%d %b %Y"
+        )
     except (TypeError, ValueError, OSError):
         created_text = "N/A"
     return {
         "name": user.get("nickname") or "",
         "username": user.get("uniqueId") or "",
         "bio": (user.get("signature") or "").strip(),
-        "avatar": user.get("avatarLarger") or user.get("avatarMedium") or user.get("avatarThumb"),
+        "avatar": user.get("avatarLarger")
+        or user.get("avatarMedium")
+        or user.get("avatarThumb"),
         "followers": _num(stats.get("followerCount")),
         "following": _num(stats.get("followingCount")),
         "hearts": _num(stats.get("heartCount") or stats.get("heart")),
@@ -87,7 +94,9 @@ async def run(sock, ctx):
         return
     await ctx.typing()
     try:
-        async with httpx.AsyncClient(timeout=60, follow_redirects=True, headers=HEADERS) as client:
+        async with httpx.AsyncClient(
+            timeout=60, follow_redirects=True, headers=HEADERS
+        ) as client:
             response = await client.get(f"https://www.tiktok.com/@{username}")
         if response.status_code >= 400:
             raise RuntimeError(f"HTTP {response.status_code}")
@@ -114,6 +123,11 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("tiktokprofile", "ttprofile", "ttstalk").in_("tools").desc("Check a TikTok profile").prefix_only().signal(
-    "User asks to check or stalk a TikTok profile", ["ttprofile jokowi"]
-).run(run)
+PLUGIN = (
+    plugin("tiktokprofile", "ttprofile", "ttstalk")
+    .in_("tools")
+    .desc("Check a TikTok profile")
+    .prefix_only()
+    .signal("User asks to check or stalk a TikTok profile", ["ttprofile jokowi"])
+    .run(run)
+)

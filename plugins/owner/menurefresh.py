@@ -17,6 +17,11 @@ async def run(sock, ctx):
     await ctx.reply("\n".join(line for line in lines if line))
 
 
-PLUGIN = plugin("menurefresh", "menutext").in_("owner").desc(
-    "Force regenerate menu text via LLM and show status"
-).prefix_only().owner_only().run(run)
+PLUGIN = (
+    plugin("menurefresh", "menutext")
+    .in_("owner")
+    .desc("Force regenerate menu text via LLM and show status")
+    .prefix_only()
+    .owner_only()
+    .run(run)
+)

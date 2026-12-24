@@ -24,6 +24,14 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.send", {"msg": exc}))
 
 
-PLUGIN = plugin("testhtml", "sendhtml").in_("owner").desc("Send raw HTML as a WebUI message").prefix_only().owner_only().signal(
-    "Owner asks to test raw HTML as a webui message", ["testhtml <h1>Hello</h1>"]
-).run(run)
+PLUGIN = (
+    plugin("testhtml", "sendhtml")
+    .in_("owner")
+    .desc("Send raw HTML as a WebUI message")
+    .prefix_only()
+    .owner_only()
+    .signal(
+        "Owner asks to test raw HTML as a webui message", ["testhtml <h1>Hello</h1>"]
+    )
+    .run(run)
+)

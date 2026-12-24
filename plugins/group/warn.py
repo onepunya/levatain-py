@@ -14,7 +14,11 @@ async def run(sock, ctx):
     if prune_warns(group):
         await ctx.save_db()
     if ctx.command == "warnlist":
-        entries = [(jid, count) for jid, count in (group.get("warns") or {}).items() if count > 0]
+        entries = [
+            (jid, count)
+            for jid, count in (group.get("warns") or {}).items()
+            if count > 0
+        ]
         if not entries:
             await ctx.reply(msg("done.no_warns"))
             return
@@ -24,9 +28,21 @@ async def run(sock, ctx):
             meta = (group.get("warnMeta") or {}).get(jid) or {}
             days = None
             if meta.get("at") and WARN_TTL_MS - (now - meta["at"]) > 0:
-                days = int((WARN_TTL_MS - (now - meta["at"]) + 86_400_000 - 1) // 86_400_000)
-            extra = " · ".join(part for part in (meta.get("reason"), f"{days}d left" if days is not None else "") if part)
-            lines.append(f"• @{jid_number(jid)} — {count}/{MAX_WARN}" + (f" ({extra})" if extra else ""))
+                days = int(
+                    (WARN_TTL_MS - (now - meta["at"]) + 86_400_000 - 1) // 86_400_000
+                )
+            extra = " · ".join(
+                part
+                for part in (
+                    meta.get("reason"),
+                    f"{days}d left" if days is not None else "",
+                )
+                if part
+            )
+            lines.append(
+                f"• @{jid_number(jid)} — {count}/{MAX_WARN}"
+                + (f" ({extra})" if extra else "")
+            )
         await ctx.reply(
             msg("warn.list", {"text": "\n".join(lines)}),
             {"mentions": [jid for jid, _ in entries]},
@@ -45,13 +61,31 @@ async def run(sock, ctx):
             {"mentions": [target_id]},
         )
         return
-    reason = " ".join(token for token in ctx.body.split()[1:] if not token.startswith("@")).strip()
-    await add_warn(sock, ctx.from_jid, group, target_id, by=ctx.primary_id, reason=reason, is_bot_admin=ctx.is_bot_admin)
+    reason = " ".join(
+        token for token in ctx.body.split()[1:] if not token.startswith("@")
+    ).strip()
+    await add_warn(
+        sock,
+        ctx.from_jid,
+        group,
+        target_id,
+        by=ctx.primary_id,
+        reason=reason,
+        is_bot_admin=ctx.is_bot_admin,
+    )
     await ctx.save_db()
 
 
-PLUGIN = plugin("warn", "unwarn", "warnlist").in_("group").desc(
-    "Group member warn system (auto-kick at 3 warns, warns expire after 7 days)"
-).show_all_aliases().admin_only().group_only().signal(
-    "User asks to warn, give a warning, or check group warn list", ["warn @user spam", "unwarn @user", "warnlist"]
-).run(run)
+PLUGIN = (
+    plugin("warn", "unwarn", "warnlist")
+    .in_("group")
+    .desc("Group member warn system (auto-kick at 3 warns, warns expire after 7 days)")
+    .show_all_aliases()
+    .admin_only()
+    .group_only()
+    .signal(
+        "User asks to warn, give a warning, or check group warn list",
+        ["warn @user spam", "unwarn @user", "warnlist"],
+    )
+    .run(run)
+)

@@ -1,7 +1,14 @@
 import re
 
 from src.core.plugin import plugin
-from src.rpg import display_name, find_user_in_db, format_aether, get_character, t, transfer_aether
+from src.rpg import (
+    display_name,
+    find_user_in_db,
+    format_aether,
+    get_character,
+    t,
+    transfer_aether,
+)
 from src.rpg.guard import require_char
 from src.rpg.trade import resolve_target_id
 
@@ -44,14 +51,34 @@ async def run(sock, ctx):
     result = transfer_aether(char, target_char, amount)
     if not result.get("ok"):
         if result.get("reason") == "NO_MONEY":
-            await ctx.reply(t("no_money", lang, format_aether(amount), format_aether(result.get("have"))))
+            await ctx.reply(
+                t(
+                    "no_money",
+                    lang,
+                    format_aether(amount),
+                    format_aether(result.get("have")),
+                )
+            )
         else:
             await ctx.reply(t("bad_amount", lang))
         return
     await ctx.save_db()
-    await ctx.reply(t("pay_ok", lang, format_aether(result["amount"]), display_name(ctx.gdb, found["id"], "Player")))
+    await ctx.reply(
+        t(
+            "pay_ok",
+            lang,
+            format_aether(result["amount"]),
+            display_name(ctx.gdb, found["id"], "Player"),
+        )
+    )
 
 
-PLUGIN = plugin("pay", "transfer", "kirim").in_("rpg").desc("Transfer Aether to another player").prefix_only().cooldown(3).signal(
-    "User wants to pay or transfer Aether", [".pay @user 100", ".transfer 50"]
-).run(run)
+PLUGIN = (
+    plugin("pay", "transfer", "kirim")
+    .in_("rpg")
+    .desc("Transfer Aether to another player")
+    .prefix_only()
+    .cooldown(3)
+    .signal("User wants to pay or transfer Aether", [".pay @user 100", ".transfer 50"])
+    .run(run)
+)

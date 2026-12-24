@@ -20,11 +20,23 @@ def game(commands, name, title, description):
         except Exception as exc:
             await ctx.reply(msg("fail.generic", {"msg": exc}))
 
-    return plugin(*commands).in_("fun").desc(description).prefix_only().signal(description, list(commands)).run(run)
+    return (
+        plugin(*commands)
+        .in_("fun")
+        .desc(description)
+        .prefix_only()
+        .signal(description, list(commands))
+        .run(run)
+    )
 
 
 PLUGINS = [
     game(("ular", "snake"), "ular", "🐍 Snake", "Play the snake game"),
-    game(("pesawat", "plane", "shooter"), "pesawat", "🚀 Plane", "Play the plane shooter game"),
+    game(
+        ("pesawat", "plane", "shooter"),
+        "pesawat",
+        "🚀 Plane",
+        "Play the plane shooter game",
+    ),
     game(("runner", "lari"), "runner", "🏃 Runner", "Play the runner game"),
 ]

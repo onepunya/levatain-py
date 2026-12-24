@@ -22,16 +22,40 @@ async def run(sock, ctx):
         messages = {
             "INVALID": t("item_not_found", lang),
             "NOT_FOR_SALE": t("not_for_sale", lang),
-            "NO_MONEY": t("no_money", lang, format_aether(result.get("need")), format_aether(result.get("have"))),
+            "NO_MONEY": t(
+                "no_money",
+                lang,
+                format_aether(result.get("need")),
+                format_aether(result.get("have")),
+            ),
             "FULL": t("inv_full", lang),
         }
-        await ctx.reply(messages.get(result.get("reason"), f"❌ {result.get('reason')}"))
+        await ctx.reply(
+            messages.get(result.get("reason"), f"❌ {result.get('reason')}")
+        )
         return
     await ctx.save_db()
     name = result["item"]["name"].get(lang) or result["item"]["name"]["en"]
-    await ctx.reply(t("buy_ok", lang, name, result["qty"], format_aether(result["price"]), format_aether(result["balance"])))
+    await ctx.reply(
+        t(
+            "buy_ok",
+            lang,
+            name,
+            result["qty"],
+            format_aether(result["price"]),
+            format_aether(result["balance"]),
+        )
+    )
 
 
-PLUGIN = plugin("buy", "beli").in_("rpg").desc("Buy item from shop").prefix_only().cooldown(2).signal(
-    "User wants to buy item from shop", [".buy wooden_sword", ".beli iron_sword 2"]
-).run(run)
+PLUGIN = (
+    plugin("buy", "beli")
+    .in_("rpg")
+    .desc("Buy item from shop")
+    .prefix_only()
+    .cooldown(2)
+    .signal(
+        "User wants to buy item from shop", [".buy wooden_sword", ".beli iron_sword 2"]
+    )
+    .run(run)
+)

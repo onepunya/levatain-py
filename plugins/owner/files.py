@@ -59,8 +59,15 @@ async def run(sock, ctx):
             await ctx.reply(f"❌ Folder tidak ditemukan: `{args.strip()}`")
             return
         entries = []
-        for item in sorted(target.iterdir(), key=lambda p: (p.is_file(), p.name.lower())):
-            if item.name in {"__pycache__", ".venv", ".git", "session"} or item.name.endswith(".pyc"):
+        for item in sorted(
+            target.iterdir(), key=lambda p: (p.is_file(), p.name.lower())
+        ):
+            if item.name in {
+                "__pycache__",
+                ".venv",
+                ".git",
+                "session",
+            } or item.name.endswith(".pyc"):
                 continue
             entries.append(f"{'📁' if item.is_dir() else '📄'} {item.name}")
         base = ctx.settings.base_dir.resolve()
@@ -70,9 +77,20 @@ async def run(sock, ctx):
         await ctx.reply(f"❌ {exc}")
 
 
-PLUGIN = plugin("writefile", "readfile", "deletefile", "listdir", "rmfile", "lsdir").in_("owner").desc(
-    "Read, write, delete, or list files inside the bot workspace. Owner only."
-).show_all_aliases().owner_only().signal(
-    "Owner asks to create, write, read, delete, or list files/folders in the bot project workspace",
-    ["writefile notes.txt\nisi catatan", "readfile package.json", "deletefile temp.txt", "listdir plugins/owner"],
-).run(run)
+PLUGIN = (
+    plugin("writefile", "readfile", "deletefile", "listdir", "rmfile", "lsdir")
+    .in_("owner")
+    .desc("Read, write, delete, or list files inside the bot workspace. Owner only.")
+    .show_all_aliases()
+    .owner_only()
+    .signal(
+        "Owner asks to create, write, read, delete, or list files/folders in the bot project workspace",
+        [
+            "writefile notes.txt\nisi catatan",
+            "readfile package.json",
+            "deletefile temp.txt",
+            "listdir plugins/owner",
+        ],
+    )
+    .run(run)
+)

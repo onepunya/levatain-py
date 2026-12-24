@@ -35,7 +35,9 @@ async def run(sock, ctx):
     else:
         parts = []
         for feature in FEATURE_MAP.values():
-            total = sum(1 for group in groups.values() if group and group.get(feature["key"]))
+            total = sum(
+                1 for group in groups.values() if group and group.get(feature["key"])
+            )
             if total:
                 parts.append(f"{feature['label']} ({total} groups)")
         events = ", ".join(parts) or "None"
@@ -60,9 +62,19 @@ async def run(sock, ctx):
         rows,
         title=f"🤖 {settings.bot_name}",
         subtitle="Bot Info" if ctx.command in ("infobot", "info") else "System Info",
-        footer=settings.bot_name, raw=ctx.raw)
+        footer=settings.bot_name,
+        raw=ctx.raw,
+    )
 
 
-PLUGIN = plugin("system", "sys").in_("main").desc("View system info").prefix_only().signal(
-    "User asks for bot system status: uptime, RAM, server, totals", ["system", "sys", "bot status"]
-).run(run)
+PLUGIN = (
+    plugin("system", "sys")
+    .in_("main")
+    .desc("View system info")
+    .prefix_only()
+    .signal(
+        "User asks for bot system status: uptime, RAM, server, totals",
+        ["system", "sys", "bot status"],
+    )
+    .run(run)
+)

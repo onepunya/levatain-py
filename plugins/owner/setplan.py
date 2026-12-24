@@ -31,7 +31,9 @@ def _find_user_keys(db: dict, target_id: str) -> list[str]:
 
 
 def _format_ts(ms: float) -> str:
-    return datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%m/%d/%Y, %I:%M:%S %p")
+    return datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime(
+        "%m/%d/%Y, %I:%M:%S %p"
+    )
 
 
 async def run(sock, ctx):
@@ -50,14 +52,21 @@ async def run(sock, ctx):
         target_id = jid_to_string(ctx.quoted["sender"])
     else:
         num_part = next(
-            (part for part in parts if part.lower() not in all_plans and re.search(r"\d{8,}", part)), None
+            (
+                part
+                for part in parts
+                if part.lower() not in all_plans and re.search(r"\d{8,}", part)
+            ),
+            None,
         )
         if num_part:
             digits = _digits(num_part)
             if digits:
                 target_id = digits if "@" in num_part else f"{digits}@s.whatsapp.net"
     if not target_id:
-        await ctx.reply("❌ Tag a user / reply / provide a number.\nExample: *.setplan @user pro*")
+        await ctx.reply(
+            "❌ Tag a user / reply / provide a number.\nExample: *.setplan @user pro*"
+        )
         return
     keys = _find_user_keys(ctx.db, target_id)
     if not keys:
@@ -81,6 +90,14 @@ async def run(sock, ctx):
     await ctx.reply("\n".join(lines), {"mentions": [target_id]})
 
 
-PLUGIN = plugin("setplan").in_("owner").desc("Set user plan (basic/pro/max/registered/free)").owner_only().prefix_only().signal(
-    "Owner sets user limit plan", [".setplan @user basic", ".setplan 628xxx pro"]
-).run(run)
+PLUGIN = (
+    plugin("setplan")
+    .in_("owner")
+    .desc("Set user plan (basic/pro/max/registered/free)")
+    .owner_only()
+    .prefix_only()
+    .signal(
+        "Owner sets user limit plan", [".setplan @user basic", ".setplan 628xxx pro"]
+    )
+    .run(run)
+)

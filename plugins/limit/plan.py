@@ -15,7 +15,9 @@ async def run(sock, ctx):
     wa_link = f"https://wa.me/{owner_num}" if owner_num else "owner"
     package_lines = []
     for key, plan in plans().items():
-        head = f"• *{plan['label']}*" + (f" · {int(plan['days'])} days" if plan.get("days") else "")
+        head = f"• *{plan['label']}*" + (
+            f" · {int(plan['days'])} days" if plan.get("days") else ""
+        )
         if key == "registered":
             head += " (.register user age province)"
         price = f"*Rp {_rupiah(plan['price'])}*" if plan.get("price") else "free"
@@ -40,13 +42,24 @@ async def run(sock, ctx):
         "4. Send proof + your WA number + package name",
         "5. Owner will activate your plan",
         "",
-        build_limit_card(info, ctx.user.get("name") or ctx.pushname or "User") if info else "",
+        (
+            build_limit_card(info, ctx.user.get("name") or ctx.pushname or "User")
+            if info
+            else ""
+        ),
         "",
         f"_Limit resets automatically every {settings.limit_reset_hours:g} hours, even if the bot restarts._",
     ]
     await ctx.reply("\n".join(line for line in lines if line is not None))
 
 
-PLUGIN = plugin("plan", "harga").in_("limit").desc("View limit packages & how to buy").prefix_only().signal(
-    "User asks about limit plans prices or how to buy premium", [".plan", ".harga"]
-).run(run)
+PLUGIN = (
+    plugin("plan", "harga")
+    .in_("limit")
+    .desc("View limit packages & how to buy")
+    .prefix_only()
+    .signal(
+        "User asks about limit plans prices or how to buy premium", [".plan", ".harga"]
+    )
+    .run(run)
+)

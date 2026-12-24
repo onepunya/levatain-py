@@ -9,9 +9,23 @@ async def run(sock, ctx):
         return
     _user, char, lang = ready
     ensure_bank(char)
-    await ctx.reply(t("bank_status", lang, format_aether(char.get("aether")), format_aether(char.get("bank") or 0)))
+    await ctx.reply(
+        t(
+            "bank_status",
+            lang,
+            format_aether(char.get("aether")),
+            format_aether(char.get("bank") or 0),
+        )
+    )
 
 
-PLUGIN = plugin("balance", "bal", "aether", "saldo").in_("rpg").desc("Check Aether balance").prefix_only().signal(
-    "User wants to check Aether balance or money", [".balance", ".bal", ".aether"]
-).run(run)
+PLUGIN = (
+    plugin("balance", "bal", "aether", "saldo")
+    .in_("rpg")
+    .desc("Check Aether balance")
+    .prefix_only()
+    .signal(
+        "User wants to check Aether balance or money", [".balance", ".bal", ".aether"]
+    )
+    .run(run)
+)

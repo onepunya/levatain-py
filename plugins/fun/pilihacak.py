@@ -12,7 +12,9 @@ def label_of(ctx, jid):
 
 async def run(sock, ctx):
     if not ctx.raw_args:
-        await ctx.reply("❌ Provide names separated by commas, or tag people.\n\nExample:\n*.pilihnama Andi, Budi, Citra*")
+        await ctx.reply(
+            "❌ Provide names separated by commas, or tag people.\n\nExample:\n*.pilihnama Andi, Budi, Citra*"
+        )
         return
     queue = [str(jid) for jid in ctx.mentioned_jid or []]
     entries = {}
@@ -31,12 +33,27 @@ async def run(sock, ctx):
     items = list(entries.values())
     mentions = [jid for _, jid in items if jid]
     names = " • ".join(label for label, _ in items)
-    await ctx.reply({"text": f"🎯 Randomizing from {len(items)} names...\n_{names}_", "mentions": mentions})
+    await ctx.reply(
+        {
+            "text": f"🎯 Randomizing from {len(items)} names...\n_{names}_",
+            "mentions": mentions,
+        }
+    )
     await asyncio.sleep(1.2)
     label, jid = random.choice(items)
-    await ctx.reply({"text": f"🎉 Picked: *{label}*!", "mentions": [jid] if jid else []})
+    await ctx.reply(
+        {"text": f"🎉 Picked: *{label}*!", "mentions": [jid] if jid else []}
+    )
 
 
-PLUGIN = plugin("pilihnama", "spinnama").in_("fun").desc("Randomly pick one name or person from a list").prefix_only().signal(
-    "User asks to randomly pick one name or person from a list", ["pilihnama Andi, Budi, Citra"]
-).run(run)
+PLUGIN = (
+    plugin("pilihnama", "spinnama")
+    .in_("fun")
+    .desc("Randomly pick one name or person from a list")
+    .prefix_only()
+    .signal(
+        "User asks to randomly pick one name or person from a list",
+        ["pilihnama Andi, Budi, Citra"],
+    )
+    .run(run)
+)

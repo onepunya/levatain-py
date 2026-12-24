@@ -16,11 +16,21 @@ async def run(sock, ctx):
             out_ext="mp3",
             args=["-vn", "-codec:a", "libmp3lame", "-b:a", "128k", "-f", "mp3"],
         )
-        await ctx.reply({"audio": out, "mimetype": "audio/mpeg", "filename": "audio.mp3"})
+        await ctx.reply(
+            {"audio": out, "mimetype": "audio/mpeg", "filename": "audio.mp3"}
+        )
     except Exception as exc:
         await ctx.reply(msg("fail.audio", {"msg": exc}))
 
 
-PLUGIN = plugin("tomp3", "toaudio").in_("tools").desc("Convert video/audio to mp3").prefix_only().signal(
-    "User asks to convert a video or audio to mp3", ["tomp3", "convert this video to mp3", "jadiin audio dong"]
-).run(run)
+PLUGIN = (
+    plugin("tomp3", "toaudio")
+    .in_("tools")
+    .desc("Convert video/audio to mp3")
+    .prefix_only()
+    .signal(
+        "User asks to convert a video or audio to mp3",
+        ["tomp3", "convert this video to mp3", "jadiin audio dong"],
+    )
+    .run(run)
+)

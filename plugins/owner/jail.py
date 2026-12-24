@@ -16,7 +16,15 @@ async def run(sock, ctx):
         return
     await ctx.save_db()
     cfg = praiseGate.settings()
-    await ctx.reply(f"🔒 Gerbang pujian: *{'AKTIF' if cfg.get('enabled') else 'MATI'}*\nTarget: {cfg.get('target') or '-'}")
+    await ctx.reply(
+        f"🔒 Gerbang pujian: *{'AKTIF' if cfg.get('enabled') else 'MATI'}*\nTarget: {cfg.get('target') or '-'}"
+    )
 
 
-PLUGIN = plugin("jail").in_("owner").desc("Atur gerbang pujian: .jail on | off | set <nomor> | status").owner_only().run(run)
+PLUGIN = (
+    plugin("jail")
+    .in_("owner")
+    .desc("Atur gerbang pujian: .jail on | off | set <nomor> | status")
+    .owner_only()
+    .run(run)
+)

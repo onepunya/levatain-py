@@ -19,7 +19,16 @@ async def run(sock, ctx):
     await ctx.reply(f"✅ Leave message set:\n\n{text}")
 
 
-PLUGIN = plugin("setleft").in_("group").desc("Set custom leave message when a member leaves (@user & @group)").prefix_only().admin_only().group_only().signal(
-    "User asks to set leave/goodbye message when a member leaves the group",
-    ["setleft goodbye @user from @group", "setleft off"],
-).run(run)
+PLUGIN = (
+    plugin("setleft")
+    .in_("group")
+    .desc("Set custom leave message when a member leaves (@user & @group)")
+    .prefix_only()
+    .admin_only()
+    .group_only()
+    .signal(
+        "User asks to set leave/goodbye message when a member leaves the group",
+        ["setleft goodbye @user from @group", "setleft off"],
+    )
+    .run(run)
+)

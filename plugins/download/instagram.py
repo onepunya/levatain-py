@@ -15,14 +15,21 @@ async def run(sock, ctx):
         items = await instagram_download(url)
         for index, item in enumerate(items):
             caption = "📸 *Instagram Downloaded*" if index == 0 else ""
-            await send_remote_media(sock, ctx.chat, item["url"], item["type"], caption, quoted=ctx.raw)
+            await send_remote_media(
+                sock, ctx.chat, item["url"], item["type"], caption, quoted=ctx.raw
+            )
     except Exception as exc:
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("instagram", "ig").in_("download").desc(
-    "Download Instagram video/photo (including multi-media carousel)"
-).prefix_only().signal(
-    "User asks to download from Instagram with a URL",
-    ["ig https://instagram.com/p/xxx", "download instagram ini"],
-).run(run)
+PLUGIN = (
+    plugin("instagram", "ig")
+    .in_("download")
+    .desc("Download Instagram video/photo (including multi-media carousel)")
+    .prefix_only()
+    .signal(
+        "User asks to download from Instagram with a URL",
+        ["ig https://instagram.com/p/xxx", "download instagram ini"],
+    )
+    .run(run)
+)

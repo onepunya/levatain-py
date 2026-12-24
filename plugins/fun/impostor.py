@@ -6,13 +6,40 @@ from src.wa.messages import msg
 
 TALK_SECONDS = 180
 VOTE_SECONDS = 120
-GROUP_ONLY = {"buat", "create", "gabung", "join", "mulai", "start", "vote", "batal", "stop", "cancel", "status"}
+GROUP_ONLY = {
+    "buat",
+    "create",
+    "gabung",
+    "join",
+    "mulai",
+    "start",
+    "vote",
+    "batal",
+    "stop",
+    "cancel",
+    "status",
+}
 WORDS = [
-    ("Kucing", "Anjing"), ("Kopi", "Teh"), ("Nasi Goreng", "Mie Goreng"), ("Hujan", "Gerimis"),
-    ("Guru", "Dosen"), ("Handphone", "Tablet"), ("Motor", "Sepeda"), ("Bakso", "Mie Ayam"),
-    ("Dokter", "Perawat"), ("Kereta", "Bus"), ("Gitar", "Ukulele"), ("Sungai", "Danau"),
-    ("Roti", "Kue"), ("Laptop", "Komputer"), ("Pantai", "Laut"), ("Sepatu", "Sandal"),
-    ("Payung", "Jas Hujan"), ("Gunung", "Bukit"), ("Dompet", "Tas"), ("Kipas Angin", "AC"),
+    ("Kucing", "Anjing"),
+    ("Kopi", "Teh"),
+    ("Nasi Goreng", "Mie Goreng"),
+    ("Hujan", "Gerimis"),
+    ("Guru", "Dosen"),
+    ("Handphone", "Tablet"),
+    ("Motor", "Sepeda"),
+    ("Bakso", "Mie Ayam"),
+    ("Dokter", "Perawat"),
+    ("Kereta", "Bus"),
+    ("Gitar", "Ukulele"),
+    ("Sungai", "Danau"),
+    ("Roti", "Kue"),
+    ("Laptop", "Komputer"),
+    ("Pantai", "Laut"),
+    ("Sepatu", "Sandal"),
+    ("Payung", "Jas Hujan"),
+    ("Gunung", "Bukit"),
+    ("Dompet", "Tas"),
+    ("Kipas Angin", "AC"),
 ]
 HELP = (
     "🕵️ *IMPOSTOR (Word Wolf)*\n\n"
@@ -61,9 +88,12 @@ async def reveal(ctx, game, result):
     stop_timer(game)
     games.pop(ctx.chat, None)
     listing = "\n".join(
-        f"{'🕵️' if player['impostor'] else '🙂'} {player['name']} - _{player['word']}_" for player in game["players"]
+        f"{'🕵️' if player['impostor'] else '🙂'} {player['name']} - _{player['word']}_"
+        for player in game["players"]
     )
-    await ctx.send({"text": f"{result}\n\n📜 *Reveal:*\n{listing}", "mentions": mentions(game)})
+    await ctx.send(
+        {"text": f"{result}\n\n📜 *Reveal:*\n{listing}", "mentions": mentions(game)}
+    )
 
 
 async def finalize(ctx):
@@ -83,7 +113,11 @@ async def finalize(ctx):
         await reveal(ctx, game, "🤝 *Vote tied!* Impostor wins!")
         return
     out = next(player for player in game["players"] if player["id"] == leaders[0])
-    result = "was the IMPOSTOR! *Villagers win!* 👏" if out["impostor"] else "was NOT the impostor. *Impostor wins!* 😈"
+    result = (
+        "was the IMPOSTOR! *Villagers win!* 👏"
+        if out["impostor"]
+        else "was NOT the impostor. *Impostor wins!* 😈"
+    )
     await reveal(ctx, game, f"*{out['name']}* got voted out and {result}")
 
 
@@ -143,15 +177,24 @@ async def run(sock, ctx):
             "votes": {},
             "timer": None,
         }
-        await ctx.reply(f"🕵️ *Lobby created by {name}!*\nType *.impostor join*. Need at least 3 players.")
+        await ctx.reply(
+            f"🕵️ *Lobby created by {name}!*\nType *.impostor join*. Need at least 3 players."
+        )
         return
     if not game:
-        key = {"status": "impostor.idle", "cancel": "impostor.no_game", "stop": "impostor.no_game", "batal": "impostor.no_game"}.get(sub, "impostor.no_lobby")
+        key = {
+            "status": "impostor.idle",
+            "cancel": "impostor.no_game",
+            "stop": "impostor.no_game",
+            "batal": "impostor.no_game",
+        }.get(sub, "impostor.no_lobby")
         await ctx.reply(msg(key))
         return
     if sub == "status":
         players = ", ".join(player["name"] for player in game["players"])
-        await ctx.reply(f"ℹ️ Status: *{game['status']}*\nPlayers ({len(game['players'])}): {players}")
+        await ctx.reply(
+            f"ℹ️ Status: *{game['status']}*\nPlayers ({len(game['players'])}): {players}"
+        )
     elif sub in ("cancel", "stop", "batal"):
         if game["host"] != ctx.primary_id and not ctx.is_owner:
             await ctx.reply(msg("impostor.host_cancel"))
@@ -166,7 +209,16 @@ async def run(sock, ctx):
             await ctx.reply(msg("impostor.lobby"))
         else:
             game["players"].append(new_player(ctx, name))
-            await ctx.reply(msg("done.joined_game", {"name": name, "n": len(game["players"]), "players": ", ".join(p["name"] for p in game["players"])}))
+            await ctx.reply(
+                msg(
+                    "done.joined_game",
+                    {
+                        "name": name,
+                        "n": len(game["players"]),
+                        "players": ", ".join(p["name"] for p in game["players"]),
+                    },
+                )
+            )
     elif sub in ("start", "mulai"):
         if game["status"] != "lobby":
             await ctx.reply(msg("impostor.running"))
@@ -203,13 +255,22 @@ async def run(sock, ctx):
             await ctx.reply(msg("impostor.self_vote"))
         else:
             game["votes"][voter["id"]] = target["id"]
-            await ctx.reply(f"🗳️ {name} voted. ({len(game['votes'])}/{len(game['players'])})")
+            await ctx.reply(
+                f"🗳️ {name} voted. ({len(game['votes'])}/{len(game['players'])})"
+            )
             if len(game["votes"]) >= len(game["players"]):
                 await finalize(ctx)
     else:
         await ctx.reply(msg("impostor.unknown_sub"))
 
 
-PLUGIN = plugin("impostor", "wordwolf").in_("fun").desc("Word impostor game").prefix_only().signal(
-    "User wants to play impostor or word wolf", ["impostor create", "impostor join"]
-).run(run)
+PLUGIN = (
+    plugin("impostor", "wordwolf")
+    .in_("fun")
+    .desc("Word impostor game")
+    .prefix_only()
+    .signal(
+        "User wants to play impostor or word wolf", ["impostor create", "impostor join"]
+    )
+    .run(run)
+)

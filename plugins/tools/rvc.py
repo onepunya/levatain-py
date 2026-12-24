@@ -20,8 +20,18 @@ async def to_mp3(data: bytes) -> bytes:
         src, dst = Path(tmp, "in.bin"), Path(tmp, "out.mp3")
         src.write_bytes(data)
         proc = await asyncio.create_subprocess_exec(
-            "ffmpeg", "-y", "-i", str(src), "-vn", "-c:a", "libmp3lame", "-b:a", "128k", str(dst),
-            stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(src),
+            "-vn",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "128k",
+            str(dst),
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
         )
         if await asyncio.wait_for(proc.wait(), 180) != 0:
             raise RuntimeError("ffmpeg gagal mengubah audio")
@@ -29,16 +39,27 @@ async def to_mp3(data: bytes) -> bytes:
 
 
 async def send_log(ctx, log: dict):
-    await ctx.reply({"document": json.dumps(log, indent=2, default=str).encode(),
-                     "mimetype": "application/json", "filename": "rvc-last-log.json"})
+    await ctx.reply(
+        {
+            "document": json.dumps(log, indent=2, default=str).encode(),
+            "mimetype": "application/json",
+            "filename": "rvc-last-log.json",
+        }
+    )
 
 
 async def run(sock, ctx):
     text = (ctx.raw_args or "").strip()
     first = text.split()[0].lower() if text else ""
     if not text or first == "list":
-        rows = [f"• {m['title']} ({m.get('tag', '')})" for m in list_voice_models(text[4:].strip())]
-        await ctx.reply("Reply audio dengan .rvc <nama>\n\n" + ("\n".join(rows) or "Model tidak ditemukan."))
+        rows = [
+            f"• {m['title']} ({m.get('tag', '')})"
+            for m in list_voice_models(text[4:].strip())
+        ]
+        await ctx.reply(
+            "Reply audio dengan .rvc <nama>\n\n"
+            + ("\n".join(rows) or "Model tidak ditemukan.")
+        )
         return
     if text.lower() == "log":
         last = _last_logs.get(ctx.chat)
@@ -57,14 +78,22 @@ async def run(sock, ctx):
         return
     await ctx.typing()
     bar = ProgressMessage(sock, ctx.chat, quoted=ctx.raw)
-    log = {"voice": voice["title"], "start": time.strftime("%Y-%m-%dT%H:%M:%S"), "steps": []}
+    log = {
+        "voice": voice["title"],
+        "start": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "steps": [],
+    }
     _last_logs[ctx.chat] = log
 
     def note(step, info=None):
-        log["steps"].append({"at": time.strftime("%H:%M:%S"), "step": step, "info": info})
+        log["steps"].append(
+            {"at": time.strftime("%H:%M:%S"), "step": step, "info": info}
+        )
 
     async def show(step, percent):
-        await bar.update(f"🎤 Voice cover: {voice['title']}\n{step}", percent, force=True)
+        await bar.update(
+            f"🎤 Voice cover: {voice['title']}\n{step}", percent, force=True
+        )
 
     await bar.start(f"🎤 Voice cover: {voice['title']}\nMenyiapkan audio", 5)
     try:
@@ -77,7 +106,10 @@ async def run(sock, ctx):
         note("session", {"user": client.user_id})
         try:
             profile = await client.get_profile()
-            note("credit", (profile or {}).get("credit") if isinstance(profile, dict) else profile)
+            note(
+                "credit",
+                (profile or {}).get("credit") if isinstance(profile, dict) else profile,
+            )
         except Exception as exc:
             note("credit_check_failed", str(exc))
         await show("Mengunggah audio", 15)
@@ -98,22 +130,47 @@ async def run(sock, ctx):
             note("relogin", {"email": fresh.get("email")})
             created = await client.create_cover(url, voice)
         note("create", created)
-        cover_id = created if isinstance(created, str) else next(
-            (created.get(k) for k in ("id", "generationId", "songId") if (created or {}).get(k)), None
+        cover_id = (
+            created
+            if isinstance(created, str)
+            else next(
+                (
+                    created.get(k)
+                    for k in ("id", "generationId", "songId")
+                    if (created or {}).get(k)
+                ),
+                None,
+            )
         )
         if not cover_id:
             raise RuntimeError("ID cover tidak ada")
         await show("Memproses suara (perkiraan)", 40)
         data = await client.wait_cover(cover_id, voice, lambda res: note("poll", res))
         inner = data.get("data") if isinstance(data.get("data"), dict) else {}
-        audio_url = next((src[k] for src in (data, inner) for k in ("url", "audioUrl", "audio_url") if src.get(k)), None)
+        audio_url = next(
+            (
+                src[k]
+                for src in (data, inner)
+                for k in ("url", "audioUrl", "audio_url")
+                if src.get(k)
+            ),
+            None,
+        )
         if not str(audio_url or "").startswith("http"):
-            raise RuntimeError(f"Cover selesai, tetapi URL audio tidak ditemukan: {json.dumps(data)[:500]}")
+            raise RuntimeError(
+                f"Cover selesai, tetapi URL audio tidak ditemukan: {json.dumps(data)[:500]}"
+            )
         await show("Mengunduh hasil", 90)
         output = await to_mp3(await fetch_buffer_limited(audio_url, timeout=120))
         await show("Mengirim audio ke WhatsApp", 95)
-        await ctx.reply({"audio": output, "mimetype": "audio/mpeg", "ptt": False,
-                         "filename": f"Cover {voice['title']}.mp3"})
+        await ctx.reply(
+            {
+                "audio": output,
+                "mimetype": "audio/mpeg",
+                "ptt": False,
+                "filename": f"Cover {voice['title']}.mp3",
+            }
+        )
         await bar.done(f"🎤 Voice cover: {voice['title']}\n✅ Selesai, audio terkirim")
     except Exception as exc:
         note("error", str(exc))
@@ -121,6 +178,15 @@ async def run(sock, ctx):
         await send_log(ctx, log)
 
 
-PLUGIN = plugin("rvc", "vcover").in_("tools").desc("Voice cover AI dengan suara karakter fiksi").prefix_only().cooldown(
-    60
-).signal("User asks to make a voice cover from audio with a fictional character voice", [".rvc miku", ".rvc list"]).run(run)
+PLUGIN = (
+    plugin("rvc", "vcover")
+    .in_("tools")
+    .desc("Voice cover AI dengan suara karakter fiksi")
+    .prefix_only()
+    .cooldown(60)
+    .signal(
+        "User asks to make a voice cover from audio with a fictional character voice",
+        [".rvc miku", ".rvc list"],
+    )
+    .run(run)
+)

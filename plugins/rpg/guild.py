@@ -37,12 +37,26 @@ async def run(sock, ctx):
                 "IN_GUILD": t("guild_in", lang),
                 "BAD_NAME": t("guild_bad_name", lang),
                 "NAME_TAKEN": t("guild_taken", lang),
-                "NO_MONEY": t("no_money", lang, format_aether(result.get("need") or GUILD_CREATE_COST), format_aether(char.get("aether"))),
+                "NO_MONEY": t(
+                    "no_money",
+                    lang,
+                    format_aether(result.get("need") or GUILD_CREATE_COST),
+                    format_aether(char.get("aether")),
+                ),
             }
-            await ctx.reply(messages.get(result.get("reason"), f"❌ {result.get('reason')}"))
+            await ctx.reply(
+                messages.get(result.get("reason"), f"❌ {result.get('reason')}")
+            )
             return
         await ctx.save_db()
-        await ctx.reply(t("guild_created", lang, result["guild"]["name"], format_aether(GUILD_CREATE_COST)))
+        await ctx.reply(
+            t(
+                "guild_created",
+                lang,
+                result["guild"]["name"],
+                format_aether(GUILD_CREATE_COST),
+            )
+        )
         return
     if action in ("join", "gabung"):
         if not name_arg:
@@ -55,7 +69,9 @@ async def run(sock, ctx):
                 "NOT_FOUND": t("guild_not_found", lang),
                 "FULL": t("guild_full", lang),
             }
-            await ctx.reply(messages.get(result.get("reason"), f"❌ {result.get('reason')}"))
+            await ctx.reply(
+                messages.get(result.get("reason"), f"❌ {result.get('reason')}")
+            )
             return
         await ctx.save_db()
         await ctx.reply(t("guild_joined", lang, result["guild"]["name"]))
@@ -71,6 +87,15 @@ async def run(sock, ctx):
     await ctx.reply(t("guild_need_name", lang))
 
 
-PLUGIN = plugin("guild", "serikat").in_("rpg").desc("Guild system — create, join, leave, info").prefix_only().cooldown(2).signal(
-    "User wants guild create join leave info", [".guild", ".guild create Dragon", ".guild join Dragon", ".guild leave"]
-).run(run)
+PLUGIN = (
+    plugin("guild", "serikat")
+    .in_("rpg")
+    .desc("Guild system — create, join, leave, info")
+    .prefix_only()
+    .cooldown(2)
+    .signal(
+        "User wants guild create join leave info",
+        [".guild", ".guild create Dragon", ".guild join Dragon", ".guild leave"],
+    )
+    .run(run)
+)

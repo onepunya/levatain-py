@@ -32,11 +32,22 @@ async def run(sock, ctx):
         return
     target_id = _participant_id(participant)
     await getattr(sock, action[0])(ctx.from_jid, target_id)
-    await ctx.reply(f"✅ @{jid_number(target_id)} {action[1]}", {"mentions": [target_id]})
+    await ctx.reply(
+        f"✅ @{jid_number(target_id)} {action[1]}", {"mentions": [target_id]}
+    )
 
 
-PLUGIN = plugin("kick", "promote", "demote").in_("group").desc(
-    "Group member management (kick/promote/demote)"
-).show_all_aliases().admin_only().group_only().bot_admin().signal(
-    "User asks to kick, promote, or demote a group member", ["kick @user", "promote @admin", "remove this user"]
-).run(run)
+PLUGIN = (
+    plugin("kick", "promote", "demote")
+    .in_("group")
+    .desc("Group member management (kick/promote/demote)")
+    .show_all_aliases()
+    .admin_only()
+    .group_only()
+    .bot_admin()
+    .signal(
+        "User asks to kick, promote, or demote a group member",
+        ["kick @user", "promote @admin", "remove this user"],
+    )
+    .run(run)
+)

@@ -13,7 +13,11 @@ async def run(sock, ctx):
     if not arg:
         await ctx.reply(msg("need.command"))
         return
-    raw_hash = getattr(sticker, "fileSHA256", None) or getattr(sticker, "fileSha256", None) or b""
+    raw_hash = (
+        getattr(sticker, "fileSHA256", None)
+        or getattr(sticker, "fileSha256", None)
+        or b""
+    )
     digest = bytes(raw_hash).hex()
     settings = ctx.gdb.setdefault("settings", {})
     mapping = settings.setdefault("stickerCmds", {})
@@ -30,9 +34,17 @@ async def run(sock, ctx):
     await ctx.reply(msg("done.sticker_set", {"cmd": arg}))
 
 
-PLUGIN = plugin("setsticker", "stikercmd").in_("owner").desc(
-    'Register a sticker as a command trigger. Reply to a sticker + command name, or "remove" to unregister.'
-).prefix_only().owner_only().signal(
-    "register a sticker as a bot command",
-    [".setsticker nightcore (reply sticker)", ".setsticker remove (reply sticker)"],
-).run(run)
+PLUGIN = (
+    plugin("setsticker", "stikercmd")
+    .in_("owner")
+    .desc(
+        'Register a sticker as a command trigger. Reply to a sticker + command name, or "remove" to unregister.'
+    )
+    .prefix_only()
+    .owner_only()
+    .signal(
+        "register a sticker as a bot command",
+        [".setsticker nightcore (reply sticker)", ".setsticker remove (reply sticker)"],
+    )
+    .run(run)
+)

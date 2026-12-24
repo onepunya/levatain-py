@@ -17,7 +17,9 @@ async def run(sock, ctx):
         mutation = MutationInfo(
             Index=["clearChat", jid_to_string(ctx.chat), "1", "0"],
             Version=6,
-            Value=SyncActionValue(timestamp=now // 1_000_000, clearChatAction=ClearChatAction()),
+            Value=SyncActionValue(
+                timestamp=now // 1_000_000, clearChatAction=ClearChatAction()
+            ),
         )
         await sock.client.send_app_state(
             PatchInfo(Timestamp=now, Type=PatchInfo.REGULAR_HIGH, Mutations=[mutation])
@@ -27,8 +29,16 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.clearchat", {"msg": exc}))
 
 
-PLUGIN = plugin("clearchat", "cleargc").in_("group").desc(
-    "Clear group chat history (admin view)"
-).prefix_only().admin_only().group_only().signal(
-    "User asks to clear/delete group chat history", ["clearchat", "bersihkan chat group ini"]
-).run(run)
+PLUGIN = (
+    plugin("clearchat", "cleargc")
+    .in_("group")
+    .desc("Clear group chat history (admin view)")
+    .prefix_only()
+    .admin_only()
+    .group_only()
+    .signal(
+        "User asks to clear/delete group chat history",
+        ["clearchat", "bersihkan chat group ini"],
+    )
+    .run(run)
+)

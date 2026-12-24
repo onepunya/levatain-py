@@ -33,6 +33,14 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("toimg").in_("tools").desc("Convert WhatsApp sticker to image").prefix_only().signal(
-    "User asks to convert stiker jadi gambar atau foto", ["convert this sticker to image", "toimg"]
-).run(run)
+PLUGIN = (
+    plugin("toimg")
+    .in_("tools")
+    .desc("Convert WhatsApp sticker to image")
+    .prefix_only()
+    .signal(
+        "User asks to convert stiker jadi gambar atau foto",
+        ["convert this sticker to image", "toimg"],
+    )
+    .run(run)
+)

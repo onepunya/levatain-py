@@ -52,7 +52,9 @@ async def run(sock, ctx):
         return
     await ctx.typing()
     try:
-        async with httpx.AsyncClient(timeout=40, follow_redirects=True, headers={"User-Agent": AGENT}) as client:
+        async with httpx.AsyncClient(
+            timeout=40, follow_redirects=True, headers={"User-Agent": AGENT}
+        ) as client:
             if re.fullmatch(r"\d{3,}", query):
                 ids = [query]
             else:
@@ -66,7 +68,12 @@ async def run(sock, ctx):
             for image_id in ids:
                 try:
                     data = await image(client, image_id)
-                    await ctx.reply({"image": data, "caption": f"🎴 *#{image_id}*\n{BASE}/{image_id}"})
+                    await ctx.reply(
+                        {
+                            "image": data,
+                            "caption": f"🎴 *#{image_id}*\n{BASE}/{image_id}",
+                        }
+                    )
                     sent += 1
                 except Exception as exc:
                     last = exc
@@ -76,6 +83,15 @@ async def run(sock, ctx):
         await ctx.reply(f"❌ Zerochan failed: {exc}")
 
 
-PLUGIN = plugin("zerochan", "zc").in_("download").desc("Search anime images from Zerochan").prefix_only().cooldown(15).signal(
-    "User asks to search anime images from Zerochan", ["zerochan endfield", "zc genshin impact"]
-).run(run)
+PLUGIN = (
+    plugin("zerochan", "zc")
+    .in_("download")
+    .desc("Search anime images from Zerochan")
+    .prefix_only()
+    .cooldown(15)
+    .signal(
+        "User asks to search anime images from Zerochan",
+        ["zerochan endfield", "zc genshin impact"],
+    )
+    .run(run)
+)

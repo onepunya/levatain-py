@@ -48,10 +48,21 @@ async def download(client, url):
 async def search(client, query):
     home = await client.get("https://id.pinterest.com/")
     token = home.cookies.get("csrftoken") or "4b99c664d3befbbc8e8a86c367936b38"
-    payload = {"options": {"query": query, "scope": "pins", "rs": "rs", "redux_normalize_feed": True}, "context": {}}
+    payload = {
+        "options": {
+            "query": query,
+            "scope": "pins",
+            "rs": "rs",
+            "redux_normalize_feed": True,
+        },
+        "context": {},
+    }
     response = await client.post(
         "https://id.pinterest.com/resource/BaseSearchResource/get/",
-        data={"source_url": f"/search/pins/?q={quote(query)}&rs=rs", "data": json.dumps(payload)},
+        data={
+            "source_url": f"/search/pins/?q={quote(query)}&rs=rs",
+            "data": json.dumps(payload),
+        },
         headers={
             "accept": "application/json, text/javascript, */*; q=0.01",
             "referer": f"https://id.pinterest.com/search/pins/?q={quote(query)}",
@@ -60,11 +71,20 @@ async def search(client, query):
         },
     )
     response.raise_for_status()
-    found = ((response.json().get("resource_response") or {}).get("data") or {}).get("results") or []
+    found = ((response.json().get("resource_response") or {}).get("data") or {}).get(
+        "results"
+    ) or []
     results = []
     for item in found:
         images = item.get("images") or {}
-        url = next((images[key]["url"] for key in ("orig", "736x", "474x", "236x") if images.get(key)), None)
+        url = next(
+            (
+                images[key]["url"]
+                for key in ("orig", "736x", "474x", "236x")
+                if images.get(key)
+            ),
+            None,
+        )
         if url:
             results.append((item.get("id"), url))
     return results[:6]
@@ -73,11 +93,16 @@ async def search(client, query):
 async def run(sock, ctx):
     value = ctx.raw_args
     if not value:
-        await ctx.reply(msg("need.url.pin") + "Example:\n• *.pin https://pin.it/xxxxx*\n• *.pin kucing lucu*")
+        await ctx.reply(
+            msg("need.url.pin")
+            + "Example:\n• *.pin https://pin.it/xxxxx*\n• *.pin kucing lucu*"
+        )
         return
     await ctx.typing()
     try:
-        async with httpx.AsyncClient(timeout=25, follow_redirects=True, headers={"user-agent": AGENT}) as client:
+        async with httpx.AsyncClient(
+            timeout=25, follow_redirects=True, headers={"user-agent": AGENT}
+        ) as client:
             if re.search(r"pin\.it|pinterest\.com", value, re.I):
                 await ctx.reply(msg("wait.download_pin"))
                 result = await download(client, value)
@@ -88,7 +113,9 @@ async def run(sock, ctx):
                 caption = f"📌 *{data.get('title') or 'Pinterest'}*"
                 if data.get("author"):
                     caption += f"\nby {data['author']}"
-                await send_remote_media(sock, ctx.chat, data["url"], kind, caption, quoted=ctx.raw)
+                await send_remote_media(
+                    sock, ctx.chat, data["url"], kind, caption, quoted=ctx.raw
+                )
                 return
             await ctx.reply(msg("wait.search_pin_q", {"q": value}))
             results = await search(client, value)
@@ -101,11 +128,21 @@ async def run(sock, ctx):
                     f'📌 *Search results: "{value}"*\n'
                     f"_Reply *.pin <link>* using a link below to download versi original_\n{caption}"
                 )
-            await send_remote_media(sock, ctx.chat, url, "image", caption, quoted=ctx.raw)
+            await send_remote_media(
+                sock, ctx.chat, url, "image", caption, quoted=ctx.raw
+            )
     except Exception as exc:
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("pinterest", "pin").in_("download").desc("Download from Pinterest or search images").prefix_only().signal(
-    "User asks to download a Pinterest link or search Pinterest images", ["pin https://pin.it/xxxxx", "pin kucing lucu"]
-).run(run)
+PLUGIN = (
+    plugin("pinterest", "pin")
+    .in_("download")
+    .desc("Download from Pinterest or search images")
+    .prefix_only()
+    .signal(
+        "User asks to download a Pinterest link or search Pinterest images",
+        ["pin https://pin.it/xxxxx", "pin kucing lucu"],
+    )
+    .run(run)
+)

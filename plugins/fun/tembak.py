@@ -32,7 +32,9 @@ def name_of(ctx, jid, fallback=None):
 async def expire(ctx, key, target_name, from_name):
     await asyncio.sleep(TIMEOUT_SECONDS)
     if pending.pop(key, None):
-        await ctx.send(msg("tembak.timeout", {"target": target_name, "from": from_name}))
+        await ctx.send(
+            msg("tembak.timeout", {"target": target_name, "from": from_name})
+        )
 
 
 async def answer(ctx):
@@ -83,6 +85,16 @@ async def run(sock, ctx):
     )
 
 
-PLUGIN = plugin("tembak", "lamar", "terima", "tolak").in_("fun").desc("Propose to someone in a group").show_all_aliases().group_only().cooldown(10).signal(
-    "User wants to confess feelings or propose to someone in a group", ["tembak @user", "terima", "tolak"]
-).run(run)
+PLUGIN = (
+    plugin("tembak", "lamar", "terima", "tolak")
+    .in_("fun")
+    .desc("Propose to someone in a group")
+    .show_all_aliases()
+    .group_only()
+    .cooldown(10)
+    .signal(
+        "User wants to confess feelings or propose to someone in a group",
+        ["tembak @user", "terima", "tolak"],
+    )
+    .run(run)
+)

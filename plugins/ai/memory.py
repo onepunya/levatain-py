@@ -4,14 +4,25 @@ from src.core.plugin import plugin
 
 async def run(sock, ctx):
     args = (ctx.raw_args or "").strip().lower()
-    if (ctx.command or "").lower() == "aiclear" or args in ("clear", "reset", "hapus", "delete"):
+    if (ctx.command or "").lower() == "aiclear" or args in (
+        "clear",
+        "reset",
+        "hapus",
+        "delete",
+    ):
         await memory.clear_history(ctx.primary_id)
         await memory.clear_user_memory(ctx.primary_id)
-        await ctx.reply("🗑️ *Memory reset!*\n\nAll chat history deleted. Starting fresh!")
+        await ctx.reply(
+            "🗑️ *Memory reset!*\n\nAll chat history deleted. Starting fresh!"
+        )
         return
     history = await memory.get_history(ctx.primary_id)
     mem = await memory.get_user_memory(ctx.primary_id)
-    lines = [f"🧠 *AI MEMORY — {ctx.pushname}*", "", f"📜 *History:* {len(history)} messages"]
+    lines = [
+        f"🧠 *AI MEMORY — {ctx.pushname}*",
+        "",
+        f"📜 *History:* {len(history)} messages",
+    ]
     if history:
         last_text = str(history[-1].get("content", ""))[:50]
         lines.append(f'   └ Terakhir: "{last_text}..."')
@@ -27,4 +38,10 @@ async def run(sock, ctx):
     await ctx.reply("\n".join(lines))
 
 
-PLUGIN = plugin("memory", "aiclear").in_("ai").desc("View or clear AI memory").show_all_aliases().run(run)
+PLUGIN = (
+    plugin("memory", "aiclear")
+    .in_("ai")
+    .desc("View or clear AI memory")
+    .show_all_aliases()
+    .run(run)
+)

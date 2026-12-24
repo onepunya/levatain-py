@@ -7,7 +7,12 @@ from src.wa.messages import msg
 async def run(sock, ctx):
     if ctx.command == "reload":
         result = reload_plugins(ctx.settings.plugins_dir)
-        await ctx.reply(msg("done.reload", {"ok": result.get("ok", 0), "fail": result.get("fail", 0)}))
+        await ctx.reply(
+            msg(
+                "done.reload",
+                {"ok": result.get("ok", 0), "fail": result.get("fail", 0)},
+            )
+        )
         return
     if ctx.command == "maintenance":
         settings = ctx.gdb.setdefault("settings", {})
@@ -29,14 +34,27 @@ async def run(sock, ctx):
     num = target_id.split("@")[0]
     alt_form = f"{num}@s.whatsapp.net" if "@lid" in target_id else f"{num}@lid"
     users = ctx.db.get("users", {})
-    found_id = target_id if target_id in users else (alt_form if alt_form in users else None)
+    found_id = (
+        target_id if target_id in users else (alt_form if alt_form in users else None)
+    )
     if not found_id:
         await ctx.reply(msg("fail.user_not_found"))
         return
     users[found_id]["banned"] = ctx.command == "ban"
     await ctx.save_db()
-    text = msg("done.ban", {"num": num}) if ctx.command == "ban" else msg("done.unban", {"num": num})
+    text = (
+        msg("done.ban", {"num": num})
+        if ctx.command == "ban"
+        else msg("done.unban", {"num": num})
+    )
     await ctx.reply(text, {"mentions": [target_id]})
 
 
-PLUGIN = plugin("reload", "maintenance", "ban", "unban").in_("owner").desc("System commands for owner").show_all_aliases().owner_only().run(run)
+PLUGIN = (
+    plugin("reload", "maintenance", "ban", "unban")
+    .in_("owner")
+    .desc("System commands for owner")
+    .show_all_aliases()
+    .owner_only()
+    .run(run)
+)

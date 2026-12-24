@@ -21,13 +21,21 @@ async def run(sock, ctx):
             "LEVEL": t("level_too_low", lang, result.get("req")),
             "FULL": t("inv_full", lang),
         }
-        await ctx.reply(messages.get(result.get("reason"), f"❌ {result.get('reason')}"))
+        await ctx.reply(
+            messages.get(result.get("reason"), f"❌ {result.get('reason')}")
+        )
         return
     await ctx.save_db()
     name = result["item"]["name"].get(lang) or result["item"]["name"]["en"]
     await ctx.reply(t("equip_ok", lang, name, result["slot"]))
 
 
-PLUGIN = plugin("equip", "pakai", "wear").in_("rpg").desc("Equip an item from inventory").prefix_only().cooldown(2).signal(
-    "User wants to equip an item", [".equip wooden_sword", ".pakai iron_sword"]
-).run(run)
+PLUGIN = (
+    plugin("equip", "pakai", "wear")
+    .in_("rpg")
+    .desc("Equip an item from inventory")
+    .prefix_only()
+    .cooldown(2)
+    .signal("User wants to equip an item", [".equip wooden_sword", ".pakai iron_sword"])
+    .run(run)
+)

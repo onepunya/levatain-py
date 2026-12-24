@@ -14,7 +14,9 @@ async def run(sock, ctx):
     command = ctx.command
     if command == "setantilinkmode":
         if not lower:
-            await ctx.reply(f"🔗 Antilink mode: *{group.get('antilinkMode') or 'kick'}*")
+            await ctx.reply(
+                f"🔗 Antilink mode: *{group.get('antilinkMode') or 'kick'}*"
+            )
             return
         if lower not in ("kick", "warn", "delete"):
             await ctx.reply("❌ Usage: *.setantilinkmode kick|warn|delete*")
@@ -30,14 +32,17 @@ async def run(sock, ctx):
         whitelist = group.setdefault("antilinkWhitelist", [])
         if sub == "list":
             if whitelist:
-                await ctx.reply("🔗 *Antilink whitelist:*\n" + "\n".join(f"• {domain}" for domain in whitelist))
+                await ctx.reply(
+                    "🔗 *Antilink whitelist:*\n"
+                    + "\n".join(f"• {domain}" for domain in whitelist)
+                )
             else:
                 await ctx.reply("ℹ️ Antilink whitelist is empty.")
             return
         domain = " ".join(rest)
         for prefix in ("https://", "http://"):
             if domain.startswith(prefix):
-                domain = domain[len(prefix):]
+                domain = domain[len(prefix) :]
         domain = domain.removeprefix("www.").split("/")[0]
         if not domain:
             await ctx.reply("❌ Example: *.setantilinkwl add example.com*")
@@ -59,7 +64,14 @@ async def run(sock, ctx):
         await ctx.reply("❌ Usage: *.setantilinkwl add|del|list [domain]*")
         return
     if command in ("setall", "enableall", "disableall"):
-        off = command == "disableall" or lower in ("off", "nonaktif", "mati", "0", "disable", "false")
+        off = command == "disableall" or lower in (
+            "off",
+            "nonaktif",
+            "mati",
+            "0",
+            "disable",
+            "false",
+        )
         for feature in FEATURE_MAP.values():
             if off:
                 group[feature["key"]] = False
@@ -69,7 +81,9 @@ async def run(sock, ctx):
         if off:
             await ctx.reply("❌ All group features are now *Inactive*.")
             return
-        lines = "\n".join(f"• {f['label']}" for f in FEATURE_MAP.values() if group.get(f["key"]))
+        lines = "\n".join(
+            f"• {f['label']}" for f in FEATURE_MAP.values() if group.get(f["key"])
+        )
         await ctx.reply(
             f"✅ *All group features are now Active:*\n{lines}\n\n"
             "_Mute group and captcha stay unchanged. Use .setmute on or .setcaptcha on if you need them._"
@@ -89,35 +103,44 @@ async def run(sock, ctx):
     await ctx.reply(f"{feature['label']}: *{status}*")
 
 
-PLUGIN = plugin(
-    "setwelcome",
-    "setantilink",
-    "setantilinkmode",
-    "setantilinkwl",
-    "setmute",
-    "setcaptcha",
-    "setautodl",
-    "setantispam",
-    "setantitagsw",
-    "setantitoxic",
-    "setantidelete",
-    "setanticall",
-    "setantiforward",
-    "setantimedia",
-    "setall",
-    "enableall",
-    "disableall",
-).in_("group").desc(
-    "Group feature settings (welcome, antilink, antispam, antitoxic, antidelete, anticall, autodl, etc.)"
-).show_all_aliases().admin_only().group_only().signal(
-    "User asks to enable/disable a group feature like welcome, antilink, antispam, antitoxic, antidelete, anticall, antiforward, antimedia, captcha, autodl, or set antilink mode/whitelist",
-    [
-        "enable welcome",
-        "enable all group features",
-        "disable all group features",
-        "disable antilink",
-        "enable captcha",
-        "setantilinkmode warn",
-        "setantilinkwl add example.com",
-    ],
-).run(run)
+PLUGIN = (
+    plugin(
+        "setwelcome",
+        "setantilink",
+        "setantilinkmode",
+        "setantilinkwl",
+        "setmute",
+        "setcaptcha",
+        "setautodl",
+        "setantispam",
+        "setantitagsw",
+        "setantitoxic",
+        "setantidelete",
+        "setanticall",
+        "setantiforward",
+        "setantimedia",
+        "setall",
+        "enableall",
+        "disableall",
+    )
+    .in_("group")
+    .desc(
+        "Group feature settings (welcome, antilink, antispam, antitoxic, antidelete, anticall, autodl, etc.)"
+    )
+    .show_all_aliases()
+    .admin_only()
+    .group_only()
+    .signal(
+        "User asks to enable/disable a group feature like welcome, antilink, antispam, antitoxic, antidelete, anticall, antiforward, antimedia, captcha, autodl, or set antilink mode/whitelist",
+        [
+            "enable welcome",
+            "enable all group features",
+            "disable all group features",
+            "disable antilink",
+            "enable captcha",
+            "setantilinkmode warn",
+            "setantilinkwl add example.com",
+        ],
+    )
+    .run(run)
+)

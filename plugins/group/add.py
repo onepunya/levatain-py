@@ -20,6 +20,17 @@ async def run(sock, ctx):
             await ctx.reply(msg("fail.add", {"msg": exc}))
 
 
-PLUGIN = plugin("add").in_("group").desc("Add a member to the group via WhatsApp number").prefix_only().admin_only().group_only().bot_admin().signal(
-    "User asks to add a member to the group using a phone number", ["add 6281234567890"]
-).run(run)
+PLUGIN = (
+    plugin("add")
+    .in_("group")
+    .desc("Add a member to the group via WhatsApp number")
+    .prefix_only()
+    .admin_only()
+    .group_only()
+    .bot_admin()
+    .signal(
+        "User asks to add a member to the group using a phone number",
+        ["add 6281234567890"],
+    )
+    .run(run)
+)

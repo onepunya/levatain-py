@@ -40,8 +40,16 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("swm", "wm").in_("tools").desc(
-    "Set the sticker author watermark (pack name + author shown under the sticker)"
-).prefix_only().signal(
-    "User asks to set or change the author watermark under a sticker", ["swm @username", "wm my name"]
-).run(run)
+PLUGIN = (
+    plugin("swm", "wm")
+    .in_("tools")
+    .desc(
+        "Set the sticker author watermark (pack name + author shown under the sticker)"
+    )
+    .prefix_only()
+    .signal(
+        "User asks to set or change the author watermark under a sticker",
+        ["swm @username", "wm my name"],
+    )
+    .run(run)
+)

@@ -23,13 +23,19 @@ async def run(sock, ctx):
             messages = {
                 "INVALID": t("quest_need", lang),
                 "CLAIMED": t("quest_claimed", lang),
-                "INCOMPLETE": t("quest_incomplete", lang, result.get("prog"), result.get("target")),
+                "INCOMPLETE": t(
+                    "quest_incomplete", lang, result.get("prog"), result.get("target")
+                ),
             }
-            await ctx.reply(messages.get(result.get("reason"), f"❌ {result.get('reason')}"))
+            await ctx.reply(
+                messages.get(result.get("reason"), f"❌ {result.get('reason')}")
+            )
             return
         await ctx.save_db()
         name = result["def"]["name"].get(lang) or result["def"]["name"]["en"]
-        text = t("quest_claim_ok", lang, name, result["exp"], format_aether(result["aether"]))
+        text = t(
+            "quest_claim_ok", lang, name, result["exp"], format_aether(result["aether"])
+        )
         level_result = result.get("levelResult") or {}
         if level_result.get("leveled"):
             text += f"\n🎉 LEVEL UP! {level_result['oldLevel']} → {level_result['newLevel']}"
@@ -37,8 +43,12 @@ async def run(sock, ctx):
         if level_result.get("leveled"):
             try:
                 before, after = level_result["oldLevel"], level_result["newLevel"]
-                await ctx.reply({"image": levelup_png(char, before, after),
-                                 "caption": t("level_up_caption", lang, before, after)})
+                await ctx.reply(
+                    {
+                        "image": levelup_png(char, before, after),
+                        "caption": t("level_up_caption", lang, before, after),
+                    }
+                )
             except Exception as exc:
                 logger.warn(f"[levelup] {exc}")
         return
@@ -55,6 +65,12 @@ async def run(sock, ctx):
     )
 
 
-PLUGIN = plugin("quest", "quests", "misi").in_("rpg").desc("View or claim daily quests").prefix_only().cooldown(2).signal(
-    "User wants to see or claim RPG quests", [".quest", ".quest claim hunt_3"]
-).run(run)
+PLUGIN = (
+    plugin("quest", "quests", "misi")
+    .in_("rpg")
+    .desc("View or claim daily quests")
+    .prefix_only()
+    .cooldown(2)
+    .signal("User wants to see or claim RPG quests", [".quest", ".quest claim hunt_3"])
+    .run(run)
+)

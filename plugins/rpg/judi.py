@@ -28,7 +28,9 @@ async def run(sock, ctx):
     if mode in ("coin", "koin", "flip"):
         cooldown = can_gamble(ctx.primary_id)
         if not cooldown.get("ok"):
-            await ctx.reply(t("gamble_cd", lang, format_gamble_wait(cooldown["waitMs"])))
+            await ctx.reply(
+                t("gamble_cd", lang, format_gamble_wait(cooldown["waitMs"]))
+            )
             return
         bet_raw = parts[1] if len(parts) > 1 else ""
         pick = parts[2] if len(parts) > 2 else ""
@@ -40,7 +42,14 @@ async def run(sock, ctx):
             elif reason == "MAX":
                 await ctx.reply(t("gamble_max", lang, format_aether(GAMBLE_MAX)))
             elif reason == "NO_MONEY":
-                await ctx.reply(t("no_money", lang, format_aether(bet_raw), format_aether(bet.get("have"))))
+                await ctx.reply(
+                    t(
+                        "no_money",
+                        lang,
+                        format_aether(bet_raw),
+                        format_aether(bet.get("have")),
+                    )
+                )
             else:
                 await ctx.reply(t("gamble_bad_pick", lang))
             return
@@ -53,20 +62,51 @@ async def run(sock, ctx):
             return
         mark_gamble(ctx.primary_id)
         await ctx.save_db()
-        pick_label = ("Head" if lang == "en" else "Angka") if result["pick"] == "heads" else ("Tail" if lang == "en" else "Gambar")
-        result_label = ("Head" if lang == "en" else "Angka") if result["result"] == "heads" else ("Tail" if lang == "en" else "Gambar")
+        pick_label = (
+            ("Head" if lang == "en" else "Angka")
+            if result["pick"] == "heads"
+            else ("Tail" if lang == "en" else "Gambar")
+        )
+        result_label = (
+            ("Head" if lang == "en" else "Angka")
+            if result["result"] == "heads"
+            else ("Tail" if lang == "en" else "Gambar")
+        )
         if result["win"]:
             await ctx.reply(
-                t("gamble_win", lang, pick_label, result_label, format_aether(result["payout"]), format_aether(result["wallet"]))
+                t(
+                    "gamble_win",
+                    lang,
+                    pick_label,
+                    result_label,
+                    format_aether(result["payout"]),
+                    format_aether(result["wallet"]),
+                )
             )
         else:
             await ctx.reply(
-                t("gamble_lose", lang, pick_label, result_label, format_aether(result["amount"]), format_aether(result["wallet"]))
+                t(
+                    "gamble_lose",
+                    lang,
+                    pick_label,
+                    result_label,
+                    format_aether(result["amount"]),
+                    format_aether(result["wallet"]),
+                )
             )
         return
     await ctx.reply(t("gamble_help", lang))
 
 
-PLUGIN = plugin("judi", "bet", "gamble", "coin").in_("rpg").desc("Gamble Aether — coinflip").prefix_only().cooldown(2).signal(
-    "User wants to gamble or coinflip bet Aether", [".judi coin 100 head", ".judi coin 50 gambar", ".bet coin 100 tail"]
-).run(run)
+PLUGIN = (
+    plugin("judi", "bet", "gamble", "coin")
+    .in_("rpg")
+    .desc("Gamble Aether — coinflip")
+    .prefix_only()
+    .cooldown(2)
+    .signal(
+        "User wants to gamble or coinflip bet Aether",
+        [".judi coin 100 head", ".judi coin 50 gambar", ".bet coin 100 tail"],
+    )
+    .run(run)
+)

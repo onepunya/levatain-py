@@ -31,6 +31,14 @@ async def run(sock, ctx):
     await ctx.reply(t("lang_changed", lang))
 
 
-PLUGIN = plugin("setlang", "rpgLang", "bahasa").in_("rpg").desc("Change RPG language (en/id)").prefix_only().signal(
-    "User wants to change RPG language", [".setlang en", ".setlang id", ".bahasa id"]
-).run(run)
+PLUGIN = (
+    plugin("setlang", "rpgLang", "bahasa")
+    .in_("rpg")
+    .desc("Change RPG language (en/id)")
+    .prefix_only()
+    .signal(
+        "User wants to change RPG language",
+        [".setlang en", ".setlang id", ".bahasa id"],
+    )
+    .run(run)
+)

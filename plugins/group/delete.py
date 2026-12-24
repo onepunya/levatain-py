@@ -16,7 +16,17 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.delete", {"msg": exc}))
 
 
-PLUGIN = plugin("delete", "del").in_("group").desc("Delete the replied message (admin only)").prefix_only().admin_only().group_only().bot_admin().signal(
-    "User asks to delete a specific message in a group, usually by replying to it",
-    ["del", "delete", "hapus pesan ini"],
-).run(run)
+PLUGIN = (
+    plugin("delete", "del")
+    .in_("group")
+    .desc("Delete the replied message (admin only)")
+    .prefix_only()
+    .admin_only()
+    .group_only()
+    .bot_admin()
+    .signal(
+        "User asks to delete a specific message in a group, usually by replying to it",
+        ["del", "delete", "hapus pesan ini"],
+    )
+    .run(run)
+)

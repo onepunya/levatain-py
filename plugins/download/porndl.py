@@ -1,4 +1,5 @@
 """Adult video download via Dirpy (port of MD porndl.js)."""
+
 from __future__ import annotations
 
 import asyncio
@@ -27,21 +28,28 @@ def _attrs(tag: str) -> dict:
     out = {}
     body = re.sub(r"^<[\w-]+", "", tag)
     body = re.sub(r"/?>$", "", body)
-    for m in re.finditer(r'''([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?''', body):
+    for m in re.finditer(
+        r"""([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?""", body
+    ):
         out[m.group(1).lower()] = unescape(m.group(2) or m.group(3) or m.group(4) or "")
     return out
 
 
 def _find_tags(html: str, name: str):
     pattern = re.compile(rf"<{name}(?:\s(?:\"[^\"]*\"|'[^']*'|[^'\">])*)?>", re.I)
-    return [{"attr": _attrs(m.group(0)), "index": m.start(), "raw": m.group(0)} for m in pattern.finditer(html)]
+    return [
+        {"attr": _attrs(m.group(0)), "index": m.start(), "raw": m.group(0)}
+        for m in pattern.finditer(html)
+    ]
 
 
 async def download(url: str, type: str = "video") -> dict:
     if not url:
         raise DirpyError("NO_URL", "URL kosong")
     headers = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml"}
-    async with httpx.AsyncClient(timeout=90, follow_redirects=True, headers=headers) as client:
+    async with httpx.AsyncClient(
+        timeout=90, follow_redirects=True, headers=headers
+    ) as client:
         # Resolve via Dirpy share form
         page = await client.get(f"{BASE}/", params={"url": url})
         html = page.text
@@ -49,7 +57,10 @@ async def download(url: str, type: str = "video") -> dict:
         # Fallback: scrape download form if present
         form = None
         for tag in _find_tags(html, "form"):
-            if tag["attr"].get("id") == "downloadForm" or "download" in (tag["attr"].get("action") or "").lower():
+            if (
+                tag["attr"].get("id") == "downloadForm"
+                or "download" in (tag["attr"].get("action") or "").lower()
+            ):
                 form = tag
                 break
         # Direct status/download flow via POST /studio when panel exists
@@ -94,15 +105,28 @@ async def download(url: str, type: str = "video") -> dict:
             state = str(js.get("file_status") or "").upper()
             if state == "COMPLETE":
                 break
-            if state and state not in ("PROCESSING", "PENDING", "QUEUED", "WAITING", "STARTED", ""):
-                raise DirpyError("JOB_FAILED", js.get("message") or "Konversi Dirpy gagal.")
+            if state and state not in (
+                "PROCESSING",
+                "PENDING",
+                "QUEUED",
+                "WAITING",
+                "STARTED",
+                "",
+            ):
+                raise DirpyError(
+                    "JOB_FAILED", js.get("message") or "Konversi Dirpy gagal."
+                )
             await asyncio.sleep(2)
         else:
             raise DirpyError("TIMEOUT", "Timeout menunggu Dirpy.")
 
         file_res = await client.post(
             f"{BASE}/download/file",
-            data={"request_id": request_id, "csrf_token": csrf or "", "file_type": type},
+            data={
+                "request_id": request_id,
+                "csrf_token": csrf or "",
+                "file_type": type,
+            },
         )
         location = file_res.headers.get("location")
         if not location:

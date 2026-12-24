@@ -20,7 +20,9 @@ async def run(sock, ctx):
         text = "✅ You are already registered!"
         if extra:
             text += f"\n\n{extra}\n"
-        text += "\n" + build_limit_card(info, user.get("username") or user.get("name") or ctx.pushname)
+        text += "\n" + build_limit_card(
+            info, user.get("username") or user.get("name") or ctx.pushname
+        )
         await ctx.reply(text)
         return
     parts = (ctx.body or "").strip().split()[1:]
@@ -54,16 +56,24 @@ async def run(sock, ctx):
     except ValueError:
         age = -1
     if len(username) < 6:
-        await ctx.reply("❌ Username must be at least *6 characters*.\nExample: *.register levatain 20 West Java*")
+        await ctx.reply(
+            "❌ Username must be at least *6 characters*.\nExample: *.register levatain 20 West Java*"
+        )
         return
     if not re.match(r"^[a-zA-Z0-9_]+$", username):
-        await ctx.reply("❌ Username may only contain letters, numbers, and underscore (_).")
+        await ctx.reply(
+            "❌ Username may only contain letters, numbers, and underscore (_)."
+        )
         return
     if age < 1 or age > 120:
-        await ctx.reply("❌ Age must be a valid number (1–120).\nExample: *.register levatain 20 West Java*")
+        await ctx.reply(
+            "❌ Age must be a valid number (1–120).\nExample: *.register levatain 20 West Java*"
+        )
         return
     if not province or len(province) < 2:
-        await ctx.reply("❌ Province of origin is required.\nExample: *.register levatain 20 West Java*")
+        await ctx.reply(
+            "❌ Province of origin is required.\nExample: *.register levatain 20 West Java*"
+        )
         return
     taken = any(
         other is not user
@@ -73,7 +83,9 @@ async def run(sock, ctx):
         for other in (ctx.gdb.get("users") or {}).values()
     )
     if taken:
-        await ctx.reply(f"❌ Username *{username}* is already taken. Choose another one.")
+        await ctx.reply(
+            f"❌ Username *{username}* is already taken. Choose another one."
+        )
         return
     ok = register_user(user, username=username, age=age, province=province)
     await save_db()
@@ -81,7 +93,9 @@ async def run(sock, ctx):
         info = get_limit_info(user)
         await ctx.reply(
             "✅ You are already registered!\n\n"
-            + build_limit_card(info, user.get("username") or user.get("name") or ctx.pushname)
+            + build_limit_card(
+                info, user.get("username") or user.get("name") or ctx.pushname
+            )
         )
         return
     info = get_limit_info(user)
@@ -106,8 +120,14 @@ async def run(sock, ctx):
     )
 
 
-PLUGIN = plugin("register", "daftar").in_("limit").desc(
-    f"Register account for {plans()['registered']['max']}% limit"
-).prefix_only().signal(
-    "User wants to register account for limit bonus", [".register username 18 West Java", ".daftar levatain 20 Jakarta"]
-).run(run)
+PLUGIN = (
+    plugin("register", "daftar")
+    .in_("limit")
+    .desc(f"Register account for {plans()['registered']['max']}% limit")
+    .prefix_only()
+    .signal(
+        "User wants to register account for limit bonus",
+        [".register username 18 West Java", ".daftar levatain 20 Jakarta"],
+    )
+    .run(run)
+)

@@ -24,7 +24,9 @@ async def run(sock, ctx):
         if info.get("isp"):
             public_line += f"\n   🏢 {info['isp']}"
     local_lines = (
-        "\n".join(f"   • http://{ip}:{port}" for ip in local) if local else f"   • http://127.0.0.1:{port}"
+        "\n".join(f"   • http://{ip}:{port}" for ip in local)
+        if local
+        else f"   • http://127.0.0.1:{port}"
     )
     tunnel_url = state.get("tunnel_url")
     if tunnel_url:
@@ -45,8 +47,15 @@ async def run(sock, ctx):
     await ctx.reply(text)
 
 
-PLUGIN = plugin("dashboard", "cekdash", "dashbot").in_("owner").desc(
-    "Check bot dashboard link (public, local, tunnel)"
-).prefix_only().owner_only().signal(
-    "User (owner) asks for dashboard link, check dashboard, or panel address", ["cekdash", "link dashboard", "dashbot"]
-).run(run)
+PLUGIN = (
+    plugin("dashboard", "cekdash", "dashbot")
+    .in_("owner")
+    .desc("Check bot dashboard link (public, local, tunnel)")
+    .prefix_only()
+    .owner_only()
+    .signal(
+        "User (owner) asks for dashboard link, check dashboard, or panel address",
+        ["cekdash", "link dashboard", "dashbot"],
+    )
+    .run(run)
+)

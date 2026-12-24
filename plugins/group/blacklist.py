@@ -13,7 +13,9 @@ async def run(sock, ctx):
         if not blacklist:
             await ctx.reply("ℹ️ Join blacklist is empty.")
             return
-        listing = "\n".join(f"{index}. {number}" for index, number in enumerate(blacklist, start=1))
+        listing = "\n".join(
+            f"{index}. {number}" for index, number in enumerate(blacklist, start=1)
+        )
         await ctx.reply(f"🚫 *Join blacklist*\n\n{listing}")
         return
     number = "".join(ch for ch in get_args(ctx.body) if ch.isdigit())
@@ -36,9 +38,16 @@ async def run(sock, ctx):
     await ctx.reply(f"✅ Removed from join blacklist: {number}")
 
 
-PLUGIN = plugin("blacklist", "addblacklist", "delblacklist").in_("group").desc(
-    "Manage numbers blocked from joining this group (auto-kick on join)"
-).show_all_aliases().admin_only().group_only().signal(
-    "User asks to view, add, or remove the group join blacklist",
-    ["blacklist", "addblacklist 6281234567890", "delblacklist 6281234567890"],
-).run(run)
+PLUGIN = (
+    plugin("blacklist", "addblacklist", "delblacklist")
+    .in_("group")
+    .desc("Manage numbers blocked from joining this group (auto-kick on join)")
+    .show_all_aliases()
+    .admin_only()
+    .group_only()
+    .signal(
+        "User asks to view, add, or remove the group join blacklist",
+        ["blacklist", "addblacklist 6281234567890", "delblacklist 6281234567890"],
+    )
+    .run(run)
+)

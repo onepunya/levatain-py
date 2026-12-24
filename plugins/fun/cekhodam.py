@@ -5,7 +5,16 @@ from src.ai.client import chat
 from src.core.plugin import plugin
 from src.wa.messages import msg
 
-RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Cursed", "Chaotic"]
+RARITIES = [
+    "Common",
+    "Uncommon",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Cursed",
+    "Chaotic",
+]
 SYSTEM = (
     'Invent an ABSURD spirit companion called a "khodam" for a comedy WhatsApp bot. '
     "Mix everyday objects, animals, jobs, internet culture, food and mythology. Write in English. "
@@ -21,9 +30,11 @@ def normalize(name):
 
 def parse(text):
     try:
-        data = json.loads(text[text.index("{"):text.rindex("}") + 1])
+        data = json.loads(text[text.index("{") : text.rindex("}") + 1])
         name = str(data["name"]).strip()
-        abilities = [str(item).strip() for item in data["abilities"] if str(item).strip()][:5]
+        abilities = [
+            str(item).strip() for item in data["abilities"] if str(item).strip()
+        ][:5]
     except (ValueError, KeyError, TypeError):
         return None
     if not 3 <= len(name) <= 80 or not abilities:
@@ -52,7 +63,15 @@ def render(label, khodam, own):
 async def generate(taken):
     used = "\n".join(f"- {name}" for name in list(taken)[:80]) or "none"
     for _ in range(3):
-        raw = await chat([{"role": "user", "content": f"Invent one new khodam. Names already taken:\n{used}"}], SYSTEM)
+        raw = await chat(
+            [
+                {
+                    "role": "user",
+                    "content": f"Invent one new khodam. Names already taken:\n{used}",
+                }
+            ],
+            SYSTEM,
+        )
         khodam = parse(raw)
         if khodam and normalize(khodam["name"]) not in taken:
             return khodam
@@ -60,7 +79,11 @@ async def generate(taken):
 
 
 async def run(sock, ctx):
-    target = str(ctx.mentioned_jid[0]) if ctx.mentioned_jid else str((ctx.quoted or {}).get("sender") or ctx.primary_id)
+    target = (
+        str(ctx.mentioned_jid[0])
+        if ctx.mentioned_jid
+        else str((ctx.quoted or {}).get("sender") or ctx.primary_id)
+    )
     own = target.split("@")[0] == str(ctx.primary_id).split("@")[0]
     key = ctx.primary_id if own else target
     user = ctx.db["users"].get(key)
@@ -69,10 +92,17 @@ async def run(sock, ctx):
         return
     label = user.get("name") or (ctx.pushname if own else f"+{target.split('@')[0]}")
     if user.get("khodam"):
-        await ctx.reply({"text": render(label, user["khodam"], own), "mentions": [] if own else [target]})
+        await ctx.reply(
+            {
+                "text": render(label, user["khodam"], own),
+                "mentions": [] if own else [target],
+            }
+        )
         return
     if not own:
-        await ctx.reply({"text": f"❌ *{label}* has no khodam yet.", "mentions": [target]})
+        await ctx.reply(
+            {"text": f"❌ *{label}* has no khodam yet.", "mentions": [target]}
+        )
         return
     await ctx.typing()
     registry = ctx.db.setdefault("khodamTaken", {})
@@ -89,6 +119,12 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("cekhodam", "khodam", "mykhodam").in_("fun").desc("Check your spiritual khodam").prefix_only().cooldown(8).signal(
-    "User wants to check their khodam", ["cekhodam", "my khodam"]
-).run(run)
+PLUGIN = (
+    plugin("cekhodam", "khodam", "mykhodam")
+    .in_("fun")
+    .desc("Check your spiritual khodam")
+    .prefix_only()
+    .cooldown(8)
+    .signal("User wants to check their khodam", ["cekhodam", "my khodam"])
+    .run(run)
+)

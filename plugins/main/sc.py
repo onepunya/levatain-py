@@ -22,6 +22,14 @@ async def run(sock, ctx):
         await ctx.reply(txt)
 
 
-PLUGIN = plugin("script", "sc", "infobot", "about").in_("main").desc("Bot source code / repo info").prefix_only().signal(
-    "User asks for the bot script, source code, or about the bot", ["sc", "script", "infobot", "about"]
-).run(run)
+PLUGIN = (
+    plugin("script", "sc", "infobot", "about")
+    .in_("main")
+    .desc("Bot source code / repo info")
+    .prefix_only()
+    .signal(
+        "User asks for the bot script, source code, or about the bot",
+        ["sc", "script", "infobot", "about"],
+    )
+    .run(run)
+)

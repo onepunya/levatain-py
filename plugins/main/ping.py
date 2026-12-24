@@ -11,6 +11,13 @@ async def run(sock, ctx):
     await ctx.reply(msg("ping.latency", {"ms": latency}))
 
 
-PLUGIN = plugin("ping").in_("main").desc("Check bot status and latency").prefix_only().signal(
-    "User asks to check bot status, ping, or latency", ["ping", "is the bot alive?"]
-).run(run)
+PLUGIN = (
+    plugin("ping")
+    .in_("main")
+    .desc("Check bot status and latency")
+    .prefix_only()
+    .signal(
+        "User asks to check bot status, ping, or latency", ["ping", "is the bot alive?"]
+    )
+    .run(run)
+)

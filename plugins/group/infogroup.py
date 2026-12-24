@@ -11,15 +11,25 @@ async def run(sock, ctx):
     if meta is None:
         await ctx.reply(msg("fail.group"))
         return
-    created = datetime.fromtimestamp(meta.GroupCreated).strftime("%m/%d/%Y") if meta.GroupCreated else "-"
+    created = (
+        datetime.fromtimestamp(meta.GroupCreated).strftime("%m/%d/%Y")
+        if meta.GroupCreated
+        else "-"
+    )
     timer = meta.GroupEphemeral.DisappearingTimer
     rows = [
         ["ID", ctx.chat],
         ["Created", created],
         ["Member", str(len(ctx.participants))],
         ["Admin", str(len(ctx.admins))],
-        ["Send Messages", "🔒 Only Admin" if meta.GroupAnnounce.IsAnnounce else "🔓 All Members"],
-        ["Edit Info", "🔒 Only Admin" if meta.GroupLocked.isLocked else "🔓 All Members"],
+        [
+            "Send Messages",
+            "🔒 Only Admin" if meta.GroupAnnounce.IsAnnounce else "🔓 All Members",
+        ],
+        [
+            "Edit Info",
+            "🔒 Only Admin" if meta.GroupLocked.isLocked else "🔓 All Members",
+        ],
         ["View Once Duration", f"{round(timer / 3600)} hours" if timer else "Disabled"],
     ]
     if meta.GroupParent.IsParent:
@@ -30,9 +40,17 @@ async def run(sock, ctx):
         ctx.chat,
         rows,
         title=f"📋 {getattr(meta.GroupName, 'Name', '') or 'Group'}",
-        subtitle=(getattr(meta.GroupTopic, "Topic", "") or "Group Info")[:140], raw=ctx.raw)
+        subtitle=(getattr(meta.GroupTopic, "Topic", "") or "Group Info")[:140],
+        raw=ctx.raw,
+    )
 
 
-PLUGIN = plugin("infogroup", "ginfo").in_("group").desc("View group info").prefix_only().group_only().signal(
-    "User asks to info group", ["infogroup", "ginfo", "info group"]
-).run(run)
+PLUGIN = (
+    plugin("infogroup", "ginfo")
+    .in_("group")
+    .desc("View group info")
+    .prefix_only()
+    .group_only()
+    .signal("User asks to info group", ["infogroup", "ginfo", "info group"])
+    .run(run)
+)

@@ -20,7 +20,9 @@ async def edit(data, mimetype, prompt, key):
     headers = {"Authorization": f"Bearer {key}"}
     async with httpx.AsyncClient(timeout=90) as client:
         response = await client.post(
-            f"{API}/files/upload-urls", headers=headers, json={"items": [{"type": "image", "extension": extension}]}
+            f"{API}/files/upload-urls",
+            headers=headers,
+            json={"items": [{"type": "image", "extension": extension}]},
         )
         response.raise_for_status()
         item = response.json()["items"][0]
@@ -42,7 +44,9 @@ async def edit(data, mimetype, prompt, key):
         project = response.json()["id"]
         for _ in range(15):
             await asyncio.sleep(5)
-            result = (await client.get(f"{API}/image-projects/{project}", headers=headers)).json()
+            result = (
+                await client.get(f"{API}/image-projects/{project}", headers=headers)
+            ).json()
             status = str(result.get("status", "")).lower()
             if status == "complete" and result.get("downloads"):
                 return result["downloads"][0]["url"]
@@ -74,12 +78,24 @@ async def run(sock, ctx):
             f"{prompt}. Edit only the requested subject or area. "
             "Keep every other person, face and the background exactly the same."
         )
-        url = await edit(media["buffer"], media["mimetype"], guided, random.choice(keys))
-        await ctx.reply({"image": url, "caption": f"🎨 *AI Image Editor*\n\n*Prompt:* {prompt}"})
+        url = await edit(
+            media["buffer"], media["mimetype"], guided, random.choice(keys)
+        )
+        await ctx.reply(
+            {"image": url, "caption": f"🎨 *AI Image Editor*\n\n*Prompt:* {prompt}"}
+        )
     except Exception as exc:
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("editimage", "aiedit").in_("ai").desc("Edit an image with an AI prompt").prefix_only().signal(
-    "User asks to edit an image with AI", ["editimage add black glasses", "aiedit change background to beach"]
-).run(run)
+PLUGIN = (
+    plugin("editimage", "aiedit")
+    .in_("ai")
+    .desc("Edit an image with an AI prompt")
+    .prefix_only()
+    .signal(
+        "User asks to edit an image with AI",
+        ["editimage add black glasses", "aiedit change background to beach"],
+    )
+    .run(run)
+)

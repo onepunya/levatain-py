@@ -1,4 +1,5 @@
 """Owner plugin test helpers (expanded)."""
+
 from __future__ import annotations
 
 from src.core.loader import plugins
@@ -15,7 +16,9 @@ async def run(sock, ctx):
 
     if not low or low in ("list", "ls"):
         sample = ", ".join(names[:50])
-        await ctx.reply(f"🧩 *Plugins:* {len(names)}\n{sample}{'…' if len(names) > 50 else ''}")
+        await ctx.reply(
+            f"🧩 *Plugins:* {len(names)}\n{sample}{'…' if len(names) > 50 else ''}"
+        )
         return
     if low.startswith("has "):
         key = low[4:].strip()
@@ -28,7 +31,10 @@ async def run(sock, ctx):
             iface = (getattr(plug, "meta", None) or {}).get("interface") or {}
             if str(iface.get("tag") or "").lower() == tag:
                 matched.append(key)
-        await ctx.reply(f"📂 *{tag}*: {len(matched)}\n" + (", ".join(sorted(set(matched))[:80]) or "-"))
+        await ctx.reply(
+            f"📂 *{tag}*: {len(matched)}\n"
+            + (", ".join(sorted(set(matched))[:80]) or "-")
+        )
         return
     if low in ("count", "stats"):
         tags: dict[str, int] = {}
@@ -37,7 +43,9 @@ async def run(sock, ctx):
             tag = str(iface.get("tag") or "general")
             tags[tag] = tags.get(tag, 0) + 1
         lines = [f"• {k}: {v}" for k, v in sorted(tags.items())]
-        await ctx.reply(f"📊 *Plugin stats*\nCommands: {len(names)}\n" + "\n".join(lines))
+        await ctx.reply(
+            f"📊 *Plugin stats*\nCommands: {len(names)}\n" + "\n".join(lines)
+        )
         return
     await ctx.reply(
         "🧪 *testplugin*\n"

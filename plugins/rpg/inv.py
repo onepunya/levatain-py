@@ -1,5 +1,12 @@
 from src.core.plugin import plugin
-from src.rpg import MAX_INVENTORY, build_equipment_text, build_inventory_text, ensure_inv, inv_count, t
+from src.rpg import (
+    MAX_INVENTORY,
+    build_equipment_text,
+    build_inventory_text,
+    ensure_inv,
+    inv_count,
+    t,
+)
 from src.rpg.guard import require_char
 
 
@@ -28,6 +35,11 @@ async def run(sock, ctx):
     await ctx.reply(text)
 
 
-PLUGIN = plugin("inv", "inventory", "bag", "tas").in_("rpg").desc("View inventory and equipment").prefix_only().signal(
-    "User wants to see inventory or bag", [".inv", ".inventory", ".bag"]
-).run(run)
+PLUGIN = (
+    plugin("inv", "inventory", "bag", "tas")
+    .in_("rpg")
+    .desc("View inventory and equipment")
+    .prefix_only()
+    .signal("User wants to see inventory or bag", [".inv", ".inventory", ".bag"])
+    .run(run)
+)

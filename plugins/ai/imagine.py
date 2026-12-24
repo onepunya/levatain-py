@@ -17,7 +17,14 @@ async def run(sock, ctx):
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("imagine", "genimg").in_("ai").desc("Generate an image from a text description").prefix_only().signal(
-    "User asks to generate an image from text or wants an illustration",
-    ["imagine cat astronaut", "buatkan gambar naga biru"],
-).run(run)
+PLUGIN = (
+    plugin("imagine", "genimg")
+    .in_("ai")
+    .desc("Generate an image from a text description")
+    .prefix_only()
+    .signal(
+        "User asks to generate an image from text or wants an illustration",
+        ["imagine cat astronaut", "buatkan gambar naga biru"],
+    )
+    .run(run)
+)

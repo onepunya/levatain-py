@@ -15,12 +15,21 @@ async def run(sock, ctx):
         data = await threads_download(url)
         caption = f"🧵 *Threads* - @{data['username']}\n\n{data['text']}".strip()
         for item in data["items"]:
-            await send_remote_media(sock, ctx.chat, item["url"], item["type"], caption, quoted=ctx.raw)
+            await send_remote_media(
+                sock, ctx.chat, item["url"], item["type"], caption, quoted=ctx.raw
+            )
     except Exception as exc:
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("threads", "thread").in_("download").desc("Download photo/video from Threads").prefix_only().signal(
-    "User asks to download media from Threads with a URL",
-    ["threads https://www.threads.net/@user/post/xxx", "download threads ini"],
-).run(run)
+PLUGIN = (
+    plugin("threads", "thread")
+    .in_("download")
+    .desc("Download photo/video from Threads")
+    .prefix_only()
+    .signal(
+        "User asks to download media from Threads with a URL",
+        ["threads https://www.threads.net/@user/post/xxx", "download threads ini"],
+    )
+    .run(run)
+)

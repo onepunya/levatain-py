@@ -20,17 +20,28 @@ async def convert(data):
         process = await asyncio.create_subprocess_exec(
             "ffmpeg",
             "-y",
-            "-i", str(source),
-            "-t", str(MAX_SECONDS),
-            "-vf", f"crop='min(iw,ih)':'min(iw,ih)',scale={SIZE}:{SIZE}",
-            "-c:v", "libx264",
-            "-c:a", "aac",
-            "-b:a", "64k",
-            "-pix_fmt", "yuv420p",
-            "-preset", "veryfast",
-            "-crf", "28",
-            "-r", "30",
-            "-movflags", "+faststart",
+            "-i",
+            str(source),
+            "-t",
+            str(MAX_SECONDS),
+            "-vf",
+            f"crop='min(iw,ih)':'min(iw,ih)',scale={SIZE}:{SIZE}",
+            "-c:v",
+            "libx264",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "64k",
+            "-pix_fmt",
+            "yuv420p",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "28",
+            "-r",
+            "30",
+            "-movflags",
+            "+faststart",
             str(target),
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.PIPE,
@@ -54,11 +65,20 @@ async def run(sock, ctx):
         await ctx.typing()
         video = await convert(media["buffer"])
         built = await sock.client.build_video_message(video)
-        await sock.client.send_message(to_jid(ctx.chat), Message(ptvMessage=built.videoMessage))
+        await sock.client.send_message(
+            to_jid(ctx.chat), Message(ptvMessage=built.videoMessage)
+        )
     except Exception as exc:
         await ctx.reply(msg("fail.generic", {"msg": exc}))
 
 
-PLUGIN = plugin("ptv", "toptv", "videotoptv").in_("tools").desc("Convert a video into a round video note").prefix_only().signal(
-    "User asks to convert a video into a round video note", ["ptv", "video to ptv"]
-).run(run)
+PLUGIN = (
+    plugin("ptv", "toptv", "videotoptv")
+    .in_("tools")
+    .desc("Convert a video into a round video note")
+    .prefix_only()
+    .signal(
+        "User asks to convert a video into a round video note", ["ptv", "video to ptv"]
+    )
+    .run(run)
+)

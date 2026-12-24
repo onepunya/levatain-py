@@ -12,7 +12,10 @@ from src.rpg import (
 
 
 async def run(sock, ctx):
-    class_lines = "\n".join(f"  {CLASSES[cid]['emoji']} *{CLASSES[cid]['name']['en']}*" for cid in CLASS_LIST)
+    class_lines = "\n".join(
+        f"  {CLASSES[cid]['emoji']} *{CLASSES[cid]['name']['en']}*"
+        for cid in CLASS_LIST
+    )
     mon_lines = "\n".join(
         f"  {MONSTERS[mid]['emoji']} *{mid}* Lv{MONSTERS[mid]['minLevel']}–{MONSTERS[mid]['maxLevel']}"
         for mid in MONSTER_LIST
@@ -43,6 +46,14 @@ async def run(sock, ctx):
     await ctx.reply(text)
 
 
-PLUGIN = plugin("rpg").in_("rpg").desc("RPG — info & overview (EN + ID)").prefix_only().signal(
-    "User asks about RPG system or wants RPG info", [".rpg", "apa itu rpg", "how does rpg work"]
-).run(run)
+PLUGIN = (
+    plugin("rpg")
+    .in_("rpg")
+    .desc("RPG — info & overview (EN + ID)")
+    .prefix_only()
+    .signal(
+        "User asks about RPG system or wants RPG info",
+        [".rpg", "apa itu rpg", "how does rpg work"],
+    )
+    .run(run)
+)

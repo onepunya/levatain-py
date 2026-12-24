@@ -20,7 +20,12 @@ from src.rpg.guard import require_char
 async def send_levelup(ctx, char, lang, level_result):
     try:
         old, new = level_result["oldLevel"], level_result["newLevel"]
-        await ctx.reply({"image": levelup_png(char, old, new), "caption": t("level_up_caption", lang, old, new)})
+        await ctx.reply(
+            {
+                "image": levelup_png(char, old, new),
+                "caption": t("level_up_caption", lang, old, new),
+            }
+        )
     except Exception as exc:
         logger.warn(f"[levelup] {exc}")
 
@@ -50,7 +55,11 @@ async def run(sock, ctx):
                     "*Available monsters:*" if lang == "en" else "*Monster tersedia:*",
                     lines,
                     "",
-                    "Usage: *.hunt* or *.hunt <monster>*" if lang == "en" else "Cara: *.hunt* atau *.hunt <monster>*",
+                    (
+                        "Usage: *.hunt* or *.hunt <monster>*"
+                        if lang == "en"
+                        else "Cara: *.hunt* atau *.hunt <monster>*"
+                    ),
                 ]
             )
         )
@@ -88,7 +97,11 @@ async def run(sock, ctx):
             names = []
             for item_id in result["drops"]:
                 item = get_item(item_id)
-                names.append(f"{item['emoji']} {item['name'].get(lang) or item['name']['en']}" if item else item_id)
+                names.append(
+                    f"{item['emoji']} {item['name'].get(lang) or item['name']['en']}"
+                    if item
+                    else item_id
+                )
             text += "\n" + t("drop_line", lang, ", ".join(names))
         level_result = result.get("levelResult") or {}
         if level_result.get("leveled"):
@@ -102,6 +115,15 @@ async def run(sock, ctx):
         set_hunting(ctx.primary_id, False)
 
 
-PLUGIN = plugin("hunt", "berburu", "battle", "fight").in_("rpg").desc("Hunt monsters for EXP and Aether").prefix_only().cooldown(3).signal(
-    "User wants to hunt monsters or battle in RPG", [".hunt", ".hunt slime", ".berburu", ".battle wolf"]
-).run(run)
+PLUGIN = (
+    plugin("hunt", "berburu", "battle", "fight")
+    .in_("rpg")
+    .desc("Hunt monsters for EXP and Aether")
+    .prefix_only()
+    .cooldown(3)
+    .signal(
+        "User wants to hunt monsters or battle in RPG",
+        [".hunt", ".hunt slime", ".berburu", ".battle wolf"],
+    )
+    .run(run)
+)

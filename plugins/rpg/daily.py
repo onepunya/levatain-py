@@ -13,9 +13,22 @@ async def run(sock, ctx):
         await ctx.reply(t("daily_already", lang, format_wait(result["waitMs"])))
         return
     await ctx.save_db()
-    await ctx.reply(t("daily_claimed", lang, format_aether(result["amount"]), format_aether(result["total"])))
+    await ctx.reply(
+        t(
+            "daily_claimed",
+            lang,
+            format_aether(result["amount"]),
+            format_aether(result["total"]),
+        )
+    )
 
 
-PLUGIN = plugin("daily", "klaim", "hadiah").in_("rpg").desc("Claim daily Aether reward").prefix_only().cooldown(3).signal(
-    "User wants to claim daily reward or daily Aether", [".daily", ".klaim"]
-).run(run)
+PLUGIN = (
+    plugin("daily", "klaim", "hadiah")
+    .in_("rpg")
+    .desc("Claim daily Aether reward")
+    .prefix_only()
+    .cooldown(3)
+    .signal("User wants to claim daily reward or daily Aether", [".daily", ".klaim"])
+    .run(run)
+)
