@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message as ProtoMessage
+from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import ExtendedTextMessage
 from neonize.utils import ParticipantChange
 
 from src.util.logger import logger
@@ -266,9 +267,9 @@ class Sock:
             key = content["edit"]
             key_id = getattr(key, "ID", None) or str(key)
             try:
-                return await self.client.edit_message(jid, key_id, ProtoMessage(conversation=content.get("text", "")))
+                return await self.client.edit_message(jid, key_id, ProtoMessage(extendedTextMessage=ExtendedTextMessage(text=content.get("text", ""))))
             except Exception as exc:
-                logger.debug(f"[sock] edit failed: {exc}")
+                logger.warn(f"[sock] edit failed: {exc}")
                 return None
         for kind, method_name in (
             ("image", "send_image"),

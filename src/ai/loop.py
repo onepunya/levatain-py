@@ -70,7 +70,14 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
     if owner:
         # Penolakan palsu lama di riwayat bikin model mengulanginya terus.
         history = [h for h in history if h.get("role") != "assistant" or not is_false_refusal(h.get("content"))]
-    result = await intent(text, history, user, scratch)
+    # Duo jalan bareng panggilan utama supaya tidak menambah waktu tunggu.
+    helper = asyncio.create_task(helpers()) if helpers else None
+    try:
+        result = await intent(text, history, user, scratch)
+    except BaseException:
+        if helper:
+            helper.cancel()
+        raise
     if owner and not extract_calls(result, owner, 1) and is_false_refusal(result.get("message")):
         logger.warn("[AI] model mengaku tidak punya tool, diminta ulang")
         scratch.append({"role": "assistant", "content": result["message"]})
@@ -78,9 +85,17 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
         result = await intent(text, history, user, scratch)
 
     # Dua agent ngobrol di semua percakapan; catatannya hanya dipakai saat ada tool.
-    brief = await helpers() if helpers else ""
+    brief = ""
+    if helper:
+        try:
+            brief = await helper
+        except Exception as exc:
+            logger.warn(f"[duo] {type(exc).__name__}: {exc}")
     if brief and extract_calls(result, owner, 1):
         scratch.append({"role": "user", "content": f"[HELPER ANALYSIS, notes only]\n{brief}\n[/HELPER ANALYSIS]"})
+
+    first = [c["command"] for c in extract_calls(result, owner, settings.agent_max_parallel)]
+    logger.info(f"[AI] tool diminta: {', '.join(first) or 'tidak ada (jawab langsung)'}")
 
     while calls := extract_calls(result, owner, settings.agent_max_parallel):
         if len(steps) >= max_steps or time.monotonic() > deadline:

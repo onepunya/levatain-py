@@ -151,7 +151,7 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
         rows += [""] if talk else []
         rows += [f"{'✅' if s['ok'] else '❌'} {s.get('label') or s['command']}" for s in steps[-8:]]
         rows += [f"⏳ {name}" for name in running]
-        status = "_Running tools..._" if running else "_Thinking..._"
+        status = "_Running tools..._" if running or steps else "_Thinking..._"
         await progress.update("\n".join([f"🧠 *{ctx.settings.bot_persona}* {status}", *rows]), force=True)
 
     async def finish(text):
@@ -242,4 +242,8 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
             return
         except Exception as exc:
             logger.warn(f"[AI voice] fallback teks: {exc}")
+    if progress is not None and steps:
+        # Pesan progres diganti jawaban akhir, jadi daftar tool ikut dibawa supaya tetap terlihat.
+        used = "\n".join(f"{'✅' if s['ok'] else '❌'} {s.get('label') or s['command']}" for s in steps[-8:])
+        answer = f"{used}\n\n{answer}"
     await finish(answer)

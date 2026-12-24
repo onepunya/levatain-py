@@ -45,8 +45,12 @@ class ProgressMessage:
         async with self._lock:
             if text == self._last_text:
                 return
+            wait = self._last_edit + 1.2 - time.monotonic()
             if not force and time.monotonic() - self._last_edit < self.min_interval:
                 return
+            if force and wait > 0:
+                # Edit yang terlalu rapat sering tidak sempat tampil di WhatsApp.
+                await asyncio.sleep(wait)
             try:
                 if self._key and self._edit_ok:
                     # send_message mengembalikan None bila edit gagal
@@ -58,14 +62,14 @@ class ProgressMessage:
                     self._edit_ok = False
                 await self._send(text)
             except Exception as exc:
-                logger.debug(f"[progress] {exc}")
+                logger.warn(f"[progress] {exc}")
 
     async def start(self, label: str, percent: int | None = None):
         async with self._lock:
             try:
                 await self._send(self._render(label, percent))
             except Exception as exc:
-                logger.debug(f"[progress] {exc}")
+                logger.warn(f"[progress] {exc}")
         return self
 
     async def update(self, label: str, percent: int | None = None, force: bool = False):

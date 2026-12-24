@@ -47,6 +47,12 @@ def parse_reply(text: str) -> dict:
             data, _ = json.JSONDecoder(strict=False).raw_decode(text[start:])
         except ValueError:
             data = None
+    if isinstance(data, dict) and "command" not in data:
+        # Model kadang lupa "command" padahal minta tool; jangan sampai tool-nya hilang.
+        asked = data.get("tools")
+        has_tools = isinstance(asked, list) and any(isinstance(t, dict) and t.get("command") for t in asked)
+        if has_tools or (start == 0 and isinstance(data.get("message"), str)):
+            data["command"] = "chat"
     if not isinstance(data, dict) or "command" not in data:
         if re.match(r'\{\s*"(command|message)"', text):
             return {"command": "chat", "args": "", "message": "⚠️ Respons AI rusak. Coba kirim ulang.", "error": True}
