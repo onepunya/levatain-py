@@ -88,7 +88,7 @@ async def get_session(cookie: str, force: bool = False) -> dict:
 
         token = pick(r'"SNlM0e":"([^"]+)"')
         if not token:
-            raise GeminiError("Token SNlM0e tidak ditemukan (cookie kedaluwarsa / belum login)")
+            raise GeminiError("SNlM0e token not found (cookie expired / not logged in)")
         _memory = {
             "key": key,
             "snlm0e": token,
@@ -163,7 +163,7 @@ async def _once(cookie: str, session: dict | None, prompt: str, files: list | No
         raise GeminiError(f"HTTP {response.status_code}", response.status_code in (400, 401, 403))
     text = parse_stream(response.text)
     if not text:
-        raise GeminiError("Gemini tidak mengembalikan teks", True)
+        raise GeminiError("Gemini did not return any text", True)
     return text
 
 
@@ -173,7 +173,7 @@ async def generate(cookie: str, prompt: str, files: list | None = None) -> str:
         try:
             session = await get_session(cookie, attempt > 0)
         except (GeminiError, httpx.HTTPError) as exc:
-            logger.warn(f"[gemini] handshake gagal ({exc}), pakai mode lama")
+            logger.warn(f"[gemini] handshake failed ({exc}), using the old mode")
         try:
             return await _once(cookie, session, prompt, files)
         except GeminiError as exc:

@@ -46,7 +46,7 @@ async def run(sock, ctx):
             await ctx.reply(
                 "❌ Tag or reply to invite."
                 if lang == "en"
-                else "❌ Tag atau reply untuk undang."
+                else "❌ Tag or reply to someone to invite them."
             )
             return
         found = find_user_in_db(ctx.gdb, target_id)

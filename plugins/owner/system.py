@@ -14,13 +14,6 @@ async def run(sock, ctx):
             )
         )
         return
-    if ctx.command == "maintenance":
-        settings = ctx.gdb.setdefault("settings", {})
-        settings["maintenance"] = not settings.get("maintenance")
-        await ctx.save_db()
-        status = "🔧 ON" if settings.get("maintenance") else "✅ OFF"
-        await ctx.reply(msg("done.maintenance", {"status": status}))
-        return
     raw_target = ctx.mentioned_jid[0] if ctx.mentioned_jid else None
     if not raw_target:
         await ctx.reply(msg("need.tag_ban"))
@@ -51,7 +44,7 @@ async def run(sock, ctx):
 
 
 PLUGIN = (
-    plugin("reload", "maintenance", "ban", "unban")
+    plugin("reload", "ban", "unban")
     .in_("owner")
     .desc("System commands for owner")
     .show_all_aliases()

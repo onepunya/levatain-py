@@ -99,18 +99,18 @@ class Bot:
     async def _request_pair_code(self, client) -> None:
         phone = self.settings.pairing_number
         if not phone:
-            logger.error("PAIRING_NUMBER / PAIRING_PHONE belum diisi. Pairing code tidak bisa diminta.")
+            logger.error("PAIRING_NUMBER / PAIRING_PHONE is not set. A pairing code cannot be requested.")
             return
         logger.info(f"Requesting pairing code for {'•' * max(0, len(phone) - 4)}{phone[-4:]}")
         try:
             code = await client.PairPhone(phone, self.settings.pairing_push)
         except Exception as exc:
-            logger.error(f"Pairing gagal: {type(exc).__name__}: {exc}")
+            logger.error(f"Pairing failed: {type(exc).__name__}: {exc}")
             self.pair_requested = False
             return
         formatted = self._format_pair_code(str(code))
         logger.pairing(formatted, self.settings.pairing_code_label)
-        logger.info("WhatsApp → Perangkat tertaut → Tautkan dengan nomor telepon → masukkan kode di atas")
+        logger.info("WhatsApp → Linked devices → Link with phone number → enter the code above")
 
     def _format_pair_code(self, code: str) -> str:
         clean = "".join(code.split())
@@ -197,7 +197,7 @@ class Bot:
     async def _on_logged_out(self, client, event) -> None:
         self.logged_out = True
         self.stopping = True
-        logger.error("Session logout! Hapus folder session/ lalu restart.")
+        logger.error("Session logged out! Delete the session/ folder and restart.")
 
     async def _on_stream_replaced(self, client, event) -> None:
         logger.error("Session replaced by another device. Stop the other instance.")

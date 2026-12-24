@@ -417,7 +417,7 @@ async def _create_task(
             await asyncio.sleep(3 * attempt)
             continue
         break
-    raise RuntimeError((last or {}).get("msg") or "Gagal membuat task")
+    raise RuntimeError((last or {}).get("msg") or "Failed to create task")
 
 
 async def _poll_task(

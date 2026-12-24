@@ -91,11 +91,11 @@ def party_exp_bonus(member_count: int) -> float:
     return 0
 
 
-def build_party_text(db: dict, party, lang: str = "id") -> str:
+def build_party_text(db: dict, party, lang: str = "en") -> str:
     if not party:
         if lang == "en":
             return "_Not in a party_\n*.party create* to start"
-        return "_Tidak dalam party_\n*.party create* untuk membuat"
+        return "_Not in a party_\n*.party create* to make one"
     leader_name = display_name(db, party.get("leader"), "Player")
     lines = []
     for index, member_id in enumerate(party.get("members") or []):
@@ -107,7 +107,7 @@ def build_party_text(db: dict, party, lang: str = "id") -> str:
             f"👥 *Party* ({len(party.get('members') or [])}/{MAX_PARTY})",
             f"Leader: *{leader_name}*",
             "",
-            "*Members*" if lang == "en" else "*Anggota*",
+            "*Members*" if lang == "en" else "*Members*",
             *lines,
             "",
             f"Bonus EXP: +{round(party_exp_bonus(len(party.get('members') or [])) * 100)}%",

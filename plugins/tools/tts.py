@@ -10,11 +10,7 @@ async def run(sock, ctx):
         text = str(ctx.quoted.get("text") or "").strip()
     if not text:
         await ctx.reply(
-            "🎙️ *Text to Speech*\n\n"
-            "• `.tts Halo, ini tes suara`\n"
-            "• `.tts Nova | Halo dunia`\n"
-            "• Reply pesan lalu `.tts`\n\n"
-            "_Voice: Naga TTS (Shimmer/Nova/…) — set NAGA_API_KEY_"
+            "🎙️ *Text to Speech*\n\n• `.tts Hello, this is a voice test`\n• `.tts Nova | Hello world`\n• Reply to a message, then `.tts`\n\n_Voice: Naga TTS (Shimmer/Nova/…) — set NAGA_API_KEY_"
         )
         return
 
@@ -23,7 +19,7 @@ async def run(sock, ctx):
     if sep and len(head.strip()) < 40 and tail.strip():
         voice, text = head.strip(), tail.strip()
     if not text:
-        await ctx.reply(msg("need.text") if False else "❌ Teks kosong.")
+        await ctx.reply(msg("need.text") if False else "❌ Text is empty.")
         return
     if len(text) > 2000:
         text = text[:2000]
@@ -40,7 +36,7 @@ async def run(sock, ctx):
         await ctx.reply(payload)
     except Exception as exc:
         logger.error(f"[tts] {type(exc).__name__}: {exc}")
-        await ctx.reply(f"❌ Gagal TTS: {exc}")
+        await ctx.reply(f"❌ TTS failed: {exc}")
 
 
 PLUGIN = (

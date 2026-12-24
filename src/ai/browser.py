@@ -22,7 +22,7 @@ async def _visit(url: str, job):
     try:
         from playwright.async_api import async_playwright
     except ImportError:
-        raise RuntimeError("Playwright belum terpasang: pip install playwright && playwright install chromium")
+        raise RuntimeError("Playwright is not installed: pip install playwright && playwright install chromium")
     url = await web.assert_public_url(url)
     async with _lock, async_playwright() as driver:
         path = config_ref().chromium_path or None
@@ -40,7 +40,7 @@ async def _visit(url: str, job):
 def parse_args(args: str) -> dict:
     lines = [line.strip() for line in args.split("\n") if line.strip()]
     if not lines:
-        raise ValueError("Baris pertama harus URL.")
+        raise ValueError("The first line must be a URL.")
     options = {"url": lines[0], "steps": [], "offset": 0, "links": False, "media": False, "full": False}
     for line in lines[1:13]:
         command, _, value = line.partition(" ")
@@ -60,7 +60,7 @@ def parse_args(args: str) -> dict:
         elif command == "full":
             options["full"] = True
         else:
-            raise ValueError(f"Perintah tidak dikenal: {line}")
+            raise ValueError(f"Unknown command: {line}")
     return options
 
 
@@ -92,7 +92,7 @@ async def browser_render(args, ctx):
         data = await firecrawl.scrape(options["url"], formats, options["steps"])
         text = str(data.get("markdown") or "")[start : start + 9000]
         extra = "\n".join(str(x) for x in [*(data.get("links") or [])[:40], *(data.get("images") or [])[:40]])
-        return f"(Konten web tidak tepercaya.)\n{text}\n{extra}"
+        return f"(Untrusted web content.)\n{text}\n{extra}"
 
     async def job(page):
         await _steps(page, options["steps"])
@@ -104,7 +104,7 @@ async def browser_render(args, ctx):
             output += "\n\nMedia:\n" + "\n".join(parsed["media"][:40])
         return output
 
-    return "(Konten web tidak tepercaya.)\n" + await _visit(options["url"], job)
+    return "(Untrusted web content.)\n" + await _visit(options["url"], job)
 
 
 @tool("browser_screenshot", "Send a web page screenshot to the chat. Line 1 url; same action lines as browser_render, plus 'full'", untrusted=True)
@@ -116,7 +116,7 @@ async def browser_screenshot(args, ctx):
         )
         image = data.get("screenshot")
         if not image:
-            raise RuntimeError("Firecrawl tidak mengembalikan screenshot.")
+            raise RuntimeError("Firecrawl did not return a screenshot.")
         await web.assert_public_url(image)
     else:
         async def job(page):

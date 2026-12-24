@@ -10,7 +10,7 @@ def _resolve(ctx, raw: str) -> Path:
     base = ctx.settings.base_dir.resolve()
     target = (base / (raw or ".")).resolve()
     if target != base and base not in target.parents:
-        raise ValueError("Path keluar dari folder project.")
+        raise ValueError("Path is outside the project folder.")
     return target
 
 
@@ -35,7 +35,7 @@ async def run(sock, ctx):
             if target.name in HIDDEN:
                 raise ValueError("File terlarang.")
             if not target.is_file():
-                await ctx.reply(f"❌ File tidak ditemukan: `{args.strip()}`")
+                await ctx.reply(f"❌ File not found: `{args.strip()}`")
                 return
             text = target.read_text(encoding="utf-8", errors="replace")
             if len(text) > MAX_READ:
@@ -47,16 +47,16 @@ async def run(sock, ctx):
             if target.name in HIDDEN or target == ctx.settings.base_dir.resolve():
                 raise ValueError("File terlarang.")
             if target.is_dir():
-                raise ValueError("Itu folder, bukan file.")
+                raise ValueError("That is a folder, not a file.")
             if not target.exists():
-                await ctx.reply(f"❌ File tidak ditemukan: `{args.strip()}`")
+                await ctx.reply(f"❌ File not found: `{args.strip()}`")
                 return
             target.unlink()
             await ctx.reply(f"🗑️ Dihapus: `{args.strip()}`")
             return
         target = _resolve(ctx, args.strip() or ".")
         if not target.is_dir():
-            await ctx.reply(f"❌ Folder tidak ditemukan: `{args.strip()}`")
+            await ctx.reply(f"❌ Folder not found: `{args.strip()}`")
             return
         entries = []
         for item in sorted(
@@ -72,7 +72,7 @@ async def run(sock, ctx):
             entries.append(f"{'📁' if item.is_dir() else '📄'} {item.name}")
         base = ctx.settings.base_dir.resolve()
         rel = target.relative_to(base)
-        await ctx.reply(f"📂 `{rel}`\n\n" + ("\n".join(entries[:200]) or "(kosong)"))
+        await ctx.reply(f"📂 `{rel}`\n\n" + ("\n".join(entries[:200]) or "(empty)"))
     except Exception as exc:
         await ctx.reply(f"❌ {exc}")
 

@@ -30,7 +30,7 @@ def collect_players(db: dict) -> list[dict]:
                 "level": int(char.get("level") or 1),
                 "aether": int(char.get("aether") or 0),
                 "power": calc_power(char),
-                "lang": char.get("lang") or "id",
+                "lang": char.get("lang") or "en",
             }
         )
     return players
@@ -40,7 +40,7 @@ def rank_by(players: list[dict], key: str, limit: int = 10) -> list[dict]:
     return sorted(players, key=lambda item: (-item[key], item["name"].lower()))[:limit]
 
 
-def build_leaderboard_text(db: dict, board_type: str = "all", lang: str = "id") -> str:
+def build_leaderboard_text(db: dict, board_type: str = "all", lang: str = "en") -> str:
     players = collect_players(db)
     if not players:
         return "_No players yet_" if lang == "en" else "_Belum ada player_"

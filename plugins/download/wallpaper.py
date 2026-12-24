@@ -25,7 +25,7 @@ async def run(sock, ctx):
                 sock, ctx.chat, item["hd_url"], "image", caption, quoted=ctx.raw
             )
     except Exception as exc:
-        await ctx.reply(f"❌ Gagal mengambil wallpaper: {exc}")
+        await ctx.reply(f"❌ Failed to fetch wallpaper: {exc}")
 
 
 PLUGIN = (

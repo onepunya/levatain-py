@@ -4,10 +4,10 @@ from src.rpg.exp import add_exp
 
 DAY_MS = 24 * 60 * 60 * 1000
 QUEST_DEFS = (
-    {"id": "hunt_3", "type": "hunt_wins", "target": 3, "exp": 40, "aether": 50, "name": {"en": "Hunter Novice", "id": "Pemburu Pemula"}, "desc": {"en": "Win 3 hunts", "id": "Menang 3x hunt"}},
-    {"id": "hunt_10", "type": "hunt_wins", "target": 10, "exp": 120, "aether": 150, "name": {"en": "Monster Slayer", "id": "Pembasmi Monster"}, "desc": {"en": "Win 10 hunts", "id": "Menang 10x hunt"}},
-    {"id": "earn_200", "type": "earn_aether", "target": 200, "exp": 60, "aether": 80, "name": {"en": "Aether Collector", "id": "Kolektor Aether"}, "desc": {"en": "Earn 200Æ from hunts", "id": "Dapat 200Æ dari hunt"}},
-    {"id": "earn_500", "type": "earn_aether", "target": 500, "exp": 150, "aether": 200, "name": {"en": "Rich Adventurer", "id": "Petualang Kaya"}, "desc": {"en": "Earn 500Æ from hunts", "id": "Dapat 500Æ dari hunt"}},
+    {"id": "hunt_3", "type": "hunt_wins", "target": 3, "exp": 40, "aether": 50, "name": {"en": "Hunter Novice", "id": "Pemburu Pemula"}, "desc": {"en": "Win 3 hunts", "id": "Win 3 hunts"}},
+    {"id": "hunt_10", "type": "hunt_wins", "target": 10, "exp": 120, "aether": 150, "name": {"en": "Monster Slayer", "id": "Pembasmi Monster"}, "desc": {"en": "Win 10 hunts", "id": "Win 10 hunts"}},
+    {"id": "earn_200", "type": "earn_aether", "target": 200, "exp": 60, "aether": 80, "name": {"en": "Aether Collector", "id": "Kolektor Aether"}, "desc": {"en": "Earn 200Æ from hunts", "id": "Earn 200Æ from hunts"}},
+    {"id": "earn_500", "type": "earn_aether", "target": 500, "exp": 150, "aether": 200, "name": {"en": "Rich Adventurer", "id": "Petualang Kaya"}, "desc": {"en": "Earn 500Æ from hunts", "id": "Earn 500Æ from hunts"}},
 )
 
 
@@ -53,7 +53,7 @@ def claim_quest(char: dict, quest_id: str) -> dict:
     return {"ok": True, "def": quest, "aether": quest["aether"], "exp": quest["exp"], "levelResult": level_result}
 
 
-def build_quest_text(char: dict, lang: str = "id") -> str:
+def build_quest_text(char: dict, lang: str = "en") -> str:
     ensure_quests(char)
     blocks = []
     for quest in QUEST_DEFS:

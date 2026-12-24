@@ -94,8 +94,7 @@ class AisongMakerClient:
         self.refresh_token = saved.get("refreshToken") or self.refresh_token
         if not (self.access_token or self.refresh_token):
             raise AisongMakerError(
-                "Sesi AisongMaker belum ada. Salin .aisong-session.json milik akunmu ke folder bot, "
-                "atau isi AISONG_ACCESS_TOKEN dan AISONG_REFRESH_TOKEN di .env.", 401
+                "No AisongMaker session yet. Copy your account's .aisong-session.json into the bot folder, or set AISONG_ACCESS_TOKEN and AISONG_REFRESH_TOKEN in .env.", 401
             )
 
     def set_session(self, access_token=None, refresh_token=None):
@@ -121,7 +120,7 @@ class AisongMakerClient:
             }), encoding="utf-8")
             SESSION_FILE.chmod(0o600)
         except OSError as exc:
-            logger.warn(f"[aisong] gagal simpan sesi: {exc}")
+            logger.warn(f"[aisong] failed to save session: {exc}")
 
     async def ensure_session(self, min_credit: int = 10, force_new: bool = False, on_status=None) -> dict:
         """Pastikan ada sesi valid. Kalau kosong/kredit habis, buat akun baru otomatis."""
@@ -279,7 +278,7 @@ class AisongMakerClient:
     async def refresh_session(self):
         async with self._refresh_lock:
             if not self.refresh_token:
-                raise AisongMakerError("refreshToken kosong. Set AISONG_REFRESH_TOKEN.", 401)
+                raise AisongMakerError("refreshToken is empty. Set AISONG_REFRESH_TOKEN.", 401)
             async with httpx.AsyncClient(timeout=300) as client:
                 res = await client.post(
                     f"{SUPABASE_URL}/auth/v1/token?grant_type=refresh_token",
@@ -291,7 +290,7 @@ class AisongMakerClient:
             except ValueError:
                 data = res.text
             if res.status_code >= 400 or not isinstance(data, dict) or not data.get("access_token"):
-                raise AisongMakerError("Gagal refresh sesi Supabase", res.status_code, data)
+                raise AisongMakerError("Failed to refresh the Supabase session", res.status_code, data)
             self.access_token = data["access_token"]
             self.refresh_token = data.get("refresh_token") or self.refresh_token
             self._save()
@@ -304,7 +303,7 @@ class AisongMakerClient:
             if self.refresh_token:
                 await self.refresh_session()
             else:
-                raise AisongMakerError("accessToken kosong. Set AISONG_ACCESS_TOKEN.", 401)
+                raise AisongMakerError("accessToken is empty. Set AISONG_ACCESS_TOKEN.", 401)
         url = path if path.startswith("http") else BASE_URL + path
         final_headers = {
             "accept": "application/json, text/plain, */*", **BROWSER_HEADERS,
@@ -323,7 +322,7 @@ class AisongMakerClient:
             data = res.text
         if res.status_code >= 400:
             msg = (data.get("error") or data.get("message")) if isinstance(data, dict) else None
-            raise AisongMakerError(str(msg or f"Request gagal ({res.status_code})"), res.status_code, data)
+            raise AisongMakerError(str(msg or f"Request failed ({res.status_code})"), res.status_code, data)
         return data
 
     async def _supabase(self, path, headers=None):
@@ -350,7 +349,7 @@ class AisongMakerClient:
                           coverSongAudioId=None, extendUploadSongAudioId=None, extendStart=None,
                           addVocalsAudioId=None, addInstrumentalAudioId=None, referenceSongDuration=None):
         if not lyrics:
-            raise AisongMakerError("lyrics wajib diisi", 400)
+            raise AisongMakerError("lyrics are required", 400)
         return await self.request("/api/gen/lyrics-to-song-linlong", "POST", {
             "model": model, "lyrics": lyrics, "title": title, "styles": styles,
             "excludeStyles": excludeStyles, "voice": voice, "instrumental": instrumental,
@@ -362,7 +361,7 @@ class AisongMakerClient:
 
     async def get_song_status(self, song_id):
         if not song_id:
-            raise AisongMakerError("id lagu wajib diisi", 400)
+            raise AisongMakerError("song id is required", 400)
         return await self.request(f"/api/gen/lyrics-to-song-linlong/{quote(str(song_id), safe='')}")
 
     async def wait_for_song(self, song_id, interval_ms=3000, timeout_ms=300000, on_progress=None):
@@ -373,9 +372,9 @@ class AisongMakerClient:
                 result = on_progress(data)
                 if asyncio.iscoroutine(result): await result
             if _finished(data): return data
-            if _failed(data): raise AisongMakerError("Generasi lagu gagal", 422, data)
+            if _failed(data): raise AisongMakerError("Song generation failed", 422, data)
             if time.monotonic() >= deadline:
-                raise AisongMakerError("Timeout menunggu lagu selesai", 408, data)
+                raise AisongMakerError("Timed out waiting for the song", 408, data)
             await asyncio.sleep(interval_ms / 1000)
 
     async def generate_song(self, interval_ms=3000, timeout_ms=300000, on_progress=None, **payload):
@@ -383,7 +382,7 @@ class AisongMakerClient:
         if _finished(created): return created
         song_id = extract_id(created)
         if not song_id:
-            raise AisongMakerError("Respons tidak berisi id lagu", 502, created)
+            raise AisongMakerError("Response has no song id", 502, created)
         return await self.wait_for_song(song_id, interval_ms, timeout_ms, on_progress)
 
     async def presign_song_upload(self, file_name="audio.mp3", file_type="audio/mpeg", file_header=""):
@@ -394,23 +393,23 @@ class AisongMakerClient:
 
     async def upload_song_audio(self, data, file_name="audio.mp3", file_type="audio/mpeg"):
         if not isinstance(data, (bytes, bytearray)) or not data:
-            raise AisongMakerError("Buffer audio kosong", 400)
+            raise AisongMakerError("Empty audio buffer", 400)
         file_header = base64.b64encode(data[:16]).decode()
         pre = await self.presign_song_upload(file_name, file_type, file_header) or {}
         signed_url, public_url = pre.get("signedUrl") or pre.get("url"), pre.get("url")
         if not signed_url or not public_url:
-            raise AisongMakerError("Respons presign tidak lengkap", 502, pre)
+            raise AisongMakerError("Incomplete presign response", 502, pre)
         async with httpx.AsyncClient(timeout=300) as client:
             put = await client.put(signed_url, content=data, headers={"content-type": file_type or "audio/mpeg"})
         if put.status_code >= 400:
-            raise AisongMakerError(f"Upload audio gagal ({put.status_code})", put.status_code, put.text)
+            raise AisongMakerError(f"Audio upload failed ({put.status_code})", put.status_code, put.text)
         return {"url": public_url, "signedUrl": signed_url}
 
     async def create_song_cover(self, url, voice_model, voice_model_key, title="Untitled",
                                 img_url="", fee=10, channel_id=11):
-        if not url: raise AisongMakerError("url audio wajib diisi", 400)
+        if not url: raise AisongMakerError("audio url is required", 400)
         if not voice_model or not voice_model_key:
-            raise AisongMakerError("voiceModel dan voiceModelKey wajib diisi", 400)
+            raise AisongMakerError("voiceModel and voiceModelKey are required", 400)
         endpoint = "/api/song-cover-l" if int(channel_id) == 11 else "/api/song-cover"
         res = await self.request(endpoint, "POST", {
             "isCustomVoiceModel": False, "isUrlLink": False, "url": url, "urlLink": "",
@@ -420,7 +419,7 @@ class AisongMakerClient:
         return _unwrap(res)
 
     async def get_song_cover(self, cover_id, channel_id=11):
-        if not cover_id: raise AisongMakerError("id cover wajib diisi", 400)
+        if not cover_id: raise AisongMakerError("cover id is required", 400)
         endpoint = "/api/song-cover-l" if int(channel_id) == 11 else "/api/song-cover"
         return _unwrap(await self.request(
             f"{endpoint}/{quote(str(cover_id), safe='')}",
@@ -437,16 +436,16 @@ class AisongMakerClient:
                 if asyncio.iscoroutine(result): await result
             if _finished(data): return data
             if _failed(data):
-                raise AisongMakerError(str(data.get("error") or data.get("message") or "Song cover gagal"), 422, data)
+                raise AisongMakerError(str(data.get("error") or data.get("message") or "Song cover failed"), 422, data)
             if time.monotonic() >= deadline:
-                raise AisongMakerError("Timeout menunggu song cover selesai", 408, data)
+                raise AisongMakerError("Timed out waiting for the song cover", 408, data)
             await asyncio.sleep(interval_ms / 1000)
 
     async def generate_song_cover(self, audio, voice, file_name="audio.mp3", file_type="audio/mpeg",
                                   title="Untitled", fee=10, interval_ms=3000, timeout_ms=300000,
                                   on_progress=None):
         if not isinstance(voice, dict) or not voice.get("id") or not voice.get("key"):
-            raise AisongMakerError("Data model suara tidak lengkap", 400, voice)
+            raise AisongMakerError("Incomplete voice model data", 400, voice)
         uploaded = await self.upload_song_audio(audio, file_name, file_type)
         channel_id = voice.get("channel_id", 11)
         created = await self.create_song_cover(
@@ -454,7 +453,7 @@ class AisongMakerClient:
         )
         cover_id = extract_id(created)
         if not cover_id:
-            raise AisongMakerError("Respons tidak berisi id cover", 502, created)
+            raise AisongMakerError("Response has no cover id", 502, created)
         data = await self.wait_for_song_cover(cover_id, interval_ms, timeout_ms, on_progress, channel_id)
         return {**data, "id": cover_id} if isinstance(data, dict) else {"data": data, "id": cover_id}
 
@@ -465,7 +464,7 @@ class AisongMakerClient:
 
     async def get_profile(self):
         uid = self.user_id
-        if not uid: raise AisongMakerError("userId tidak ditemukan di token", 401)
+        if not uid: raise AisongMakerError("userId not found in token", 401)
         return await self._supabase(
             f"/rest/v1/profiles?select=*&id=eq.{uid}",
             {"accept": "application/vnd.pgrst.object+json", "accept-profile": "public"},
@@ -478,7 +477,7 @@ class AisongMakerClient:
 
     async def get_songs(self, limit=20, offset=0, statuses=("succeeded", "ready")):
         uid = self.user_id
-        if not uid: raise AisongMakerError("userId tidak ditemukan di token", 401)
+        if not uid: raise AisongMakerError("userId not found in token", 401)
         status_list = quote(",".join(statuses), safe=",")
         return await self._supabase(
             f"/rest/v1/songs?select=*&user_id=eq.{uid}&status=in.({status_list})"

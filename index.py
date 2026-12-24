@@ -11,7 +11,7 @@ async def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # URL bisa berisi API key
     if not 8 <= len(settings.pairing_number) <= 15:
-        raise SystemExit("[config] PAIRING_NUMBER wajib diisi (8–15 digit) untuk pairing code.")
+        raise SystemExit("[config] PAIRING_NUMBER is required (8–15 digits) for pairing code.")
     if not settings.gemini_cookie and not settings.gemini_api_key:
         print("[config] Warning: GEMINI_COOKIE and GEMINI_API_KEY are both empty, the AI chat feature will not work.")
     bot = Bot(settings)

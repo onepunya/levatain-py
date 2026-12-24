@@ -24,7 +24,7 @@ def check_imports(only: str = "") -> tuple[int, list[str]]:
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             if not collect_plugins(module):
-                raise ValueError("tidak ada PLUGIN yang valid")
+                raise ValueError("no valid PLUGIN")
         except Exception as exc:
             failed.append(f"❌ {name}: {type(exc).__name__}: {str(exc)[:150]}")
     return total, failed

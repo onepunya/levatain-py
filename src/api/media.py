@@ -18,7 +18,7 @@ async def remove_bg(input_data, mimetype: str = "image/jpeg") -> bytes:
     elif isinstance(input_data, str):
         buffer = await fetch_buffer(input_data, {"timeout": 30000})
     else:
-        raise ValueError("removebg: input harus Buffer atau URL string")
+        raise ValueError("removebg: input must be a Buffer or URL string")
     mime_map = {
         "image/jpeg": "image/jpeg",
         "image/jpg": "image/jpeg",
@@ -44,10 +44,10 @@ async def remove_bg(input_data, mimetype: str = "image/jpeg") -> bytes:
     try:
         data = response.json()
     except Exception as exc:
-        raise RuntimeError(f"Respons tidak valid (HTTP {response.status_code})") from exc
+        raise RuntimeError(f"Invalid response (HTTP {response.status_code})") from exc
     encoded = data.get("encodedImageWithoutBackground")
     if not encoded:
-        raise RuntimeError("Response tidak mengandung encodedImageWithoutBackground")
+        raise RuntimeError("Response does not contain encodedImageWithoutBackground")
     if encoded.startswith("data:"):
         encoded = encoded.split(",", 1)[1]
     png = base64.b64decode(encoded)
@@ -78,10 +78,10 @@ async def imagine(prompt: str) -> bytes:
         if len(buffer) < 1000:
             raise RuntimeError("Hasil terlalu kecil")
     except Exception as exc:
-        logger.warn(f"[imagine] Techgrapple gagal, fallback ke Pollinations: {exc}")
+        logger.warn(f"[imagine] Techgrapple failed, falling back to Pollinations: {exc}")
         buffer = await _generate_flux(translated)
     if len(buffer) < 1000:
-        raise RuntimeError("Gambar hasil generate invalid.")
+        raise RuntimeError("The generated image is invalid.")
     return buffer
 
 
@@ -134,7 +134,7 @@ async def tiktok(url: str) -> dict:
     data = result["data"]
     media = absolute(data.get("play")) or absolute(data.get("hdplay"))
     if not media:
-        raise RuntimeError("Video TikTok tidak ditemukan (kemungkinan postingan slideshow/foto).")
+        raise RuntimeError("TikTok video not found (it may be a slideshow/photo post).")
     author = data.get("author") or {}
     return {"title": data.get("title") or "", "author": author.get("nickname") or author.get("unique_id") or "",
             "duration": data.get("duration"), "format": "mp4", "media": media,

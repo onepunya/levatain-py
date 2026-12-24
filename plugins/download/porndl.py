@@ -45,7 +45,7 @@ def _find_tags(html: str, name: str):
 
 async def download(url: str, type: str = "video") -> dict:
     if not url:
-        raise DirpyError("NO_URL", "URL kosong")
+        raise DirpyError("NO_URL", "Empty URL")
     headers = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml"}
     async with httpx.AsyncClient(
         timeout=90, follow_redirects=True, headers=headers
@@ -91,7 +91,7 @@ async def download(url: str, type: str = "video") -> dict:
                     "fileName": "video.mp4" if type == "video" else "audio.mp3",
                     "mimetype": "video/mp4" if type == "video" else "audio/mpeg",
                 }
-            raise DirpyError("BAD_RESPONSE", "Dirpy tidak mengembalikan ID proses.")
+            raise DirpyError("BAD_RESPONSE", "Dirpy did not return a process ID.")
 
         for _ in range(40):
             status = await client.post(
@@ -114,7 +114,7 @@ async def download(url: str, type: str = "video") -> dict:
                 "",
             ):
                 raise DirpyError(
-                    "JOB_FAILED", js.get("message") or "Konversi Dirpy gagal."
+                    "JOB_FAILED", js.get("message") or "Dirpy conversion failed."
                 )
             await asyncio.sleep(2)
         else:
@@ -136,10 +136,10 @@ async def download(url: str, type: str = "video") -> dict:
             except Exception:
                 location = None
         if not location:
-            raise DirpyError("NO_DOWNLOAD_LINK", "Dirpy tidak memberi tautan unduhan.")
+            raise DirpyError("NO_DOWNLOAD_LINK", "Dirpy did not return a download link.")
         link = urljoin(BASE, location)
         if not link.startswith("https://"):
-            raise DirpyError("UNSAFE_URL", "Tautan unduhan tidak aman.")
+            raise DirpyError("UNSAFE_URL", "Unsafe download link.")
         return {
             "url": link,
             "title": "",
@@ -155,7 +155,7 @@ async def run(sock, ctx):
         try:
             await ctx.reply(msg("need.url.porn"))
         except Exception:
-            await ctx.reply("❌ Kirim URL video dewasa yang didukung.")
+            await ctx.reply("❌ Send a supported adult video URL.")
         return
     await ctx.typing()
     try:

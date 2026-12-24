@@ -20,7 +20,7 @@ async def run(sock, ctx):
         user_mem = await memory.get_user_memory(ctx.primary_id)
         mem_note = ""
         if user_mem:
-            mem_note = "Info yang diingat tentang user: " + "; ".join(
+            mem_note = "Things remembered about the user: " + "; ".join(
                 f"{k}: {v}" for k, v in list(user_mem.items())[:12]
             )
         messages = [

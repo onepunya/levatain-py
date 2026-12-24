@@ -145,7 +145,7 @@ async def run(sock, ctx):
         while True:
             await asyncio.sleep(3)
             await bar.stage(
-                f"Generating lagu... ({int(time.monotonic() - started)}s)\n\n{header}"
+                f"Generating song... ({int(time.monotonic() - started)}s)\n\n{header}"
             )
 
     timer = asyncio.create_task(spin())
@@ -157,7 +157,7 @@ async def run(sock, ctx):
         except AisongMakerError as exc:
             if "enough credit" not in str(exc).lower():
                 raise
-            await bar.stage("Kredit habis, membuat akun baru")
+            await bar.stage("Out of credits, creating a new account")
             fresh = await client.ensure_session(
                 force_new=True, on_status=lambda text: bar.stage(str(text))
             )
@@ -176,12 +176,12 @@ async def run(sock, ctx):
             items = extract_audio_items(await client.get_songs(2))
         timer.cancel()
         if not items:
-            await bar.done(f"{header}\n\n❌ Audio tidak ditemukan")
+            await bar.done(f"{header}\n\n❌ Audio not found")
             await ctx.reply(
                 f"⚠️ Song generation finished, but no audio URL was found.\n```{json.dumps(data)[:500]}```"
             )
             return
-        await bar.done(f"{header}\n\n✅ Berhasil, mengirim lagu")
+        await bar.done(f"{header}\n\n✅ Done, sending the song")
         for item in items:
             title = item["title"] or song["title"]
             await ctx.reply(
@@ -198,7 +198,7 @@ async def run(sock, ctx):
     except Exception as exc:
         timer.cancel()
         hint = (
-            " Kredit akun habis, tunggu reset atau isi ulang."
+            " Account credits are used up, wait for the reset or top up."
             if "enough credit" in str(exc).lower()
             else ""
         )

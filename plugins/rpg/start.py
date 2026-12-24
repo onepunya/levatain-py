@@ -21,7 +21,7 @@ async def run(sock, ctx):
         return
     if has_character(user):
         await ctx.reply(
-            t("already_started", (user.get("rpg") or {}).get("lang") or "id")
+            t("already_started", (user.get("rpg") or {}).get("lang") or "en")
         )
         return
     parts = (ctx.body or "").strip().split()[1:]
@@ -35,7 +35,7 @@ async def run(sock, ctx):
         await ctx.reply(
             "\n".join(
                 [
-                    "⚔️ *Create Character / Buat Karakter*",
+                    "⚔️ *Create Character*",
                     "",
                     "Format: *.start <class> <lang>*",
                     "",

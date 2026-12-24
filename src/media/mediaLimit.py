@@ -141,7 +141,7 @@ async def send_remote_media(
 ):
     """Send media by URL (neonize accepts URL strings). Signature matches plugin call sites."""
     if not url:
-        raise ValueError("URL media kosong.")
+        raise ValueError("Empty media URL.")
     data, content_type = await _fetch_media(url)
     # sama seperti sendAnyMedia di JS: tipe asli dari server menang atas tebakan
     real = content_type.split("/")[0]

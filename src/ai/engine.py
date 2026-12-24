@@ -55,7 +55,7 @@ def parse_reply(text: str) -> dict:
             data["command"] = "chat"
     if not isinstance(data, dict) or "command" not in data:
         if re.match(r'\{\s*"(command|message)"', text):
-            return {"command": "chat", "args": "", "message": "⚠️ Respons AI rusak. Coba kirim ulang.", "error": True}
+            return {"command": "chat", "args": "", "message": "⚠️ Broken AI response. Please send it again.", "error": True}
         return {"command": "chat", "args": "", "message": text}
     tools = [t for t in data.get("tools") or [] if isinstance(t, dict) and t.get("command")]
     return {
@@ -95,5 +95,5 @@ async def intent(text: str, history: list, user: dict, scratch: list) -> dict:
         answer = await chat(messages, "\n\n".join(p for p in system if p), user.get("images"))
     except Exception as exc:
         logger.error(f"[AI] {type(exc).__name__}: {exc}")
-        return {"command": "chat", "args": "", "message": "⚠️ AI sedang tidak tersedia. Coba lagi nanti.", "error": True}
+        return {"command": "chat", "args": "", "message": "⚠️ AI is unavailable right now. Try again later.", "error": True}
     return parse_reply(answer)

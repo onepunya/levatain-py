@@ -97,13 +97,13 @@ async def solve_with_tesseract(base64_image: str) -> str:
         import pytesseract
         from pytesseract import Output  # noqa: F401
     except ImportError as exc:
-        raise SpeechmaError("pytesseract belum terpasang; lanjut ke 2Captcha", captcha=True) from exc
+        raise SpeechmaError("pytesseract is not installed; moving on to 2Captcha", captcha=True) from exc
     encoded = re.sub(r"^data:image/\w+;base64,", "", base64_image)
     try:
         raw = base64.b64decode(encoded)
         variants = _image_variants(raw)
     except Exception as exc:
-        raise SpeechmaError(f"Gambar CAPTCHA tidak valid: {exc}", captcha=True) from exc
+        raise SpeechmaError(f"Invalid CAPTCHA image: {exc}", captcha=True) from exc
     votes: dict[str, int] = {}
     seen: list[str] = []
     async with _ocr_lock:
@@ -117,7 +117,7 @@ async def solve_with_tesseract(base64_image: str) -> str:
                 )
             except Exception as exc:
                 if name == "original":
-                    logger.warn(f"[speechma] OCR Tesseract gagal: {exc}")
+                    logger.warn(f"[speechma] Tesseract OCR failed: {exc}")
                 continue
             digits = re.sub(r"\D", "", text or "")
             seen.append(f"{name}={digits or '-'}")
@@ -127,13 +127,13 @@ async def solve_with_tesseract(base64_image: str) -> str:
                     return digits
     if votes:
         return max(votes.items(), key=lambda item: item[1])[0]
-    raise SpeechmaError(f"OCR tidak menghasilkan {CAPTCHA_LEN} digit ({', '.join(seen)})", captcha=True)
+    raise SpeechmaError(f"OCR did not produce {CAPTCHA_LEN} digits ({', '.join(seen)})", captcha=True)
 
 
 async def solve_with_2captcha(base64_image: str) -> str:
     key = _captcha_key()
     if not key:
-        raise SpeechmaError("TWOCAPTCHA_KEY tidak di-set", captcha=True)
+        raise SpeechmaError("TWOCAPTCHA_KEY is not set", captcha=True)
     body = re.sub(r"^data:image/\w+;base64,", "", base64_image)
     async with httpx.AsyncClient(timeout=300, follow_redirects=True) as client:
         submitted = await client.post(
@@ -144,7 +144,7 @@ async def solve_with_2captcha(base64_image: str) -> str:
         submitted.raise_for_status()
         data = submitted.json()
         if data.get("status") != 1:
-            raise SpeechmaError(f"2Captcha submit gagal: {data}", captcha=True)
+            raise SpeechmaError(f"2Captcha submit failed: {data}", captcha=True)
         captcha_id = data.get("request")
         for _ in range(30):
             await asyncio.sleep(3)
@@ -164,17 +164,17 @@ async def solve_with_2captcha(base64_image: str) -> str:
 async def solve_captcha(image: str) -> str:
     try:
         code = await solve_with_tesseract(image)
-        logger.info(f"[speechma] OCR lokal berhasil: {code}")
+        logger.info(f"[speechma] local OCR succeeded: {code}")
         return code
     except Exception as exc:
-        logger.warn(f"[speechma] OCR lokal gagal ({exc}), coba 2Captcha...")
+        logger.warn(f"[speechma] local OCR failed ({exc}), trying 2Captcha...")
     if _captcha_key():
         code = re.sub(r"\D", "", await solve_with_2captcha(image))
         if len(code) != CAPTCHA_LEN:
             raise SpeechmaError(f"2Captcha mengembalikan kode bukan {CAPTCHA_LEN} digit", captcha=True)
-        logger.info("[speechma] 2Captcha berhasil")
+        logger.info("[speechma] 2Captcha succeeded")
         return code
-    raise SpeechmaError("Gagal solve CAPTCHA. Pasang Tesseract + pytesseract atau set TWOCAPTCHA_KEY", captcha=True)
+    raise SpeechmaError("Failed to solve CAPTCHA. Install Tesseract + pytesseract or set TWOCAPTCHA_KEY", captcha=True)
 
 
 async def fetch_captcha(client: httpx.AsyncClient) -> dict[str, Any]:
@@ -194,7 +194,7 @@ async def validate_captcha(client: httpx.AsyncClient, code: str, token: str) -> 
               or (data.get("data") or {}).get("captcha_pass")
               or (data.get("result") or {}).get("captcha_pass"))
     if not passed:
-        raise SpeechmaError(data.get("message") or data.get("error") or "Tidak dapat captcha_pass", captcha=True)
+        raise SpeechmaError(data.get("message") or data.get("error") or "Could not get captcha_pass", captcha=True)
     return str(passed)
 
 
@@ -234,7 +234,7 @@ async def poll_job(client: httpx.AsyncClient, job_token: str, max_attempts: int 
             data = {}
         message = str(data.get("message") or data.get("error") or data.get("status") or "").lower()
         if data.get("error") or data.get("success") is False:
-            raise SpeechmaError(data.get("message") or data.get("error") or "Poll gagal")
+            raise SpeechmaError(data.get("message") or data.get("error") or "Poll failed")
         if any(token in message for token in ("busy", "queue full", "overloaded")):
             raise SpeechmaError("Speechma sibuk / antrian penuh")
         await asyncio.sleep(1.2 if index < 6 else 2.5)
@@ -246,9 +246,9 @@ async def poll_job(client: httpx.AsyncClient, job_token: str, max_attempts: int 
 async def synthesize(text: str, voice: str | None = None, max_retries: int = 5) -> bytes:
     text = str(text or "").strip()
     if not text:
-        raise SpeechmaError("TTS text kosong")
+        raise SpeechmaError("TTS text is empty")
     if is_blocked():
-        raise SpeechmaError(f"Speechma rate-limited. Coba lagi dalam ~{blocked_seconds()}s")
+        raise SpeechmaError(f"Speechma rate-limited. Try again in ~{blocked_seconds()}s")
     settings = config_ref()
     voice = (voice or settings.speechma_voice or DEFAULT_VOICE).strip()
     last_error: Exception | None = None
@@ -262,14 +262,14 @@ async def synthesize(text: str, voice: str | None = None, max_retries: int = 5) 
                 job = await create_tts_job(client, text, voice, passed)
                 audio = job.get("audio") or await poll_job(client, job["job_token"])
                 if not audio:
-                    raise SpeechmaError("Speechma mengembalikan audio kosong")
+                    raise SpeechmaError("Speechma returned empty audio")
                 _rate["consecutive_fails"] = 0
                 logger.info(f"[speechma] sukses – {len(audio) / 1024:.1f} KB")
                 return audio
             except Exception as exc:
                 last_error = exc
                 message = str(exc) or type(exc).__name__
-                logger.warn(f"[speechma] attempt {attempt} gagal: {message}")
+                logger.warn(f"[speechma] attempt {attempt} failed: {message}")
                 if not getattr(exc, "captcha", False):
                     _rate["consecutive_fails"] += 1
                 if _is_rate_limited(message) or _rate["consecutive_fails"] >= 4:
@@ -278,4 +278,4 @@ async def synthesize(text: str, voice: str | None = None, max_retries: int = 5) 
                     raise SpeechmaError(f"Speechma rate-limited ({backoff}s): {message}") from exc
                 if attempt < max_retries:
                     await asyncio.sleep(0.4 if getattr(exc, "captcha", False) else 1.5 + attempt)
-    raise last_error or SpeechmaError("Speechma gagal setelah semua retry")
+    raise last_error or SpeechmaError("Speechma failed after all retries")

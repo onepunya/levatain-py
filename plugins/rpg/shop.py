@@ -11,7 +11,7 @@ async def run(sock, ctx):
     wallet_line = (
         f"Your Aether: *{format_aether(char.get('aether'))}*"
         if lang == "en"
-        else f"Aether kamu: *{format_aether(char.get('aether'))}*"
+        else f"Your Aether: *{format_aether(char.get('aether'))}*"
     )
     await ctx.reply(
         "\n".join(

@@ -12,7 +12,7 @@ async def run(sock, ctx):
     elif sub == "set" and arg:
         gate["target"] = "".join(ch for ch in arg if ch.isdigit())
     elif sub != "status":
-        await ctx.reply("Pakai: .jail on | off | set <nomor> | status")
+        await ctx.reply("Usage: .jail on | off | set <number> | status")
         return
     await ctx.save_db()
     cfg = praiseGate.settings()
@@ -24,7 +24,7 @@ async def run(sock, ctx):
 PLUGIN = (
     plugin("jail")
     .in_("owner")
-    .desc("Atur gerbang pujian: .jail on | off | set <nomor> | status")
+    .desc("Control the praise gate: .jail on | off | set <number> | status")
     .owner_only()
     .run(run)
 )

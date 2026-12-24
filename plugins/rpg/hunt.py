@@ -58,7 +58,7 @@ async def run(sock, ctx):
                     (
                         "Usage: *.hunt* or *.hunt <monster>*"
                         if lang == "en"
-                        else "Cara: *.hunt* atau *.hunt <monster>*"
+                        else "Usage: *.hunt* or *.hunt <monster>*"
                     ),
                 ]
             )

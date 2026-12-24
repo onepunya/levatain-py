@@ -10,14 +10,14 @@ WATCH_INTERVAL = 3 * 60
 _tasks: list[asyncio.Task] = []
 
 
-def format_gempa(g: dict, prefix: str = "📍 *Info Gempa Terkini (BMKG)*") -> str:
+def format_gempa(g: dict, prefix: str = "📍 *Latest Earthquake Info (BMKG)*") -> str:
     lines = [
         prefix,
         "",
         f"🕒 {g.get('Tanggal', '')}, {g.get('Jam', '')}",
         f"📌 {g.get('Wilayah', '')}",
-        f"💥 Magnitudo: {g.get('Magnitude', '')}",
-        f"📏 Kedalaman: {g.get('Kedalaman', '')}",
+        f"💥 Magnitude: {g.get('Magnitude', '')}",
+        f"📏 Depth: {g.get('Kedalaman', '')}",
         f"🌐 Koordinat: {g.get('Coordinates', '')}",
     ]
     if g.get("Dirasakan"):

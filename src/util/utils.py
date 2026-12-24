@@ -43,7 +43,7 @@ def truncate(text: str = "", limit: int = 3500) -> str:
     if not text:
         return ""
     if len(text) > limit:
-        return text[:limit] + f"\n… (dipotong, {len(text) - limit} karakter lagi)"
+        return text[:limit] + f"\n… (truncated, {len(text) - limit} more characters)"
     return text
 
 
@@ -73,12 +73,12 @@ def format_uptime(sec: float) -> str:
 def format_duration_words(ms: float) -> str:
     parts = ms_to_time(ms)
     if parts["days"] > 0:
-        return f"{parts['days']} hari"
+        return f"{parts['days']} days"
     if parts["hours"] > 0:
-        return f"{parts['hours']} jam"
+        return f"{parts['hours']} hours"
     if parts["minutes"] > 0:
-        return f"{parts['minutes']} menit"
-    return f"{parts['seconds']} detik"
+        return f"{parts['minutes']} minutes"
+    return f"{parts['seconds']} seconds"
 
 
 def get_ext_from_mime(mime: str) -> str:
@@ -265,10 +265,10 @@ async def run_ffmpeg_temp_file(buffer: bytes, in_ext: str = "bin", out_ext: str 
             try:
                 subprocess.run(cmd, check=True, capture_output=True, timeout=180)
             except FileNotFoundError as exc:
-                raise RuntimeError("ffmpeg tidak ditemukan. Install ffmpeg dulu.") from exc
+                raise RuntimeError("ffmpeg not found. Install ffmpeg first.") from exc
             except subprocess.CalledProcessError as exc:
                 lines = exc.stderr.decode(errors="replace").strip().splitlines()[-4:]
-                raise RuntimeError(" ".join(lines) or "ffmpeg gagal") from exc
+                raise RuntimeError(" ".join(lines) or "ffmpeg failed") from exc
             with open(out_file, "rb") as handle:
                 return handle.read()
 
@@ -288,10 +288,10 @@ def run_ffmpeg_temp_file_sync(buffer: bytes, in_ext: str = "bin", out_ext: str =
         try:
             subprocess.run(cmd, check=True, capture_output=True, timeout=180)
         except FileNotFoundError as exc:
-            raise RuntimeError("ffmpeg tidak ditemukan. Install ffmpeg dulu.") from exc
+            raise RuntimeError("ffmpeg not found. Install ffmpeg first.") from exc
         except subprocess.CalledProcessError as exc:
             lines = exc.stderr.decode(errors="replace").strip().splitlines()[-4:]
-            raise RuntimeError(" ".join(lines) or "ffmpeg gagal") from exc
+            raise RuntimeError(" ".join(lines) or "ffmpeg failed") from exc
         with open(out_file, "rb") as handle:
             return handle.read()
 

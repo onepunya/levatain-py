@@ -59,11 +59,11 @@ def _is_model_error(message: str) -> bool:
 async def naga_tts(text: str, voice: str | None = None, model: str | None = None) -> bytes:
     key = _naga_key()
     if not key:
-        raise VoiceError("NAGA_API_KEY belum diisi di .env")
+        raise VoiceError("NAGA_API_KEY is not set in .env")
     voice = (voice or "Shimmer").strip() or "Shimmer"
     text = (text or "").strip()
     if not text:
-        raise VoiceError("Teks kosong")
+        raise VoiceError("Text is empty")
     if len(text) > 2000:
         text = text[:2000]
     last = "Naga TTS failed"
@@ -87,7 +87,7 @@ async def naga_tts(text: str, voice: str | None = None, model: str | None = None
                     last = f"Naga TTS HTTP {response.status_code}: {response.text[:150]}"
                 if not _is_model_error(last):
                     raise VoiceError(last)
-                logger.warn(f'[tts] Naga model "{selected_model}" ditolak ({last}), coba model lain...')
+                logger.warn(f'[tts] Naga model "{selected_model}" rejected ({last}), trying another model...')
             except VoiceError:
                 raise
             except Exception as exc:
@@ -105,7 +105,7 @@ async def generate_voice_note(text: str, voice: str | None = None) -> bytes:
 
         # Tanpa solver CAPTCHA, Speechma pasti gagal: jangan buang 5 percobaan.
         if not (shutil.which("tesseract") or _captcha_key()):
-            raise RuntimeError("tidak ada solver CAPTCHA")
+            raise RuntimeError("no CAPTCHA solver")
 
         timeout_ms = max(1000, int(os.environ.get("SPEECHMA_TIMEOUT_MS", "55000")))
         try:

@@ -13,7 +13,7 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.
 async def assert_public_url(url: str) -> str:
     parsed = urlparse(str(url or "").strip())
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        raise ValueError("Hanya URL http/https yang diizinkan.")
+        raise ValueError("Only http/https URLs are allowed.")
     if parsed.username or parsed.password:
         raise ValueError("URL berisi kredensial ditolak.")
     host = parsed.hostname.lower()
@@ -22,7 +22,7 @@ async def assert_public_url(url: str) -> str:
     try:
         records = await asyncio.get_running_loop().getaddrinfo(host, None, type=socket.SOCK_STREAM)
     except socket.gaierror:
-        raise ValueError(f"Host tidak ditemukan: {host}")
+        raise ValueError(f"Host not found: {host}")
     for record in records:
         if not ipaddress.ip_address(record[4][0].split("%")[0]).is_global:
             raise ValueError("Alamat jaringan privat diblokir.")
@@ -105,7 +105,7 @@ async def web_search(query: str) -> list[dict]:
                     snippet = node.select_one("p")
                     results.append({"title": link.get_text(strip=True), "url": link.get("href"), "snippet": snippet.get_text(" ", strip=True) if snippet else ""})
     if not results:
-        raise RuntimeError("Pencarian tidak memberi hasil.")
+        raise RuntimeError("The search returned no results.")
     return results[:6]
 
 
@@ -122,5 +122,5 @@ async def image_search(query: str) -> list[dict]:
         except (ValueError, KeyError):
             continue
     if not results:
-        raise RuntimeError("Gambar tidak ditemukan.")
+        raise RuntimeError("Image not found.")
     return results[:8]

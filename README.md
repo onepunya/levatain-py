@@ -5,7 +5,7 @@
 <h1 align="center">LEVATAIN-PY</h1>
 
 <p align="center">
-  Bot WhatsApp berbasis Python dengan Neonize. Plugin, AI agent, downloader, sticker, dan sistem limit.
+  A Python WhatsApp bot built on Neonize, with plugins, an AI agent, downloaders, stickers, and a limit system.
 </p>
 
 <p align="center">
@@ -17,39 +17,39 @@
 
 ---
 
-## Daftar Isi
+## Table of Contents
 
-- [Fitur](#fitur)
-- [Kebutuhan](#kebutuhan)
-- [Instalasi](#instalasi)
-- [Konfigurasi](#konfigurasi)
-- [Menjalankan](#menjalankan)
-- [Struktur Folder](#struktur-folder)
-- [Menambah Plugin](#menambah-plugin)
-- [Catatan](#catatan)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Running](#running)
+- [Folder Structure](#folder-structure)
+- [Adding a Plugin](#adding-a-plugin)
+- [Notes](#notes)
 
 ---
 
-## Fitur
+## Features
 
-- **AI**: chat dengan Gemini, agent multi-step, edit gambar, imagine, song maker, terjemah, memori.
-- **Downloader**: YouTube, TikTok, Instagram, Facebook, Twitter/X, Threads, Pinterest, SnackVideo, wallpaper, dan lain-lain.
-- **Tools**: sticker (termasuk sticker audio), read view-once, to image, watermark, vocal remover, gempa BMKG, profil TikTok.
-- **Grup**: manajemen member, tag all, warn, blacklist, badword, AFK, setleft, captcha, dan lain-lain.
-- **RPG**: 64 command game.
-- **Limit dan paket**: limit harian, register, serta paket Basic/Pro/Max.
-- **Owner**: 32 command untuk kontrol bot.
-- **Dashboard**: panel web di port 2000, opsional lewat Cloudflare Tunnel.
-- **Reaction dan typing**: setiap command mengirim reaction, dan AI agent menampilkan status mengetik.
+- **AI**: chat with Gemini, multi-step agent, image editing, imagine, song maker, translation, memory.
+- **Downloader**: YouTube, TikTok, Instagram, Facebook, Twitter/X, Threads, Pinterest, SnackVideo, wallpapers, and more.
+- **Tools**: stickers (including sticker audio), EmojiMix, view-once reader, to image, watermark, vocal remover, BMKG earthquake info, TikTok profiles.
+- **Group**: member management, tag all, warn, blacklist, badword, AFK, leave messages, captcha, and more.
+- **RPG**: 64 game commands in English and Indonesian.
+- **Limits and plans**: daily limits, registration, and Basic/Pro/Max plans.
+- **Owner**: bot control commands, including maintenance mode for the whole bot, a command, or a category (`.mt`).
+- **Dashboard**: web panel on port 2000, optionally through Cloudflare Tunnel.
+- **Reactions and typing**: every command gets a reaction, and the AI agent shows a typing status.
 
-## Kebutuhan
+## Requirements
 
-- Python 3.10 atau lebih baru
-- `ffmpeg` (sticker, audio, konversi media)
-- `tesseract` (opsional, OCR captcha)
-- Nomor WhatsApp untuk pairing
+- Python 3.10 or newer
+- `ffmpeg` (stickers, audio, media conversion)
+- `tesseract` (optional, captcha OCR)
+- A WhatsApp number for pairing
 
-## Instalasi
+## Installation
 
 ```bash
 git clone https://github.com/onepunya/levatain-py.git
@@ -61,55 +61,55 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Konfigurasi
+## Configuration
 
-Salin contoh lalu isi:
+Copy the example file, then fill it in:
 
 ```bash
 cp .env.example .env
 ```
 
-| Variabel | Keterangan |
+| Variable | Description |
 | --- | --- |
-| `PAIRING_NUMBER` | Nomor WhatsApp bot, 8–15 digit. Wajib. |
-| `OWNER_NUMBER` | Nomor owner, 8–15 digit. Wajib. |
-| `OWNER_LID` | LID owner, opsional. |
-| `BOT_NAME` | Nama bot di menu. |
-| `BOT_TRIGGERS` | Panggilan bot, pisahkan dengan koma. |
-| `GEMINI_COOKIE` | Cookie Gemini untuk fitur AI. |
-| `GEMINI_API_KEY` | Alternatif cookie Gemini. |
-| `GEMINI_MODEL` | Model Gemini, default `gemini-2.5-flash`. |
-| `DASHBOARD_PORT` | Port dashboard, default `2000`. |
-| `DASHBOARD_PASSWORD` | Password dashboard. Wajib untuk membuka panel. |
-| `LIMIT_RESET_HOURS` | Jarak reset limit, default `3` jam. |
+| `PAIRING_NUMBER` | Bot WhatsApp number, 8–15 digits. Required. |
+| `OWNER_NUMBER` | Owner number, 8–15 digits. Required. |
+| `OWNER_LID` | Owner LID, optional. |
+| `BOT_NAME` | Bot name shown in the menu. |
+| `BOT_TRIGGERS` | Names that call the bot, comma separated. |
+| `GEMINI_COOKIE` | Gemini cookie for AI features. |
+| `GEMINI_API_KEY` | Alternative to the Gemini cookie. |
+| `GEMINI_MODEL` | Gemini model, default `gemini-2.5-flash`. |
+| `DASHBOARD_PORT` | Dashboard port, default `2000`. |
+| `DASHBOARD_PASSWORD` | Dashboard password. Required to open the panel. |
+| `LIMIT_RESET_HOURS` | Limit reset interval, default `3` hours. |
 
-Daftar lengkap ada di [`.env.example`](.env.example).
+The full list is in [`.env.example`](.env.example).
 
-## Menjalankan
+## Running
 
 ```bash
 python index.py
 ```
 
-Kode pairing muncul di terminal. Masukkan kode itu di WhatsApp:
+A pairing code appears in the terminal. Enter it in WhatsApp:
 
-**Perangkat tertaut → Tautkan perangkat → Tautkan dengan nomor telepon**
+**Linked devices → Link a device → Link with phone number**
 
-Sesi tersimpan di folder `session/`, jadi Anda tidak perlu pairing ulang.
+The session is stored in `session/`, so you do not need to pair again.
 
-Cek semua plugin bisa dimuat:
+Check that all plugins load:
 
 ```bash
 python scripts/check_plugins.py
 ```
 
-## Struktur Folder
+## Folder Structure
 
 ```
 .
-├── index.py              # Entry point bot
-├── assets/               # Gambar dan aset
-├── plugins/              # Plugin per kategori
+├── index.py              # Bot entry point
+├── assets/               # Images and assets
+├── plugins/              # Plugins by category
 │   ├── ai/
 │   ├── audiochanger/
 │   ├── download/
@@ -120,54 +120,55 @@ python scripts/check_plugins.py
 │   ├── owner/
 │   ├── rpg/
 │   └── tools/
-├── scripts/              # Skrip bantu
+├── scripts/              # Helper scripts
 ├── src/
-│   ├── ai/               # Gemini dan agent
-│   ├── api/              # Klien layanan luar
+│   ├── ai/               # Gemini and agent
+│   ├── api/              # External service clients
 │   ├── core/             # Context, handler, loader, plugin
-│   ├── groups/           # Fitur grup
-│   ├── menu/             # Menu dan katalog command
-│   ├── runtime/          # Koneksi, listener, scheduler
+│   ├── groups/           # Group features
+│   ├── menu/             # Menu and command catalog
+│   ├── runtime/          # Connection, listeners, scheduler
 │   ├── storage/          # Database
-│   ├── wa/               # Helper WhatsApp (sock, pesan, cache)
-│   └── util/             # Utilitas umum
-└── tests/                # Uji internal
+│   ├── wa/               # WhatsApp helpers (sock, messages, cache)
+│   └── util/             # General utilities
+└── tests/                # Internal tests
 ```
 
-## Menambah Plugin
+## Adding a Plugin
 
-Buat satu file di folder kategori, misalnya `plugins/main/halo.py`:
+Create a file in a category folder, for example `plugins/main/hello.py`:
 
 ```python
 from src.core.plugin import plugin
 
 
 async def run(sock, ctx):
-    await ctx.reply("Halo dari plugin baru!")
+    await ctx.reply("Hello from a new plugin!")
 
 
 PLUGIN = (
-    plugin("halo")            # nama command, bisa tambah alias
-    .in_("main")              # kategori
-    .desc("Balas sapaan")
-    .prefix_only()            # wajib diawali prefix
-    .cooldown(3)              # detik
-    .signal("User menyapa bot", ["halo", "hai"])
+    plugin("hello")           # command name, aliases allowed
+    .in_("main")              # category
+    .desc("Reply to a greeting")
+    .prefix_only()            # requires the prefix
+    .cooldown(3)              # seconds
+    .signal("User greets the bot", ["hello", "hi"])
     .run(run)
 )
 ```
 
-Lalu kirim `.halo` di chat. Plugin dimuat otomatis saat bot start.
+Then send `.hello` in chat. Plugins load automatically when the bot starts.
 
-Di dalam `run`, `ctx` memberi akses ke:
+Inside `run`, `ctx` gives you:
+
 - `ctx.reply(...)`, `ctx.react(...)`, `ctx.typing()`
-- `await ctx.download("image", "video", "audio")` untuk media dari pesan atau quoted
+- `await ctx.download("image", "video", "audio")` for media in the message or quoted message
 - `ctx.quoted`, `ctx.raw_args`, `ctx.is_owner`, `ctx.is_admin`, `ctx.db`
 
-## Catatan
+## Notes
 
-- Ukuran media maksimal 15 MB.
-- Fitur AI butuh `GEMINI_COOKIE` atau `GEMINI_API_KEY`. Tanpa itu, AI tidak jalan.
-- Dashboard dan tunnel hanya aktif jika `DASHBOARD_PASSWORD` diisi.
-- Data limit dan user disimpan di `database/`.
-- Log ditulis ke folder `logs/`.
+- Maximum media size is 15 MB.
+- AI features need `GEMINI_COOKIE` or `GEMINI_API_KEY`. Without one, the AI does not work.
+- The dashboard and tunnel only run when `DASHBOARD_PASSWORD` is set.
+- Limit and user data are stored in `database/`.
+- Logs are written to `logs/`.

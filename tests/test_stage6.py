@@ -110,7 +110,7 @@ async def main():
 
     sock.sent.clear()
     await handler(sock, make_event("!start mage id", sender=A))
-    check("start already", "sudah punya karakter" in last_text(sock).lower(), last_text(sock))
+    check("start already", "already have a character" in last_text(sock).lower(), last_text(sock))
 
     sock.sent.clear()
     await handler(sock, make_event("!start mage id", sender=B))
@@ -198,7 +198,7 @@ async def main():
 
     sock.sent.clear()
     await handler(sock, make_event("!quest claim hunt_3", sender=A))
-    check("quest incomplete", "belum selesai" in last_text(sock).lower(), last_text(sock))
+    check("quest incomplete", "not completed" in last_text(sock).lower(), last_text(sock))
 
     sock.sent.clear()
     await handler(sock, make_event("!party create", sender=A))

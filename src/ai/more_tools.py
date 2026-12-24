@@ -82,7 +82,7 @@ async def tree(args, ctx):
                 walk(item, depth + 1)
 
     walk(base, 0)
-    return "\n".join(out) or "(kosong)"
+    return "\n".join(out) or "(empty)"
 
 
 @tool("file_info", "Size, line count and sha256 of a project file. args: path", parallel_safe=True)

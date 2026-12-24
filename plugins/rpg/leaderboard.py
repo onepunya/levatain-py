@@ -17,7 +17,7 @@ async def run(sock, ctx):
         if user.get("rpg") and user["rpg"].get("class")
         else None
     )
-    lang = (char or {}).get("lang") or "id"
+    lang = (char or {}).get("lang") or "en"
     parts = (ctx.body or "").strip().split()[1:]
     type_raw = (parts[0] if parts else "").lower()
     board = "all"
@@ -32,8 +32,7 @@ async def run(sock, ctx):
     if rank:
         me = rank["me"]
         text += (
-            f"\n\n📍 *You / Kamu*\nLv {me['level']} · {format_aether(me['aether'])} · {me['power']} PWR\n"
-            f"#{rank['level']} Level · #{rank['aether']} Aether · #{rank['power']} Power"
+            f"\n\n📍 *You*\nLv {me['level']} · {format_aether(me['aether'])} · {me['power']} PWR\n#{rank['level']} Level · #{rank['aether']} Aether · #{rank['power']} Power"
         )
     await ctx.reply(text)
 

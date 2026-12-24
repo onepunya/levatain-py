@@ -50,7 +50,7 @@ def sell_item(char: dict, item_id: str, qty: int = 1) -> dict:
     return {"ok": True, "item": item, "qty": qty, "gain": gain, "balance": char["aether"]}
 
 
-def build_shop_text(lang: str = "id") -> str:
+def build_shop_text(lang: str = "en") -> str:
     blocks = []
     for item in get_shop_catalog():
         rar = RARITY.get(item["rarity"], RARITY["common"])

@@ -34,7 +34,7 @@ async def to_mp3(data: bytes) -> bytes:
             stderr=asyncio.subprocess.DEVNULL,
         )
         if await asyncio.wait_for(proc.wait(), 180) != 0:
-            raise RuntimeError("ffmpeg gagal mengubah audio")
+            raise RuntimeError("ffmpeg failed to convert the audio")
         return dst.read_bytes()
 
 
@@ -57,8 +57,8 @@ async def run(sock, ctx):
             for m in list_voice_models(text[4:].strip())
         ]
         await ctx.reply(
-            "Reply audio dengan .rvc <nama>\n\n"
-            + ("\n".join(rows) or "Model tidak ditemukan.")
+            "Reply to an audio with .rvc <name>\n\n"
+            + ("\n".join(rows) or "Model not found.")
         )
         return
     if text.lower() == "log":
@@ -66,15 +66,15 @@ async def run(sock, ctx):
         if last:
             await send_log(ctx, last)
         else:
-            await ctx.reply("Belum ada log RVC di chat ini.")
+            await ctx.reply("No RVC log in this chat yet.")
         return
     voice = find_voice_model(text)
     if not voice:
-        await ctx.reply("Model tidak ditemukan. Cek .rvc list")
+        await ctx.reply("Model not found. Check .rvc list")
         return
     media = await ctx.download("audio")
     if not media:
-        await ctx.reply(f"Reply audio dengan .rvc {voice['title']}")
+        await ctx.reply(f"Reply to an audio with .rvc {voice['title']}")
         return
     await ctx.typing()
     bar = ProgressMessage(sock, ctx.chat, quoted=ctx.raw)
@@ -98,7 +98,7 @@ async def run(sock, ctx):
     await bar.start(f"🎤 Voice cover: {voice['title']}\nMenyiapkan audio", 5)
     try:
         assert_buffer_under_limit(media["buffer"], "upload")
-        await show("Memeriksa sesi AisongMaker", 8)
+        await show("Checking the AisongMaker session", 8)
         await client.ensure_session(
             min_credit=10,
             on_status=lambda status: show(str(status), 10),
@@ -122,7 +122,7 @@ async def run(sock, ctx):
             if "enough credit" not in str(exc).lower():
                 raise
             note("credit_empty", str(exc))
-            await show("Kredit habis, membuat akun baru", 33)
+            await show("Out of credits, creating a new account", 33)
             fresh = await client.ensure_session(
                 force_new=True,
                 on_status=lambda status: show(str(status), 33),
@@ -143,8 +143,8 @@ async def run(sock, ctx):
             )
         )
         if not cover_id:
-            raise RuntimeError("ID cover tidak ada")
-        await show("Memproses suara (perkiraan)", 40)
+            raise RuntimeError("Missing cover ID")
+        await show("Processing voice (estimate)", 40)
         data = await client.wait_cover(cover_id, voice, lambda res: note("poll", res))
         inner = data.get("data") if isinstance(data.get("data"), dict) else {}
         audio_url = next(
@@ -158,11 +158,11 @@ async def run(sock, ctx):
         )
         if not str(audio_url or "").startswith("http"):
             raise RuntimeError(
-                f"Cover selesai, tetapi URL audio tidak ditemukan: {json.dumps(data)[:500]}"
+                f"Cover finished, but no audio URL was found: {json.dumps(data)[:500]}"
             )
         await show("Mengunduh hasil", 90)
         output = await to_mp3(await fetch_buffer_limited(audio_url, timeout=120))
-        await show("Mengirim audio ke WhatsApp", 95)
+        await show("Sending audio to WhatsApp", 95)
         await ctx.reply(
             {
                 "audio": output,
@@ -171,17 +171,17 @@ async def run(sock, ctx):
                 "filename": f"Cover {voice['title']}.mp3",
             }
         )
-        await bar.done(f"🎤 Voice cover: {voice['title']}\n✅ Selesai, audio terkirim")
+        await bar.done(f"🎤 Voice cover: {voice['title']}\n✅ Done, audio sent")
     except Exception as exc:
         note("error", str(exc))
-        await bar.fail(f"Gagal membuat cover: {exc}")
+        await bar.fail(f"Failed to create the cover: {exc}")
         await send_log(ctx, log)
 
 
 PLUGIN = (
     plugin("rvc", "vcover")
     .in_("tools")
-    .desc("Voice cover AI dengan suara karakter fiksi")
+    .desc("AI voice cover with fictional character voices")
     .prefix_only()
     .cooldown(60)
     .signal(

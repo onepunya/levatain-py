@@ -79,7 +79,7 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
             helper.cancel()
         raise
     if owner and not extract_calls(result, owner, 1) and is_false_refusal(result.get("message")):
-        logger.warn("[AI] model mengaku tidak punya tool, diminta ulang")
+        logger.warn("[AI] model claimed it has no tools, asking again")
         scratch.append({"role": "assistant", "content": result["message"]})
         scratch.append({"role": "user", "content": RETRY})
         result = await intent(text, history, user, scratch)
@@ -95,14 +95,14 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
         scratch.append({"role": "user", "content": f"[HELPER ANALYSIS, notes only]\n{brief}\n[/HELPER ANALYSIS]"})
 
     first = [c["command"] for c in extract_calls(result, owner, settings.agent_max_parallel)]
-    logger.info(f"[AI] tool diminta: {', '.join(first) or 'tidak ada (jawab langsung)'}")
+    logger.info(f"[AI] tools requested: {', '.join(first) or 'none (answering directly)'}")
 
     while calls := extract_calls(result, owner, settings.agent_max_parallel):
         if len(steps) >= max_steps or time.monotonic() > deadline:
             scratch.append({"role": "user", "content": LIMIT})
             result = await intent(text, history, user, scratch)
             if extract_calls(result, owner, 1):
-                result = {"command": "chat", "args": "", "message": "⚠️ Batas langkah tercapai, tugas belum selesai."}
+                result = {"command": "chat", "args": "", "message": "⚠️ Step limit reached, the task is not finished."}
             break
         batch = calls[: max_steps - len(steps)]
 
@@ -111,7 +111,7 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
             key = f"{item.name}\n{call['args']}"
             seen[key] = seen.get(key, 0) + 1
             if seen[key] > 2:
-                return call, False, "Panggilan yang sama sudah diulang. Ganti pendekatan atau jawab final."
+                return call, False, "The same call was already repeated. Change approach or give the final answer."
             if ctx["tainted"] and item.dangerous:
                 return call, False, TAINT
             try:
@@ -153,7 +153,7 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
         result[key] = redact(result.get(key, ""))
     result["messages"] = [redact(m) for m in result.get("messages") or []]
     if steps and result["command"] == "chat" and not (result["message"] or result["messages"]):
-        result["message"] = "Selesai."
+        result["message"] = "Done."
     return result, steps
 
 
@@ -163,4 +163,4 @@ async def run_scheduled_task(sock, item: dict) -> str:
     text = f"[SCHEDULED TASK] Nobody is chatting; do this fully on your own and put the final result in \"message\": {item['text']}"
     result, _ = await run_agent_loop(text, [], user, ctx)
     parts = [*result.get("messages", []), result["message"]]
-    return "\n\n".join(p for p in parts if p) or "Selesai tanpa hasil teks."
+    return "\n\n".join(p for p in parts if p) or "Finished without a text result."

@@ -111,7 +111,7 @@ class Context:
                 last_error = exc
                 continue
             if not data:
-                last_error = RuntimeError("media kosong")
+                last_error = RuntimeError("empty media")
                 continue
             mimetype = getattr(item["media"], "mimetype", "") or ""
             return {
@@ -134,7 +134,7 @@ class Context:
         if last_error is not None:
             from src.util.logger import logger
 
-            logger.debug(f"[ctx.download] gagal: {last_error}")
+            logger.debug(f"[ctx.download] failed: {last_error}")
         return None
 
     async def get_media(self, *types) -> dict | None:

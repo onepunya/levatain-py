@@ -39,7 +39,7 @@ async def tiktok_download(url: str) -> dict:
     data = last["data"]
     media = absolute(data.get("play")) or absolute(data.get("hdplay"))
     if not media:
-        raise RuntimeError("Video TikTok tidak ditemukan (kemungkinan postingan slideshow/foto).")
+        raise RuntimeError("TikTok video not found (it may be a slideshow/photo post).")
     author = data.get("author") or {}
     return {
         "title": data.get("title") or "",

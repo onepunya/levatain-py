@@ -79,7 +79,7 @@ def enqueue_handler(chat_key: str, job) -> bool:
         now = time.time() * 1000
         if now - _last_warn > 30_000:
             _last_warn = now
-            logger.warn(f"Message queue penuh ({MAX_QUEUED}); pesan baru sementara dilewati.")
+            logger.warn(f"Message queue is full ({MAX_QUEUED}); new messages are skipped for now.")
         return False
     key = str(chat_key or "unknown")
     state = _chat_queues.get(key)

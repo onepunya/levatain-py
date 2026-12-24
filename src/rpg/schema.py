@@ -7,7 +7,7 @@ CLASSES = {
         "emoji": "⚔️",
         "desc": {
             "en": "Balanced melee fighter. Strong physical attacks.",
-            "id": "Pejuang jarak dekat yang seimbang. Serangan fisik kuat.",
+            "id": "A balanced close-range fighter. Strong physical attacks.",
         },
         "base_stats": {"str": 12, "agi": 8, "vit": 10, "int": 4, "dex": 7, "crt": 5},
     },
@@ -22,14 +22,14 @@ CLASSES = {
         "id": "archer",
         "name": {"en": "Archer", "id": "Archer"},
         "emoji": "🏹",
-        "desc": {"en": "Ranged specialist. High agility and critical.", "id": "Spesialis jarak jauh. Agility dan critical tinggi."},
+        "desc": {"en": "Ranged specialist. High agility and critical.", "id": "A long-range specialist. High agility and critical."},
         "base_stats": {"str": 7, "agi": 12, "vit": 7, "int": 5, "dex": 11, "crt": 9},
     },
     "guardian": {
         "id": "guardian",
         "name": {"en": "Guardian", "id": "Guardian"},
         "emoji": "🛡️",
-        "desc": {"en": "Sturdy tank. High vitality and defense.", "id": "Tank kokoh. Vitality dan pertahanan tinggi."},
+        "desc": {"en": "Sturdy tank. High vitality and defense.", "id": "A sturdy tank. High vitality and defense."},
         "base_stats": {"str": 9, "agi": 5, "vit": 14, "int": 4, "dex": 5, "crt": 4},
     },
 }
@@ -46,7 +46,7 @@ def exp_to_next(level: int) -> int:
     return int(50 * level * (1 + level * 0.15))
 
 
-def create_character_schema(class_id: str, lang: str = "id", name: str = "Adventurer") -> dict:
+def create_character_schema(class_id: str, lang: str = "en", name: str = "Adventurer") -> dict:
     cls = CLASSES.get(class_id)
     if not cls:
         raise ValueError(f"Unknown class: {class_id}")

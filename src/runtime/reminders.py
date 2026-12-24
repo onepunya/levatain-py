@@ -44,7 +44,7 @@ def _load() -> dict:
         except FileNotFoundError:
             _data = {"nextId": 1, "items": []}
         except (OSError, ValueError) as exc:
-            logger.error(f"[reminder] file rusak, disalin ke .bak: {exc}")
+            logger.error(f"[reminder] file corrupted, copied to .bak: {exc}")
             _path().replace(_path().with_suffix(".bak"))
             _data = {"nextId": 1, "items": []}
     return _data
@@ -79,7 +79,7 @@ def parse_when(spec: str, now: float | None = None) -> float:
     if match:
         seconds = parse_duration(match[1])
         if not seconds:
-            raise ValueError('Durasi tidak terbaca. Contoh: "in 30m", "in 2h 15m".')
+            raise ValueError('Could not read the duration. Example: "in 30m", "in 2h 15m".')
         return now + seconds
     match = re.fullmatch(r"(?:at|pada)\s+(\d{4})-(\d\d)-(\d\d)[ T](\d{1,2}):(\d\d)", value, re.I)
     if match:
@@ -91,7 +91,7 @@ def parse_when(spec: str, now: float | None = None) -> float:
         if due.timestamp() <= now:
             due += timedelta(days=1)
         return due.timestamp()
-    raise ValueError('Format waktu tidak dikenal. Pakai "in 30m", "at 07:00", atau "at 2026-12-31 07:00".')
+    raise ValueError('Unknown time format. Use "in 30m", "at 07:00", or "at 2026-12-31 07:00".')
 
 
 def parse_repeat(spec: str) -> dict | None:
@@ -105,22 +105,22 @@ def parse_repeat(spec: str) -> dict | None:
     body = re.sub(r"^(every|setiap|tiap)\s+", "", value)
     seconds = parse_duration(body)
     if not seconds:
-        raise ValueError('Repeat tidak dikenal. Pakai "daily", "weekly", atau "every 2h".')
+        raise ValueError('Unknown repeat value. Use "daily", "weekly", or "every 2h".')
     return {"every": seconds, "label": f"every {body}"}
 
 
-def add_schedule(owner, chat, kind, text, due, repeat=None, is_owner=False, lang="id") -> dict:
+def add_schedule(owner, chat, kind, text, due, repeat=None, is_owner=False, lang="en") -> dict:
     data = _load()
     text = str(text or "").strip()[:2000]
     now = time.time()
     if not text:
-        raise ValueError("Pesan wajib diisi.")
+        raise ValueError("A message is required.")
     if due < now - 1:
-        raise ValueError("Waktunya sudah lewat.")
+        raise ValueError("That time has already passed.")
     if due - now > MAX_HORIZON:
-        raise ValueError("Terlalu jauh (maksimal 1 tahun).")
+        raise ValueError("Too far ahead (maximum 1 year).")
     if repeat and repeat["every"] < (60 if is_owner else 3600):
-        raise ValueError(f"Interval repeat minimal {'1 menit' if is_owner else '1 jam'}.")
+        raise ValueError(f"Minimum repeat interval is {'1 minute' if is_owner else '1 hour'}.")
     limit = 50 if is_owner else 10
     if sum(1 for item in data["items"] if item["owner"] == owner) >= limit:
         raise ValueError(f"Terlalu banyak pengingat aktif (maks {limit}).")

@@ -78,5 +78,5 @@ async def send_card(sock, jid, rows: list, title: str = "", subtitle: str = "", 
             html = render_info_card(title, subtitle, rows, footer)
             return await sock.client.send_message(to_jid(jid), build_webui(html, title))
         except Exception as exc:
-            logger.warn(f"[card] webui gagal: {exc}")
+            logger.warn(f"[card] webui failed: {exc}")
     return await sock.send_message(jid, {"text": render_card(title, subtitle, rows, footer)}, quoted=raw)

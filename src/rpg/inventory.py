@@ -111,7 +111,7 @@ def get_effective_stats(char: dict) -> dict:
     return {key: int(base.get(key) or 0) + int(bonus.get(key) or 0) for key in ("str", "agi", "vit", "int", "dex", "crt")}
 
 
-def build_inventory_text(char: dict, lang: str = "id") -> str:
+def build_inventory_text(char: dict, lang: str = "en") -> str:
     ensure_inv(char)
     lines = []
     if not char["inventory"]:
@@ -129,7 +129,7 @@ def build_inventory_text(char: dict, lang: str = "id") -> str:
     return "\n".join(lines)
 
 
-def build_equipment_text(char: dict, lang: str = "id") -> str:
+def build_equipment_text(char: dict, lang: str = "en") -> str:
     ensure_inv(char)
     lines = []
     for slot in SLOTS:

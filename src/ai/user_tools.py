@@ -21,7 +21,7 @@ PRESERVE = (
 def _target(ctx: dict, text: str) -> str:
     base = ctx.get("plugin_ctx")
     if base is None:
-        raise ValueError("user_info hanya tersedia di chat.")
+        raise ValueError("user_info is only available in chat.")
     if text.lower() == "me":
         return ctx["primary_id"]
     digits = "".join(c for c in text if c.isdigit())
@@ -37,7 +37,7 @@ def _target(ctx: dict, text: str) -> str:
     others = [m for m in mentioned if jid_number(m) not in base.bot_nums]
     if others:
         return str(others[0])
-    raise ValueError("Target tidak jelas. Minta user reply atau mention orangnya.")
+    raise ValueError("Unclear target. Ask the user to reply to or mention the person.")
 
 
 @tool(
@@ -57,24 +57,23 @@ async def user_info(args, ctx):
     user = base.db.get("users", {}).get(jid) or next(
         (u for u in base.db.get("users", {}).values() if jid_number(u.get("jid") or u.get("lid") or "") == number), None
     )
-    lines = [f"Nama: {(user or {}).get('name') or 'belum dikenal bot'}"]
+    lines = [f"Name: {(user or {}).get('name') or 'not known by the bot yet'}"]
     if ctx.get("is_owner"):
         lines.append(f"Nomor/ID: {number}")
     member = next((p for p in base.participants or [] if jid_number(p.JID) == number), None)
     if member is not None:
-        lines.append(f"Peran grup: {'admin' if member.IsAdmin or member.IsSuperAdmin else 'member'}")
-    lines.append(f"Bio: {await ctx['sock'].get_about(jid) or '(kosong/disembunyikan)'}")
+        lines.append(f"Group role: {'admin' if member.IsAdmin or member.IsSuperAdmin else 'member'}")
+    lines.append(f"Bio: {await ctx['sock'].get_about(jid) or '(empty/hidden)'}")
     if user:
         lines.append(
-            f"Data bot: {'terdaftar' if user.get('registered') else 'belum terdaftar'}, "
-            f"plan {user.get('plan') or 'free'}, {user.get('hit', 0)} command"
+            f"Bot data: {'registered' if user.get('registered') else 'not registered'}, plan {user.get('plan') or 'free'}, {user.get('hit', 0)} command"
         )
     picture = await ctx["sock"].get_avatar_url(jid)
     if option.lower() in PICTURE_WORDS and picture:
         await ctx["sock"].send_message(ctx["chat"], {"image": picture})
-        lines.append("Foto profil sudah dikirim.")
+        lines.append("Profile photo sent.")
     else:
-        lines.append(f"Foto profil: {'ada' if picture else 'tidak tersedia'}")
+        lines.append(f"Profile photo: {'available' if picture else 'not available'}")
     return "\n".join(lines)
 
 
@@ -89,19 +88,19 @@ async def lev_photo(args, ctx):
 
     scene = " ".join(args.split())[:300]
     if BLOCKED.search(scene):
-        raise PermissionError("Pose seperti itu tidak diizinkan.")
+        raise PermissionError("That kind of pose is not allowed.")
     keys = config_ref().magic_hour_keys
     if not keys:
-        raise ValueError("MAGICHOUR_KEY belum diisi.")
+        raise ValueError("MAGICHOUR_KEY is not set.")
     avatar = Path(os.environ.get("LEV_AVATAR_PATH") or root() / "assets" / "avatar.jpg")
     data = await asyncio.to_thread(avatar.read_bytes)
     base = ctx.get("plugin_ctx")
     if base is not None:
         limit = await check_and_consume(base.user, "editimage", ctx.get("is_owner"))
         if not limit["ok"]:
-            raise PermissionError("Limit user habis.")
+            raise PermissionError("User limit used up.")
         await save_db()
     prompt = f"{PRESERVE} Pose and scene: {scene or 'standing confidently, gentle smile, holding a red rose'}."
     url = await edit(data, "image/jpeg", prompt, random.choice(keys))
     await ctx["sock"].send_message(ctx["chat"], {"image": url, "caption": f"📸 {config_ref().bot_persona}"})
-    return "✅ Foto sudah dikirim. Konfirmasi singkat saja."
+    return "✅ Photo sent. Just confirm briefly."

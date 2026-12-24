@@ -46,7 +46,7 @@ async def run(sock, ctx):
         if not sent:
             await ctx.reply("❌ No separated tracks returned.")
     except Exception as exc:
-        await ctx.reply(f"❌ Gagal memisahkan vokal: {exc}")
+        await ctx.reply(f"❌ Failed to separate vocals: {exc}")
 
 
 PLUGIN = (

@@ -36,7 +36,7 @@ async def run(sock, ctx):
                     "",
                     "Examples:",
                     "*.register levatain 20 West Java*",
-                    "*.daftar johndoe 18 Jakarta*",
+                    "*.register johndoe 18 Jakarta*",
                     "",
                     "Requirements:",
                     "• Username min *6 characters*",

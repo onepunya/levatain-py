@@ -4,7 +4,7 @@ SLOTS = ("weapon", "armor", "accessory")
 MAX_INVENTORY = 24
 RARITY = {
     "common": {"en": "Common", "id": "Biasa", "color": "⬜"},
-    "uncommon": {"en": "Uncommon", "id": "Tidak Biasa", "color": "🟩"},
+    "uncommon": {"en": "Uncommon", "id": "Uncommon", "color": "🟩"},
     "rare": {"en": "Rare", "id": "Langka", "color": "🟦"},
     "epic": {"en": "Epic", "id": "Epik", "color": "🟪"},
 }

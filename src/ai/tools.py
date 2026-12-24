@@ -65,9 +65,9 @@ def tools_prompt(is_owner: bool) -> str:
 async def run_tool(name: str, args: str, ctx: dict) -> str:
     item = get_tool(name)
     if item is None:
-        raise ValueError(f"Tool tidak dikenal: {name}")
+        raise ValueError(f"Unknown tool: {name}")
     if item.owner_only and not ctx.get("is_owner"):
-        raise PermissionError("Tool ini khusus owner.")
+        raise PermissionError("This tool is owner only.")
     return await item.run(str(args or ""), ctx)
 
 
@@ -99,7 +99,7 @@ def sandbox_root(ctx: dict | None = None) -> Path:
 def inside(base: Path, target: str) -> Path:
     path = (base / (str(target or "").strip() or ".")).resolve()
     if path != base and base not in path.parents:
-        raise ValueError("Path keluar dari folder yang diizinkan.")
+        raise ValueError("Path is outside the allowed folder.")
     return path
 
 
@@ -118,12 +118,12 @@ def is_secret(path: Path) -> bool:
 
 def project_path(target: str, must_exist: bool = False) -> Path:
     if not str(target or "").strip():
-        raise ValueError("Path wajib diisi.")
+        raise ValueError("Path is required.")
     path = inside(root(), target)
     if is_secret(path):
         raise PermissionError("File rahasia/terlindungi.")
     if must_exist and not path.is_file():
-        raise FileNotFoundError(f"File tidak ditemukan: {target}")
+        raise FileNotFoundError(f"File not found: {target}")
     return path
 
 
@@ -149,7 +149,7 @@ async def readfile(args, ctx):
 async def search_in_files(args, ctx):
     lines = [line.strip() for line in args.split("\n") if line.strip()]
     if not lines:
-        raise ValueError("Pattern wajib diisi.")
+        raise ValueError("Pattern is required.")
     try:
         pattern = re.compile(lines[0], re.I)
     except re.error:
@@ -182,13 +182,13 @@ async def search_in_files(args, ctx):
         return hits
 
     hits = await asyncio.to_thread(scan)
-    return "\n".join(hits) or "Tidak ada yang cocok."
+    return "\n".join(hits) or "Nothing matched."
 
 
 @tool("listdir", "List a project folder. args: optional path", aliases=("list_dir",), parallel_safe=True)
 async def listdir(args, ctx):
     path = inside(root(), args.strip() or ".")
-    return "\n".join(sorted(f"{p.name}{'/' if p.is_dir() else ''}" for p in path.iterdir())) or "(kosong)"
+    return "\n".join(sorted(f"{p.name}{'/' if p.is_dir() else ''}" for p in path.iterdir())) or "(empty)"
 
 
 @tool("writefile", "Create or overwrite a project file. Line 1 path, then content", aliases=("write_file",), dangerous=True)
@@ -206,7 +206,7 @@ def check_python(path: Path, content: str) -> None:
         try:
             ast.parse(content)
         except SyntaxError as exc:
-            raise ValueError(f"Syntax error baris {exc.lineno}: {exc.msg}. File tidak diubah.")
+            raise ValueError(f"Syntax error on line {exc.lineno}: {exc.msg}. File not changed.")
 
 
 EDIT_BLOCK = re.compile(r"^<{3,}[ \t]*SEARCH[ \t]*\n(.*?)\n={3,}[ \t]*\n(.*?)(?:\n)?^>{3,}[ \t]*REPLACE[ \t]*$", re.M | re.S)
@@ -218,12 +218,12 @@ async def edit_file(args, ctx):
     path = project_path(name, must_exist=True)
     blocks = EDIT_BLOCK.findall(content.replace("\r\n", "\n"))
     if not blocks:
-        raise ValueError("Tidak ada blok SEARCH/REPLACE.")
+        raise ValueError("No SEARCH/REPLACE block.")
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     for index, (old, new) in enumerate(blocks, 1):
         count = text.count(old) if old.strip() else 0
         if count != 1:
-            raise ValueError(f"Blok {index}: SEARCH cocok {count} kali (harus 1). Tidak ada yang diubah.")
+            raise ValueError(f"Block {index}: SEARCH matched {count} times (must be 1). Nothing was changed.")
         text = text.replace(old, new, 1)
     check_python(path, text)
     path.write_text(text, encoding="utf-8")
@@ -234,7 +234,7 @@ async def edit_file(args, ctx):
 async def deletefile(args, ctx):
     path = project_path(args.strip())
     if path == root():
-        raise ValueError("Tidak bisa menghapus root.")
+        raise ValueError("Cannot delete the root.")
     if path.is_dir():
         if any(is_secret(p) for p in path.rglob("*")):
             raise PermissionError("Folder berisi file terlindungi.")
@@ -246,9 +246,9 @@ async def deletefile(args, ctx):
 
 async def shell(command: str, cwd: Path, env: dict | None, timeout: int = 60) -> str:
     if not command.strip():
-        raise ValueError("Perintah wajib diisi.")
+        raise ValueError("Command is required.")
     if any(rule.search(command) for rule in BLOCKLIST):
-        raise PermissionError("Perintah diblokir.")
+        raise PermissionError("Command blocked.")
     process = await asyncio.create_subprocess_shell(
         command, cwd=cwd, env=env, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, start_new_session=True
     )
@@ -269,7 +269,7 @@ async def shell(command: str, cwd: Path, env: dict | None, timeout: int = 60) ->
             pass
         if isinstance(exc, asyncio.CancelledError):
             raise
-        raise TimeoutError(f"Perintah melebihi {timeout} detik.")
+        raise TimeoutError(f"Command exceeded {timeout} seconds.")
     text = clip(output.decode(errors="replace").strip() or "(tanpa output)")
     if process.returncode:
         raise RuntimeError(f"exit {process.returncode}\n{text}")
@@ -320,7 +320,7 @@ async def sandbox_read(args, ctx):
 @tool("sandbox_list", "List files in .sandbox", aliases=("sb_list",), parallel_safe=True)
 async def sandbox_list(args, ctx):
     path = inside(sandbox_root(), args)
-    return "\n".join(sorted(p.name + ("/" if p.is_dir() else "") for p in path.iterdir())) or "(kosong)"
+    return "\n".join(sorted(p.name + ("/" if p.is_dir() else "") for p in path.iterdir())) or "(empty)"
 
 
 @tool("sandbox_clear", "Delete everything in .sandbox", aliases=("sb_clear",), dangerous=True)

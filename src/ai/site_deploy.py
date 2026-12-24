@@ -68,15 +68,15 @@ async def site_deploy(args, ctx):
         raise ValueError("Nama situs: huruf kecil, angka, strip.")
     folder = sandbox_root() / "sites" / name
     if not (folder / "index.html").is_file():
-        raise ValueError(f"Belum ada .sandbox/sites/{name}/index.html")
+        raise ValueError(f".sandbox/sites/{name}/index.html does not exist yet")
     if name in SITES:
-        return f"🌐 Sudah online: {SITES[name]['url']}"
+        return f"🌐 Already online: {SITES[name]['url']}"
     settings = config_ref()
     if len(SITES) >= settings.site_max:
-        raise ValueError(f"Maksimal {settings.site_max} situs aktif.")
+        raise ValueError(f"Maximum of {settings.site_max} active sites.")
     binary = _find_binary() or shutil.which("cloudflared")
     if not binary:
-        raise RuntimeError("cloudflared tidak ditemukan. Taruh binary di .bin/cloudflared.")
+        raise RuntimeError("cloudflared not found. Put the binary at .bin/cloudflared.")
     ttl = next((int(t[4:]) for t in tokens if re.fullmatch(r"ttl=\d+", t)), settings.site_ttl_min)
     ttl = min(max(ttl, 1), 360)
     server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(StaticHandler, directory=str(folder)))
@@ -90,15 +90,15 @@ async def site_deploy(args, ctx):
         process.terminate()
         server.shutdown()
         server.server_close()
-        raise RuntimeError("Tunnel tidak siap dalam 40 detik.")
+        raise RuntimeError("Tunnel was not ready within 40 seconds.")
     timer = asyncio.get_running_loop().call_later(ttl * 60, stop_site, name)
     SITES[name] = {"url": url, "process": process, "server": server, "timer": timer, "until": time.time() + ttl * 60}
-    return f"🌐 {name} online: {url}\nMati otomatis {ttl} menit lagi."
+    return f"🌐 {name} online: {url}\nTurns off automatically in {ttl} minutes."
 
 
 @tool("site_list", "List running test sites", parallel_safe=True)
 async def site_list(args, ctx):
-    return "\n".join(f"• {n} → {s['url']} ({max(0, int((s['until'] - time.time()) / 60))} menit)" for n, s in SITES.items()) or "Tidak ada situs online."
+    return "\n".join(f"• {n} → {s['url']} ({max(0, int((s['until'] - time.time()) / 60))} minutes)" for n, s in SITES.items()) or "No sites are online."
 
 
 @tool("site_stop", "Stop a test site. args: name | all", dangerous=True)
@@ -106,4 +106,4 @@ async def site_stop(args, ctx):
     name = args.strip().lower()
     if name == "all":
         return f"✅ {sum(stop_site(n) for n in list(SITES))} situs dihentikan."
-    return "✅ Dihentikan." if stop_site(name) else "Situs tidak ditemukan."
+    return "✅ Dihentikan." if stop_site(name) else "Site not found."

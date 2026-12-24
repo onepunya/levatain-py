@@ -24,14 +24,7 @@ SESSION_CAP = 10
 _SESSIONS: OrderedDict[str, dict] = OrderedDict()
 
 HELP = (
-    "🔊 *STICKER AUDIO*\n\n"
-    "*Sekali tembak:*\n"
-    "• Reply audio/VN, lalu kirim gambar dengan caption `.saudio`\n"
-    "• Reply gambar/stiker, lalu kirim `.saudio` (reply ke audio)\n\n"
-    "*2 langkah:*\n"
-    "1) Reply gambar/stiker + `.saudio`\n"
-    "2) Reply audio/VN + `.saudio`\n\n"
-    "`.saudio reset` → buang sesi tersimpan"
+    "🔊 *STICKER AUDIO*\n\n*One shot:*\n• Reply to an audio/voice note, then send an image captioned `.saudio`\n• Reply to an image/sticker, then send `.saudio` (replying to audio)\n\n*2 steps:*\n1) Reply to an image/sticker + `.saudio`\n2) Reply to an audio/voice note + `.saudio`\n\n`.saudio reset` → discard the saved session"
 )
 
 
@@ -114,7 +107,7 @@ async def _to_opus(data: bytes) -> bytes:
         if proc.returncode != 0 or not dst.exists():
             raise RuntimeError(
                 (err or b"").decode("utf-8", errors="replace")[:200]
-                or "ffmpeg opus gagal"
+                or "ffmpeg opus failed"
             )
         return dst.read_bytes()
 
@@ -140,7 +133,7 @@ async def _send_audio_sticker(sock, jid, audio_buf: bytes, visual_buf: bytes):
     if not hasattr(client, "build_sticker_message") or not hasattr(
         client, "build_audio_message"
     ):
-        raise RuntimeError("Client Neonize tidak mendukung build_sticker/build_audio")
+        raise RuntimeError("The Neonize client does not support build_sticker/build_audio")
 
     opus = await _to_opus(audio_buf)
     webp = await _to_webp(visual_buf)
@@ -151,9 +144,9 @@ async def _send_audio_sticker(sock, jid, audio_buf: bytes, visual_buf: bytes):
     audio_msg = await client.build_audio_message(opus, ptt=False)
     sticker_msg = await client.build_sticker_message(webp, passthrough=True)
     if not sticker_msg.HasField("stickerMessage"):
-        raise RuntimeError("build_sticker_message tidak mengisi stickerMessage")
+        raise RuntimeError("build_sticker_message did not fill stickerMessage")
     if not audio_msg.HasField("audioMessage"):
-        raise RuntimeError("build_audio_message tidak mengisi audioMessage")
+        raise RuntimeError("build_audio_message did not fill audioMessage")
 
     # WA hanya memutar audio pada sticker bila dikirim lewat field 134
     # (audioStickerMessage / FutureProofMessage), sama seperti versi MD.
@@ -188,7 +181,7 @@ async def run(sock, ctx):
 
     if arg in ("reset", "del", "hapus", "cancel", "batal"):
         _clear_session(sid)
-        await ctx.reply("🧹 Sesi sticker audio dihapus.")
+        await ctx.reply("🧹 Sticker audio session cleared.")
         return
 
     inner = (
@@ -235,7 +228,7 @@ async def run(sock, ctx):
             audio_buf = session["audio_buf"]
         else:
             await ctx.reply(
-                "✅ Gambar/stiker tersimpan. Sekarang reply *audio/VN* dengan `.saudio`.\n⏳ Sesi berlaku 5 menit."
+                "✅ Image/sticker saved. Now reply to an *audio/voice note* with `.saudio`.\n⏳ The session lasts 5 minutes."
             )
             return
 
@@ -253,7 +246,7 @@ async def run(sock, ctx):
             visual_mime = session.get("visual_mime") or ""
         else:
             await ctx.reply(
-                "✅ Audio tersimpan. Sekarang reply/kirim *gambar atau stiker* dengan `.saudio`.\n⏳ Sesi berlaku 5 menit."
+                "✅ Audio saved. Now reply with or send an *image or sticker* with `.saudio`.\n⏳ The session lasts 5 minutes."
             )
             return
 
@@ -269,13 +262,13 @@ async def run(sock, ctx):
     except Exception as exc:
         logger.error(f"[saudio] {exc}")
         await ctx.react("❎")
-        await ctx.reply("❌ Gagal bikin Sticker Audio:\n" + str(exc)[:300])
+        await ctx.reply("❌ Failed to make Sticker Audio:\n" + str(exc)[:300])
 
 
 PLUGIN = (
     plugin("saudio", "stickeraudio", "sa")
     .in_("tools")
-    .desc("Gabungin gambar/stiker + audio jadi Sticker Audio")
+    .desc("Combine an image/sticker + audio into a Sticker Audio")
     .prefix_only()
     .cooldown(5)
     .signal(

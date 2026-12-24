@@ -56,7 +56,7 @@ async def upscale_image(buffer: bytes, mime: str = "image/jpeg"):
         try:
             data = response.json()
         except Exception as exc:
-            raise RuntimeError(f"Respons photiu tidak bisa dibaca: {exc}") from exc
+            raise RuntimeError(f"Could not read the photiu response: {exc}") from exc
         if response.status_code >= 400:
             raise RuntimeError(data.get("message") or data.get("error") or f"HTTP {response.status_code}")
         url = (
@@ -72,7 +72,7 @@ async def upscale_image(buffer: bytes, mime: str = "image/jpeg"):
         b64 = (data.get("data") or {}).get("base64") or data.get("base64")
         if b64:
             return base64_to_buffer(b64)
-        raise RuntimeError(f"Respons photiu tidak dikenali: {json.dumps(data)[:150]}")
+        raise RuntimeError(f"Unrecognized photiu response: {json.dumps(data)[:150]}")
     if content_type.startswith("image/"):
         return response.content
     raise RuntimeError(f"Upscale failed ({response.status_code}): {response.text[:150] or 'unknown response'}")

@@ -51,7 +51,7 @@ def format_wait(ms: float) -> str:
 
 
 def build_profile(char: dict, display_name: str) -> str:
-    lang = char.get("lang") or "id"
+    lang = char.get("lang") or "en"
     cls = CLASSES.get(char.get("class"))
     class_name = cls["name"].get(lang) if cls else char.get("class")
     emoji = (cls or {}).get("emoji", "⚔️")

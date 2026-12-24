@@ -6,14 +6,7 @@ from src.core.plugin import plugin
 async def run(sock, ctx):
     settings = ctx.settings
     txt = (
-        f"*{settings.bot_name} AI-First WhatsApp Bot (contributions welcome)*\n\n"
-        "> adalah WhatsApp Bot AI-First, Open Source, bot ini besar dan gratis gak perlu uang sepeserpun langsung jalan. "
-        "Dilengkapi command lengkap, Docker & VPS Ready, Dashboard Admin, dan fitur lainya.\n\n"
-        f"Coba: ketik _.menu_ ke {settings.community_url}\n\n"
-        f"*🔗 Source code:* {settings.repo_url}\n\n"
-        f"*Community:*\n{settings.community_url}\n"
-        "🌐 http://onepunya.my.id\n\n"
-        "Requires Python 3.10+"
+        f"*{settings.bot_name} AI-First WhatsApp Bot (contributions welcome)*\n\n> An AI-first, open source WhatsApp bot. It is big, completely free, and runs right away. It comes with a full command set, Docker & VPS support, an admin dashboard, and more.\n\nTry it: type _.menu_ at {settings.community_url}\n\n*🔗 Source code:* {settings.repo_url}\n\n*Community:*\n{settings.community_url}\n🌐 http://onepunya.my.id\n\nRequires Python 3.10+"
     )
     image_path = settings.base_dir / "assets" / "sc.jpg"
     if image_path.exists():

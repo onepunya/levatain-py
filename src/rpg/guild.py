@@ -81,7 +81,7 @@ def list_guilds(db: dict) -> list[dict]:
     return sorted(db["guilds"].values(), key=lambda item: (-len(item.get("members") or []), str(item.get("name", "")).lower()))
 
 
-def build_guild_text(db: dict, guild, lang: str = "id") -> str:
+def build_guild_text(db: dict, guild, lang: str = "en") -> str:
     if not guild:
         if lang == "en":
             return f"_Not in a guild_\n*.guild create <name>* ({GUILD_CREATE_COST}Æ)\n*.guild join <name>*\n*.guild list*"
@@ -101,13 +101,13 @@ def build_guild_text(db: dict, guild, lang: str = "id") -> str:
             f"Members: {len(members)}/{MAX_GUILD}",
             f"Leader: *{leader_name}*",
             "",
-            "*Members*" if lang == "en" else "*Anggota*",
+            "*Members*" if lang == "en" else "*Members*",
             *lines,
         ]
     )
 
 
-def build_guild_list_text(db: dict, lang: str = "id") -> str:
+def build_guild_list_text(db: dict, lang: str = "en") -> str:
     guilds = list_guilds(db)
     if not guilds:
         return "_No guilds yet_\n*.guild create <name>*" if lang == "en" else "_Belum ada guild_\n*.guild create <nama>*"
@@ -120,4 +120,4 @@ def build_guild_list_text(db: dict, lang: str = "id") -> str:
     footer = (
         f"*.guild join <name>* · Total: {len(guilds)}" if lang == "en" else f"*.guild join <nama>* · Total: {len(guilds)}"
     )
-    return "\n".join(["🏰 *Guild List*" if lang == "en" else "🏰 *Daftar Guild*", "━━━━━━━━━━━━━━━━", *lines, "━━━━━━━━━━━━━━━━", footer])
+    return "\n".join(["🏰 *Guild List*" if lang == "en" else "🏰 *Guild List*", "━━━━━━━━━━━━━━━━", *lines, "━━━━━━━━━━━━━━━━", footer])

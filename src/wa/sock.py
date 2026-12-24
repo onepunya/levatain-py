@@ -174,7 +174,7 @@ async def to_buffer(media) -> bytes:
         elif os.path.isfile(media):
             media = await asyncio.to_thread(Path(media).read_bytes)
         else:
-            raise ValueError("media string bukan URL, data URI, atau file")
+            raise ValueError("media string is not a URL, data URI, or file")
     elif isinstance(media, os.PathLike):
         media = await asyncio.to_thread(Path(media).read_bytes)
     elif isinstance(media, (bytearray, memoryview)):
@@ -182,7 +182,7 @@ async def to_buffer(media) -> bytes:
     elif hasattr(media, "getvalue"):
         media = media.getvalue()
     if not isinstance(media, bytes) or not media:
-        raise ValueError("media kosong atau tipenya tidak dikenal")
+        raise ValueError("media is empty or of unknown type")
     return media
 
 
@@ -327,10 +327,10 @@ class Sock:
         try:
             message = await asyncio.wait_for(self.client.build_audio_message(media, ptt, quoted), 60)
         except Exception as exc:
-            logger.error(f"[audio] build gagal: {type(exc).__name__}: {exc}")
+            logger.error(f"[audio] build failed: {type(exc).__name__}: {exc}")
             if quoted is None:
                 raise
-            logger.info("[audio] coba lagi tanpa quoted")
+            logger.info("[audio] retrying without quoted")
             message = await asyncio.wait_for(self.client.build_audio_message(media, ptt, None), 60)
         audio = message.audioMessage
         if audio.mimetype in ("audio/ogg", "application/ogg"):
@@ -343,7 +343,7 @@ class Sock:
         try:
             result = await asyncio.wait_for(self.client.send_message(jid, message), 60)
         except Exception as exc:
-            logger.error(f"[audio] kirim gagal: {type(exc).__name__}: {exc}")
+            logger.error(f"[audio] send failed: {type(exc).__name__}: {exc}")
             raise
         logger.info(f"[audio] terkirim id={getattr(result, 'ID', '?')} {audio.mimetype} {audio.fileLength}B {audio.seconds}s")
         return result

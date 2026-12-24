@@ -15,10 +15,10 @@ PRAISE = (
     "terkeren", "terhebat", "cakep", "rajin", "dermawan",
 )
 REJECT_TEXT = {
-    "short": "❌ Kependekan. Pujiannya yang niat dong, minimal 5 kata.",
-    "name": "❌ Pujiannya buat siapa? Sebut nama *Fox* dulu.",
-    "praise": "❌ Itu belum kedengeran muji. Bucin yang bener ke Fox!",
-    "repeat": "❌ Copy-paste pujian yang sama? Bikin yang baru dong.",
+    "short": "❌ Too short. Put some heart into the compliment, at least 5 words.",
+    "name": "❌ Who is the compliment for? Mention *Fox* by name.",
+    "praise": "❌ That doesn't sound like praise yet. Flatter Fox properly!",
+    "repeat": "❌ Copy-pasting the same compliment? Write a new one.",
 }
 _pending: dict[str, dict] = {}
 _last_praise: dict[str, str] = {}
@@ -74,9 +74,7 @@ def _validate(text: str, primary_id: str) -> dict:
 
 def prompt_text(label: str) -> str:
     return (
-        f"🔒 *Akses ditahan!*\n\nSebelum pakai *{label}*, kamu harus memuji atau bucin ke *Fox* dulu.\n"
-        f"Ketik 1 kalimat pujian (minimal {MIN_WORDS} kata) yang nyebut nama Fox.\n\n"
-        '_Contoh: "Fox itu paling ganteng dan paling keren sedunia"_'
+        f"🔒 *Access on hold!*\n\nBefore using *{label}*, you have to praise *Fox* first.\nType one compliment (at least {MIN_WORDS} words) that mentions Fox.\n\n_Example: \"Fox is the coolest and most handsome in the whole world\"_"
     )
 
 

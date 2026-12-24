@@ -133,8 +133,8 @@ def _render_left_text(template: str, number: str, metadata) -> str:
     topic = getattr(getattr(metadata, "GroupTopic", None), "Topic", "") if metadata is not None else ""
     return (
         template.replace("@user", f"@{number}")
-        .replace("@group", subject or "group ini")
-        .replace("@subject", subject or "group ini")
+        .replace("@group", subject or "this group")
+        .replace("@subject", subject or "this group")
         .replace("@desc", topic or "")
     )
 

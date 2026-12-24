@@ -47,13 +47,12 @@ def start_tunnel(port: int) -> None:
     if not settings.tunnel_enabled:
         return
     if not settings.dashboard_password:
-        logger.warn("CLOUDFLARE_TUNNEL dilewati: DASHBOARD_PASSWORD belum diatur.")
+        logger.warn("CLOUDFLARE_TUNNEL skipped: DASHBOARD_PASSWORD is not set.")
         return
     binary = _find_binary()
     if not binary:
         logger.warn(
-            "CLOUDFLARE_TUNNEL aktif tapi cloudflared tidak ditemukan. "
-            "Install cloudflared atau taruh binary di folder project."
+            "CLOUDFLARE_TUNNEL is on but cloudflared was not found. Install cloudflared or put the binary in the project folder."
         )
         return
     try:
@@ -65,7 +64,7 @@ def start_tunnel(port: int) -> None:
         threading.Thread(target=_pump, args=(_process,), daemon=True, name="tunnel").start()
         logger.info("Memulai Cloudflare tunnel...")
     except Exception as exc:
-        logger.error(f"[tunnel] gagal start: {exc}")
+        logger.error(f"[tunnel] failed to start: {exc}")
 
 
 def stop_tunnel() -> None:

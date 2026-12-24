@@ -164,16 +164,16 @@ def _animated_webp(buffer: bytes, mode: str) -> bytes:
                 with open(out_file, "rb") as handle:
                     data = handle.read()
             except FileNotFoundError as exc:
-                raise RuntimeError("ffmpeg tidak ditemukan. Install ffmpeg dulu.") from exc
+                raise RuntimeError("ffmpeg not found. Install ffmpeg first.") from exc
             except subprocess.CalledProcessError as exc:
                 message = exc.stderr.decode(errors="replace").strip().splitlines()[-4:]
-                raise RuntimeError(" ".join(message) or "ffmpeg gagal") from exc
+                raise RuntimeError(" ".join(message) or "ffmpeg failed") from exc
             if best is None or len(data) < len(best):
                 best = data
             if len(data) <= MAX_ANIMATED_BYTES:
                 return data
         raise RuntimeError(
-            f"video terlalu berat untuk jadi stiker (hasil {round(len(best or b'') / 1024)}KB). Coba video yang lebih pendek."
+            f"video is too heavy for a sticker ({round(len(best or b'') / 1024)}KB). Try a shorter video."
         )
 
 

@@ -1,6 +1,7 @@
 import time
 
 from src.core.access import deny_reason
+from src.core.maintenance import blocked
 from src.core.praiseGate import hold, is_target, prompt_text
 from src.limits.limit import build_limit_card, check_and_consume
 from src.storage.db import save_db
@@ -57,6 +58,10 @@ async def execute_command(sock, plugin, command: str, ctx, label: str | None = N
     denied = deny_reason(interface, {"isOwner": ctx.is_owner, "isAdmin": ctx.is_admin, "isGroup": ctx.is_group})
     if denied:
         await ctx.reply(msg(denied))
+        return
+    # Owner tetap bisa memakai, supaya bisa mengetes perbaikannya.
+    if not ctx.is_owner and blocked(ctx.gdb, interface):
+        await ctx.reply(f"🛠️ *{command}* is under maintenance, try again later.")
         return
     if not ctx.is_owner:
         left = cooldown_left(ctx.primary_id, command, interface)

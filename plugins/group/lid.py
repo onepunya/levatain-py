@@ -17,20 +17,20 @@ async def run(sock, ctx):
             record.get("pushname")
             or record.get("name")
             or member.DisplayName
-            or "(belum diketahui)"
+            or "(unknown)"
         )
         rows.append(
             f"{index}. {name}\n   Nomor: {'+' + phone if phone else '-'}\n   LID: {lid or '-'}"
         )
     if not rows:
-        await ctx.reply("❌ Daftar anggota tidak bisa diambil.")
+        await ctx.reply("❌ Couldn't get the member list.")
         return
     # Dikirim ke chat pribadi supaya nomor anggota tidak tersebar di grup.
     target = next(
         (i for i in ctx.sender_ids if i.endswith("@s.whatsapp.net")), ctx.primary_id
     )
     await sock.send_message(to_jid(target), "\n".join(rows))
-    await ctx.reply("📩 Daftar anggota dikirim ke chat pribadi.")
+    await ctx.reply("📩 Member list sent to your private chat.")
 
 
 PLUGIN = (

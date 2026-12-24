@@ -87,7 +87,7 @@ def personality(extra: str = "") -> str:
 async def _gemini_chat(messages: list[dict], system: str, images: list | None = None) -> str:
     settings = config_ref()
     if not settings.gemini_api_key:
-        raise RuntimeError("GEMINI_API_KEY kosong")
+        raise RuntimeError("GEMINI_API_KEY is empty")
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_model}:generateContent"
         f"?key={settings.gemini_api_key}"
@@ -114,7 +114,7 @@ async def _gemini_chat(messages: list[dict], system: str, images: list | None = 
     parts = (((data.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
     text = "".join(str(p.get("text") or "") for p in parts).strip()
     if not text:
-        raise RuntimeError("Gemini mengembalikan jawaban kosong")
+        raise RuntimeError("Gemini returned an empty answer")
     return text
 
 
@@ -153,7 +153,7 @@ async def chat(messages: list[dict], system: str | None = None, images: list | N
             errors.append(f"{name}: {exc}")
     if errors:
         raise RuntimeError(" | ".join(errors))
-    raise AINotConfigured("AI belum dikonfigurasi. Isi GEMINI_COOKIE di .env.")
+    raise AINotConfigured("AI is not configured. Set GEMINI_COOKIE in .env.")
 
 
 async def _mymemory_translate(text: str, target_code: str) -> str:
@@ -169,7 +169,7 @@ async def _mymemory_translate(text: str, target_code: str) -> str:
     data = response.json()
     out = (data.get("responseData") or {}).get("translatedText")
     if not out:
-        raise RuntimeError("Translate gagal")
+        raise RuntimeError("Translation failed")
     return out
 
 

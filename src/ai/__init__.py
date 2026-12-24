@@ -53,7 +53,7 @@ async def handle_ai(sock, event, ctx) -> bool:
     if ctx.command and body and not body[0].isalnum() and len(body) > 1:
         return False
     if not ai_available():
-        await ctx.reply("⚠️ AI belum aktif. Isi GEMINI_COOKIE atau GEMINI_API_KEY di .env.")
+        await ctx.reply("⚠️ AI is not active. Set GEMINI_COOKIE or GEMINI_API_KEY in .env.")
         return True
     if not ctx.user.get("lang"):
         if pick in ("en", "id"):
@@ -67,10 +67,10 @@ async def handle_ai(sock, event, ctx) -> bool:
     _last[ctx.primary_id] = now
     async with _locks.setdefault(ctx.primary_id, asyncio.Lock()):
         try:
-            await _answer(sock, event, ctx, text or ("Tolong lihat file ini." if note else "Hi!"), note)
+            await _answer(sock, event, ctx, text or ("Please look at this file." if note else "Hi!"), note)
         except Exception as exc:
             logger.error(f"[AI] {type(exc).__name__}: {exc}")
-            await ctx.reply("⚠️ Terjadi kesalahan. Coba lagi.")
+            await ctx.reply("⚠️ Something went wrong. Try again.")
     return True
 
 
@@ -105,7 +105,7 @@ def _fold_later(primary_id: str) -> None:
 
 async def _answer(sock, event, ctx, text: str, note: str) -> None:
     if ctx.quoted and ctx.quoted.get("text"):
-        note = f'{note}\n[Reply ke: "{str(ctx.quoted["text"])[:500]}"]'.strip()
+        note = f'{note}\n[Reply to: "{str(ctx.quoted["text"])[:500]}"]'.strip()
     if note:
         text = f"{text}\n{note}"
     try:
@@ -223,7 +223,7 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
     if result["message"] and result["message"] not in chunks:
         chunks.append(result["message"])
     if not chunks:
-        await finish("⚠️ AI tidak memberi jawaban.")
+        await finish("⚠️ The AI gave no answer.")
         return
     answer = "\n\n".join(chunks)
     if not result.get("error"):

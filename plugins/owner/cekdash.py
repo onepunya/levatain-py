@@ -32,7 +32,7 @@ async def run(sock, ctx):
     if tunnel_url:
         tunnel_block = f"☁️ *Cloudflare Tunnel:*\n   {tunnel_url}"
     else:
-        tunnel_block = "☁️ *Cloudflare Tunnel:*\n   ⚠️ not available\n   _Isi CLOUDFLARE_TUNNEL=true dan pasang cloudflared_"
+        tunnel_block = "☁️ *Cloudflare Tunnel:*\n   ⚠️ not available\n   _Set CLOUDFLARE_TUNNEL=true and install cloudflared_"
     status = "🟢 Connected" if state.get("connected") else "🔴 Disconnected"
     text = (
         f"📊 *{settings.bot_name} Dashboard*\n\n"

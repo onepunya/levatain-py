@@ -43,7 +43,7 @@ async def push_source(message: str = "chore: sync source") -> tuple[int, str]:
     repo = s.github_sync_repo or s.github_repo
     branch = s.github_sync_branch or "main"
     if not token or not repo:
-        raise RuntimeError("GITHUB_SYNC_TOKEN/GITHUB_TOKEN dan GITHUB_SYNC_REPO belum diisi")
+        raise RuntimeError("GITHUB_SYNC_TOKEN/GITHUB_TOKEN and GITHUB_SYNC_REPO are not set")
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",

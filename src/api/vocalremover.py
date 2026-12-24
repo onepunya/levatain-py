@@ -61,7 +61,7 @@ def _gcm_nonce(ts: int, sid: int = 0) -> bytes:
 
 async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: int = 300000) -> dict:
     if not buffer:
-        raise MyEditError("File audio kosong", 400)
+        raise MyEditError("Audio file is empty", 400)
 
     ext = Path(filename).suffix.lstrip(".").lower() or "mp3"
     raw_key = AESGCM.generate_key(bit_length=256)
@@ -90,7 +90,7 @@ async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: 
         async def call(url: str, step: str, method: str = "GET", **kwargs):
             response = await client.request(method, url, headers=_headers(), **kwargs)
             if response.status_code >= 400:
-                raise MyEditError(f"{step} gagal (HTTP {response.status_code})", response.status_code)
+                raise MyEditError(f"{step} failed (HTTP {response.status_code})", response.status_code)
             return response
 
         ts = next_ts()
@@ -119,10 +119,10 @@ async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: 
             timeout=60,
         )
         if response.status_code >= 400:
-            raise MyEditError(f"Buat sesi gagal (HTTP {response.status_code})", response.status_code)
+            raise MyEditError(f"Failed to create session (HTTP {response.status_code})", response.status_code)
         session = response.json()
         if not session.get("s_token") or session.get("s_id") is None:
-            raise MyEditError("Respons sesi tidak lengkap", 502)
+            raise MyEditError("Incomplete session response", 502)
 
         token = aesgcm.decrypt(_gcm_nonce(ts), base64.b64decode(session["s_token"]), None).decode("utf-8")
         sid = int(session["s_id"])
@@ -133,10 +133,10 @@ async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: 
             encrypted = encrypt_text(token, t, sid)
             return f"{BASE}/audio/effect/{encrypted.hex()}-{sid}-{t}"
 
-        storage_res = await call(f"{await session_url()}/storage/{media_id}", "Ambil URL upload")
+        storage_res = await call(f"{await session_url()}/storage/{media_id}", "Get upload URL")
         storage = (storage_res.json() or {}).get("storage")
         if not storage:
-            raise MyEditError("URL upload kosong", 502)
+            raise MyEditError("Empty upload URL", 502)
 
         put = await client.put(
             storage,
@@ -147,7 +147,7 @@ async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: 
             },
         )
         if put.status_code >= 400:
-            raise MyEditError(f"Upload audio gagal (HTTP {put.status_code})", put.status_code)
+            raise MyEditError(f"Audio upload failed (HTTP {put.status_code})", put.status_code)
 
         apply = {"effect": "VocalRemoval", "source": str(media_id)}
         task_res = await client.patch(
@@ -156,16 +156,16 @@ async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: 
             data=apply,
         )
         if task_res.status_code >= 400:
-            raise MyEditError(f"Mulai proses gagal (HTTP {task_res.status_code})", task_res.status_code)
+            raise MyEditError(f"Failed to start processing (HTTP {task_res.status_code})", task_res.status_code)
         task = task_res.json()
         if task.get("task_id") is None:
-            raise MyEditError("task_id tidak ada", 502)
+            raise MyEditError("Missing task_id", 502)
 
         deadline = time.time() + timeout_ms / 1000
         delay = min((task.get("polling") or {}).get("delay", 4) * 1000, 10000) / 1000
         await asyncio.sleep(delay)
         while time.time() < deadline:
-            status_res = await call(f"{await session_url()}/{task['task_id']}", "Cek status")
+            status_res = await call(f"{await session_url()}/{task['task_id']}", "Check status")
             status = status_res.json() or {}
             state = status.get("status")
             if state == "Done":
@@ -180,9 +180,9 @@ async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: 
                 if not music:
                     music = next((f for f in files_out if f.get("mediaId") == 3), None)
                 if not (vocal and vocal.get("url")) and not (music and music.get("url")):
-                    raise MyEditError("Selesai tanpa file hasil", 502)
+                    raise MyEditError("Finished without a result file", 502)
                 return {"vocal": vocal, "music": music}
             if state in ("Error", "Failed", "Cancelled", "Aborted", "Timeout", "Unsupported"):
-                raise MyEditError(f"Proses gagal: {state}", 422)
+                raise MyEditError(f"Processing failed: {state}", 422)
             await asyncio.sleep(3)
         raise MyEditError("Timeout menunggu hasil", 408)

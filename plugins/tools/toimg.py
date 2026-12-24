@@ -39,7 +39,7 @@ PLUGIN = (
     .desc("Convert WhatsApp sticker to image")
     .prefix_only()
     .signal(
-        "User asks to convert stiker jadi gambar atau foto",
+        "User asks to convert a sticker into an image or photo",
         ["convert this sticker to image", "toimg"],
     )
     .run(run)

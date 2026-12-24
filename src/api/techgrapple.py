@@ -89,9 +89,9 @@ async def generate_techgrapple(prompt: str, width: int = 1024, height: int = 768
             started = time.time()
             try:
                 buffer = await _run_model(client, model, prompt, width, height)
-                logger.info(f"[imagine] {model} selesai dalam {round((time.time() - started) * 1000)} ms")
+                logger.info(f"[imagine] {model} finished in {round((time.time() - started) * 1000)} ms")
                 return buffer
             except Exception as exc:
                 last_error = exc
-                logger.warn(f"[imagine] {model} gagal: {exc}")
+                logger.warn(f"[imagine] {model} failed: {exc}")
     raise last_error or RuntimeError("Techgrapple failed")

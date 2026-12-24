@@ -65,7 +65,7 @@ async def route_session_input(sock, jid: str, body: str, ctx) -> bool:
         return False
     if re.match(r"^(batal|cancel|stop)$", (body or "").strip(), re.I):
         end_session(jid)
-        await ctx.reply("❌ Sesi dibatalkan.")
+        await ctx.reply("❌ Session cancelled.")
         return True
     try:
         handled = await session["onInput"](sock, body, ctx, session)

@@ -13,4 +13,4 @@ async def require_char(ctx):
     if not char:
         await ctx.reply(t("no_character", "id"))
         return None
-    return user, char, char.get("lang") or "id"
+    return user, char, char.get("lang") or "en"

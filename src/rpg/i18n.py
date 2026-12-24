@@ -99,7 +99,7 @@ def pick_lang(value):
     return None
 
 
-def t(key: str, lang: str = "id", *args) -> str:
+def t(key: str, lang: str = "en", *args) -> str:
     pair = T.get(key)
     if not pair:
         return key

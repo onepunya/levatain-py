@@ -237,12 +237,12 @@ def start_dashboard(port: int | None = None):
     settings = config_ref()
     port = port or settings.dashboard_port
     if settings.dashboard_public and not settings.dashboard_password:
-        logger.warn("DASHBOARD_PUBLIC diabaikan: DASHBOARD_PASSWORD belum diatur.")
+        logger.warn("DASHBOARD_PUBLIC ignored: DASHBOARD_PASSWORD is not set.")
     host = "0.0.0.0" if settings.dashboard_password and settings.dashboard_public else "127.0.0.1"
     try:
         _server = ThreadingHTTPServer((host, port), DashboardHandler)
     except OSError as exc:
-        logger.error(f"Dashboard gagal listen di {host}:{port}: {exc}")
+        logger.error(f"Dashboard failed to listen on {host}:{port}: {exc}")
         _server = None
         return None
     _server.daemon_threads = True

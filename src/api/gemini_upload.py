@@ -61,7 +61,7 @@ async def upload_gemini_image(buffer: bytes, filename: str = "image.jpg", cookie
         upload_url = start.headers.get("x-goog-upload-url")
         if start.status_code >= 400 or not upload_url:
             detail = (start.text or "").replace("\n", " ")[:160]
-            raise RuntimeError(f"Upload start gagal ({start.status_code}){': ' + detail if detail else ''}")
+            raise RuntimeError(f"Upload start failed ({start.status_code}){': ' + detail if detail else ''}")
         done = await client.post(
             upload_url,
             headers={
@@ -74,5 +74,5 @@ async def upload_gemini_image(buffer: bytes, filename: str = "image.jpg", cookie
         )
         text = (done.text or "").strip()
         if done.status_code >= 400 or not text.startswith("/contrib_service/"):
-            raise RuntimeError(f"Upload gagal ({done.status_code}): {text[:160]}")
+            raise RuntimeError(f"Upload failed ({done.status_code}): {text[:160]}")
         return text

@@ -17,7 +17,7 @@ def decode_entities(value):
 
 def parse_loose_json(raw):
     raw = str(raw or "").strip()
-    if not raw: raise ZerochanError("Respons kosong", 502)
+    if not raw: raise ZerochanError("Empty response", 502)
     try: return json.loads(raw)
     except Exception: pass
     body = re.sub(r'^\{\s*\{', '{', raw)
@@ -27,7 +27,7 @@ def parse_loose_json(raw):
         candidate = candidate[:candidate.rfind('}')+1] if '}' in candidate else candidate
         try: return json.loads(candidate)
         except Exception: pass
-    raise ZerochanError("Respons JSON tidak bisa dibaca", 502, raw[:300])
+    raise ZerochanError("Could not read the JSON response", 502, raw[:300])
 
 def normalize_detail(data):
     if not isinstance(data, dict): return None
@@ -78,17 +78,17 @@ class ZerochanClient:
                 try:
                     response=await client.get(url,headers={'User-Agent':self.user_agent,'Accept':accept,'Accept-Language':'en-US,en;q=0.9,id;q=0.8',**(headers or {})},timeout=(timeout_ms or self.timeout_ms)/1000)
                 except Exception as exc:
-                    last=ZerochanError(f'Gagal menghubungi Zerochan: {exc}',0)
+                    last=ZerochanError(f'Failed to reach Zerochan: {exc}',0)
                     if attempt<retries: await asyncio.sleep(1.2*(attempt+1)); continue
                     raise last
                 body=response.text if not as_buffer or not response.headers.get('content-type','').lower().startswith('image/') else ''
-                if response.status_code==503 and 'Checking browser' in body: raise ZerochanError('Zerochan meminta verifikasi browser. Coba lagi nanti.',503)
+                if response.status_code==503 and 'Checking browser' in body: raise ZerochanError('Zerochan asks for browser verification. Try again later.',503)
                 has_list='"items"' in body or 'thumbs2' in body or re.search(r'data-id="\d+"',body)
                 if (response.status_code==429 or response.status_code>=500) and attempt<retries and not has_list:
                     last=ZerochanError(f'Zerochan error ({response.status_code})',response.status_code,body[:300]); await asyncio.sleep(1.5*(attempt+1)); continue
-                if response.is_error and not (response.status_code in (404,500) and has_list): raise ZerochanError(f'Request Zerochan gagal ({response.status_code})',response.status_code,body[:300])
+                if response.is_error and not (response.status_code in (404,500) and has_list): raise ZerochanError(f'Zerochan request failed ({response.status_code})',response.status_code,body[:300])
                 return {'buffer':response.content,'contentType':response.headers.get('content-type',''),'status':response.status_code,'url':str(response.url)} if as_buffer else {'text':body,'status':response.status_code,'url':str(response.url)}
-            raise last or ZerochanError('Request Zerochan gagal')
+            raise last or ZerochanError('Zerochan request failed')
         finally:
             if own: await client.aclose()
     async def _get_json(self,url): return parse_loose_json((await self._request(url))['text'])
@@ -103,9 +103,9 @@ class ZerochanClient:
         return out
     async def get_image(self,ident):
         clean=re.sub(r'\D','',str(ident or ''))
-        if not clean: raise ZerochanError('id gambar wajib diisi',400)
+        if not clean: raise ZerochanError('image id is required',400)
         data=await self._get_json(f'{BASE_URL}/{clean}?json'); detail=normalize_detail(data)
-        if not detail or not detail['id']: raise ZerochanError('Gambar tidak ditemukan',404,data)
+        if not detail or not detail['id']: raise ZerochanError('Image not found',404,data)
         return detail
     async def get_images(self,ids): return [await self.get_image(i) for i in (ids or [])]
     async def get_tag_images(self,tags,**opts):
@@ -165,7 +165,7 @@ class ZerochanClient:
             ident=str(target.get('id') or '');url=target.get(quality) or target.get('full') or target.get('large') or target.get('medium') or target.get('small') or ''
         else:
             ident=re.sub(r'\D','',str(target or ''));detail=await self.get_image(ident);url=detail.get(quality) or detail.get('full') or detail.get('large') or detail.get('medium') or detail.get('small')
-        if not url:raise ZerochanError('URL gambar tidak ditemukan',404)
+        if not url:raise ZerochanError('Image URL not found',404)
         result=await self._request(url,accept='image/avif,image/webp,image/apng,image/*,*/*;q=0.8',headers={'Referer':referer or (f'{BASE_URL}/{ident}' if ident else BASE_URL+'/')},as_buffer=True,timeout_ms=timeout_ms,max_retries=1)
         buf=result['buffer'];mime=(result['contentType'] or '').split(';')[0].lower();ext=urlparse(url).path.rsplit('.',1)[-1].lower() if '.' in urlparse(url).path else ''
         ext=ext or {'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/avif':'avif','image/gif':'gif'}.get(mime,'jpg')
