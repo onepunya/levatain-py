@@ -150,7 +150,6 @@ async def run(sock, ctx):
 
     timer = asyncio.create_task(spin())
     try:
-        # Login otomatis (bikin akun baru bila sesi kosong / kredit habis).
         await client.ensure_session(on_status=lambda text: bar.stage(str(text)))
         try:
             data = await client.generate_song(**song)

@@ -103,7 +103,7 @@ async def on_message(sock, event) -> None:
         chat = str(source.Chat)
         message_id = event.Info.ID
         stamp = int(getattr(event.Info, "Timestamp", 0) or 0)
-        if stamp > 10**11:  # neonize mengirim milidetik
+        if stamp > 10**11:
             stamp //= 1000
         if stamp and time.time() - stamp > MAX_MSG_AGE_S:
             return

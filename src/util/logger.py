@@ -1,5 +1,8 @@
+import os
 import re
 import shutil
+import sys
+import unicodedata
 from collections import deque
 from datetime import datetime
 from pathlib import Path
@@ -70,10 +73,53 @@ def _write(level: str, message: str) -> None:
         pass
 
 
+def _width() -> int:
+    try:
+        forced = int(os.environ.get("LOG_WIDTH") or 0)
+    except ValueError:
+        forced = 0
+    columns = forced or shutil.get_terminal_size((44, 24)).columns
+    return max(28, min(columns, 80))
+
+
+def _cells(char: str) -> int:
+    if unicodedata.combining(char) or char in "\u200d\ufe0f":
+        return 0
+    return 2 if unicodedata.east_asian_width(char) in "WF" else 1
+
+
+def _wrap(text: str, width: int) -> list[str]:
+    lines, line, used = [], "", 0
+    for word in re.split(r"(\s+)", text):
+        size = sum(map(_cells, word))
+        if used + size > width and line.strip():
+            lines.append(line.rstrip())
+            line, used = "", 0
+            if word.isspace():
+                continue
+        for char in word:
+            if used + _cells(char) > width:
+                lines.append(line)
+                line, used = "", 0
+            line, used = line + char, used + _cells(char)
+    return [*lines, line.rstrip()] if line.strip() or not lines else lines
+
+
+def _card(title: str, color: str, *rows: str) -> None:
+    width = _width()
+    stamp = _now()[11:]
+    head = f"╭─ {title} "
+    fill = "─" * max(1, width - sum(map(_cells, head)) - len(stamp) - 3)
+    out = [f"{color}{head}{fill} {stamp} ─{RESET}"]
+    for row in rows:
+        out += [f"{color}│{RESET} {line}" for line in _wrap(row, width - 2)]
+    out.append(f"{color}╰{'─' * (width - 1)}{RESET}")
+    print("\n".join(out), flush=True)
+
+
 def _out(level: str, message) -> None:
     text = _clean(message)
-    color = COLORS.get(level, "")
-    print(f"\033[96m[{_now()}]\033[0m {color}{level:<7}\033[0m => {text}", flush=True)
+    _card(level, COLORS.get(level, ""), text)
     _write(level, text)
     recent_logs.appendleft({"level": level, "msg": text, "time": _now()})
 
@@ -98,6 +144,12 @@ class _Logger:
     def error(self, message) -> None:
         _out("ERROR", message)
 
+    warning = warn
+
+    def exception(self, message) -> None:
+        kind, exc = sys.exc_info()[:2]
+        _out("ERROR", f"{message}: {kind.__name__}: {exc}" if kind else message)
+
     def debug(self, message) -> None:
         if config_ref().debug:
             _out("DEBUG", message)
@@ -105,17 +157,12 @@ class _Logger:
     def pairing(self, code: str, label: str = "PAIRING CODE") -> None:
         safe_code = _clean(code)
         safe_label = _clean(label)[:32] or "PAIRING CODE"
-        text = (
-            f"\n[{_now()}] ╭─ {safe_label} ─╮\n"
-            f"             ┃  {safe_code}  ┃\n"
-            f"             ╰────────────────╯\n"
-        )
-        print(text, flush=True)
+        _card(safe_label, COLORS["SUCCESS"], safe_code)
 
     def cmd(self, sender, command) -> None:
         short = _short_id(sender)
         label = _clean(command)[:120]
-        print(f"\033[96m[{_now()}]\033[0m \033[95mEXEC   \033[0m => \033[95m{label}\033[0m by \033[93m{short}\033[0m", flush=True)
+        _card("EXEC", COLORS["CMD"], label, f"by {short}")
         _write("CMD", f"{label} by {short}")
         recent_commands.appendleft({"cmd": label, "sender": short, "time": _now()})
         recent_logs.appendleft({"level": "CMD", "msg": f"{label} — {short}", "time": _now()})
@@ -125,7 +172,7 @@ class _Logger:
         raw = re.sub(r"\s+", " ", str(text or "")).strip()
         snippet = _clean(raw)[:80] if config_ref().log_chat_content else f"[message hidden · {len(raw)} chars]"
         where = f" @ {_clean(group_name or 'group')[:40]}" if is_group else ""
-        print(f"\033[96m[{_now()}]\033[0m \033[94mCHAT   \033[0m => \033[93m{short}\033[0m{where}: {snippet}", flush=True)
+        _card("CHAT", COLORS["CHAT"], f"{short}{where}", snippet)
         _write("CHAT", f"{short}{where}: {snippet}")
         recent_logs.appendleft({"level": "CHAT", "msg": f"{short}{where}: {snippet}", "time": _now()})
 

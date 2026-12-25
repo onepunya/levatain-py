@@ -80,15 +80,12 @@ class Context:
         stanza = getattr(info, "stanzaID", "") if info is not None else ""
         if not stanza and isinstance(self.quoted, dict):
             stanza = self.quoted.get("stanzaId") or ""
-        # WA kadang mengirim quotedMessage kosong untuk view-once.
-        # Isi asli tetap ada di cache pesan, jadi pakai stanzaID.
         if not found and stanza:
             found = cached_media_message(self.chat, stanza, wanted)
         if not found:
             return None
 
         candidates = [found]
-        # View-once yang sudah dibuka bisa ditolak server; coba salinan tanpa flag.
         if getattr(found["media"], "viewOnce", False):
             try:
                 plain = type(found["media"])()
@@ -121,7 +118,6 @@ class Context:
                 "mimetype": mimetype,
             }
 
-        # Terakhir: coba unduh wrapper quoted apa adanya (view-once V1/V2).
         raw_quoted = (self.quoted or {}).get("raw", {}).get("message") if isinstance(self.quoted, dict) else None
         if raw_quoted is not None and raw_quoted.ListFields():
             try:

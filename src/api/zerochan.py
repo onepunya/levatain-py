@@ -1,4 +1,3 @@
-"""Zerochan client port matching the Levatain-MD API surface."""
 from __future__ import annotations
 import asyncio, json, random, re, time
 from urllib.parse import quote, urlparse, unquote
@@ -190,7 +189,6 @@ async def search_full(*a,**kw):return await get_default_zerochan_client().search
 async def download_image(*a,**kw):return await get_default_zerochan_client().download_image(*a,**kw)
 async def get_full_image(*a,**kw):return await get_default_zerochan_client().get_full_image(*a,**kw)
 
-# Compatibility with the earlier compact Python plugin.
 async def random_images(query: str, count: int = 3) -> list[str]:
     result=await get_default_zerochan_client().search_full(query=query,limit=max(1,min(5,int(count or 3))),enrich=True)
     pool=result.get('items') or [];random.shuffle(pool)

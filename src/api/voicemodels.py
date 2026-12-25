@@ -1,4 +1,3 @@
-"""Katalog model suara, data diambil persis dari versi JS (voicemodels.json)."""
 import json
 import re
 from pathlib import Path

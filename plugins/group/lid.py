@@ -25,7 +25,6 @@ async def run(sock, ctx):
     if not rows:
         await ctx.reply("❌ Couldn't get the member list.")
         return
-    # Dikirim ke chat pribadi supaya nomor anggota tidak tersebar di grup.
     target = next(
         (i for i in ctx.sender_ids if i.endswith("@s.whatsapp.net")), ctx.primary_id
     )

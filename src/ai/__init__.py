@@ -144,12 +144,22 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
 
     talk: list = []
 
+    def step_rows(done) -> list[str]:
+        rows = []
+        for step in done:
+            if step.get("note"):
+                rows.append(f"\n💬 {step['note']}")
+            rows.append(f"{'✅' if step['ok'] else '❌'} {step.get('label') or step['command']}")
+        return rows
+
     async def notify(steps, running=()):
         if progress is None:
             return
         rows = [f"\n{icon} {said}" for icon, said in talk]
         rows += [""] if talk else []
-        rows += [f"{'✅' if s['ok'] else '❌'} {s.get('label') or s['command']}" for s in steps[-8:]]
+        rows += step_rows(steps[-8:])
+        if running and tool_ctx.get("note"):
+            rows.append(f"\n💬 {tool_ctx['note']}")
         rows += [f"⏳ {name}" for name in running]
         status = "_Running tools..._" if running or steps else "_Thinking..._"
         await progress.update("\n".join([f"🧠 *{ctx.settings.bot_persona}* {status}", *rows]), force=True)
@@ -163,7 +173,6 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
     stop_typing = asyncio.Event()
 
     async def keep_typing() -> None:
-        # Selama agen berpikir, status "mengetik" dikirim ulang tiap 6 detik.
         while not stop_typing.is_set():
             try:
                 await ctx.typing()
@@ -243,7 +252,6 @@ async def _answer(sock, event, ctx, text: str, note: str) -> None:
         except Exception as exc:
             logger.warn(f"[AI voice] fallback teks: {exc}")
     if progress is not None and steps:
-        # Pesan progres diganti jawaban akhir, jadi daftar tool ikut dibawa supaya tetap terlihat.
-        used = "\n".join(f"{'✅' if s['ok'] else '❌'} {s.get('label') or s['command']}" for s in steps[-8:])
+        used = "\n".join(step_rows(steps[-8:])).strip()
         answer = f"{used}\n\n{answer}"
     await finish(answer)

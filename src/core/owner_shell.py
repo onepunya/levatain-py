@@ -1,4 +1,3 @@
-"""Shortcut owner: `$ <shell>` dan `>> <python>` (padanan runOwnerShell di handler.js)."""
 from __future__ import annotations
 
 import asyncio
@@ -20,7 +19,6 @@ async def _run_shell(command: str) -> str:
 
 
 async def _run_python(code: str, scope: dict):
-    """Ekspresi langsung dikembalikan; blok statement pakai `return` sendiri."""
     env = dict(scope)
     try:
         ast.parse(code, mode="eval")

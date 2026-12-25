@@ -138,7 +138,6 @@ def group_has_state(db: dict, chat_key: str) -> bool:
 
 
 async def handle_push_name(sock, event) -> None:
-    """Padanan contacts.update: sinkronkan nama user yang sudah ada di DB."""
     name = event.NewPushName
     num = event.JID.User
     if not name or not num:

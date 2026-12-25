@@ -59,7 +59,6 @@ async def execute_command(sock, plugin, command: str, ctx, label: str | None = N
     if denied:
         await ctx.reply(msg(denied))
         return
-    # Owner tetap bisa memakai, supaya bisa mengetes perbaikannya.
     if not ctx.is_owner and blocked(ctx.gdb, interface):
         await ctx.reply(f"🛠️ *{command}* is under maintenance, try again later.")
         return
@@ -77,7 +76,6 @@ async def execute_command(sock, plugin, command: str, ctx, label: str | None = N
     logger.cmd(ctx.primary_id, label)
     ctx.command = command
     try:
-        # Reaction jam: tanda plugin sedang merespons.
         await ctx.react("⏳")
     except Exception:
         pass

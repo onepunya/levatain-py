@@ -1,6 +1,3 @@
-"""Status maintenance per command dan per kategori, disimpan di database."""
-
-
 def state(gdb: dict) -> dict:
     data = gdb.setdefault("settings", {}).setdefault("maintenanceList", {})
     data.setdefault("commands", [])

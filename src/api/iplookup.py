@@ -1,5 +1,4 @@
 
-"""Public IP lookup helpers (port of MD src/api/iplookup.js)."""
 from __future__ import annotations
 
 import socket
@@ -69,7 +68,6 @@ def get_cached_ip_info() -> dict:
     return _cache
 
 async def start_ip_watcher(port: int, interval: float = CACHE_TTL) -> None:
-    """Log public/local endpoint information initially and periodically."""
     async def announce(force: bool = True):
         info = await lookup_public_ip(force=force)
         local = get_local_ips()
@@ -85,7 +83,6 @@ async def start_ip_watcher(port: int, interval: float = CACHE_TTL) -> None:
         await __import__('asyncio').sleep(interval)
         await announce(True)
 
-# JavaScript-style compatibility names for modules ported from MD.
 getLocalIps = get_local_ips
 getHostname = get_hostname
 lookupPublicIp = lookup_public_ip

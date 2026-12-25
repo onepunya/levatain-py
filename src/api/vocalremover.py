@@ -1,5 +1,3 @@
-"""Vocal remover via myedit.online — port of levatain-md src/api/vocalremover.js."""
-
 from __future__ import annotations
 
 import asyncio
@@ -94,8 +92,6 @@ async def remove_vocals(buffer: bytes, filename: str = "audio.mp3", timeout_ms: 
             return response
 
         ts = next_ts()
-        # Sesi myedit butuh receipt + key terenkripsi (sama seperti MD).
-        # Satu kunci dipakai untuk receipt, s_token, dan URL sesi.
         receipt_plain = json.dumps(
             {"product": "MyEdit", "version": "3.9.0", "versiontype": "3.9.0", "platform": "web"},
             separators=(",", ":"),

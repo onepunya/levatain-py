@@ -73,7 +73,6 @@ async def run(sock, ctx):
             await ctx.reply(msg("need.image"))
             return
         await ctx.reply(msg("wait.upload_ai"))
-        # Arahkan model supaya hanya mengubah bagian yang diminta, bukan semua orang.
         guided = (
             f"{prompt}. Edit only the requested subject or area. "
             "Keep every other person, face and the background exactly the same."

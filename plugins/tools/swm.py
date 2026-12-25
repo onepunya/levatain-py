@@ -33,8 +33,6 @@ async def run(sock, ctx):
                 author=text,
                 mode="orig",
             )
-        # Neonize menulis ulang EXIF saat kirim sticker, jadi kirim name/packname
-        # dari sini supaya author benar-benar berubah.
         await ctx.send({"sticker": sticker, "name": pack, "packname": text})
     except Exception as exc:
         await ctx.reply(msg("fail.generic", {"msg": exc}))

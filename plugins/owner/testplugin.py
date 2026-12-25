@@ -1,5 +1,3 @@
-"""Owner plugin test helpers (expanded)."""
-
 from __future__ import annotations
 
 from src.core.loader import plugins

@@ -1,0 +1,18 @@
+[project]
+name = "levatain-py"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "neonize==0.13.0",
+    "segno>=1.6.1",
+    "httpx>=0.27",
+    "beautifulsoup4>=4.12",
+    "cryptography>=42",
+    "Pillow>=10.1",
+    "pytesseract>=0.3.10",
+    "yt-dlp>=2024.10.22",
+    "tzdata>=2024.1",
+]
+
+[dependency-groups]
+dev = ["watchfiles>=0.21"]

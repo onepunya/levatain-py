@@ -55,7 +55,6 @@ class Bot:
         if self.booted:
             return
         await init_db()
-        # load_plugins is synchronous and returns a counters dict — do not await it
         load_plugins(self.settings.plugins_dir)
         self.booted = True
 

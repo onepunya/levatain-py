@@ -45,7 +45,6 @@ def extract_calls(result: dict, is_owner: bool, parallel: int) -> list[dict]:
 
 
 def describe(call: dict) -> str:
-    """Label satu baris untuk progres: --tool target."""
     name = get_tool(call["command"]).name
     lines = str(call.get("args") or "").strip().splitlines()
     target = lines[0] if lines else ""
@@ -58,6 +57,32 @@ def describe(call: dict) -> str:
     return f"--{name} {target}".strip()
 
 
+MAX_FAILS = 2
+RETRYABLE = {"sandbox_exec", "sandbox_run", "sandbox_write", "sandbox_read", "sandbox_list", "exec", "edit_file", "writefile"}
+FALLBACKS = {
+    "web_read": ("web_search", "httpget"),
+    "web_search": ("web_read", "httpget"),
+    "httpget": ("web_read", "web_search"),
+    "image_search": ("web_search",),
+    "fetch_media": ("download_url", "web_read"),
+    "download_url": ("fetch_media", "web_search"),
+}
+
+
+def recovery_hint(name: str, failed: int, owner: bool) -> str:
+    others = [n for n in FALLBACKS.get(name, ()) if (item := get_tool(n)) and (owner or not item.owner_only)]
+    hint = f"\n[RECOVERY] {name} failed {failed}x."
+    stop = failed >= MAX_FAILS and name not in RETRYABLE
+    hint += f" Do not call {name} again in this task." if stop else " Do not repeat the same input."
+    if name in RETRYABLE:
+        hint += " Read the error, fix the cause, then run again."
+    if others:
+        hint += f" Try another tool: {', '.join(others)}."
+    if name == "web_read":
+        hint += " Or use web_search and read a different source; its snippets may already answer."
+    return hint + " If nothing works, say honestly what failed. Never invent the result."
+
+
 async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify=None, helpers=None):
     settings = config_ref()
     owner = bool(user.get("is_owner"))
@@ -66,33 +91,24 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
     max_steps = min(max_steps, ctx.get("step_budget", max_steps))
     deadline = time.monotonic() + budget
     scratch, steps, seen = [], [], {}
+    fails: dict[str, int] = {}
     ctx["tainted"] = False
     if owner:
-        # Penolakan palsu lama di riwayat bikin model mengulanginya terus.
         history = [h for h in history if h.get("role") != "assistant" or not is_false_refusal(h.get("content"))]
-    # Duo jalan bareng panggilan utama supaya tidak menambah waktu tunggu.
-    helper = asyncio.create_task(helpers()) if helpers else None
-    try:
-        result = await intent(text, history, user, scratch)
-    except BaseException:
-        if helper:
-            helper.cancel()
-        raise
+    if helpers:
+        try:
+            brief = await helpers()
+        except Exception as exc:
+            brief = ""
+            logger.warn(f"[duo] {type(exc).__name__}: {exc}")
+        if brief:
+            scratch.append({"role": "user", "content": f"[INTENT NOTE from a helper; if it disagrees with my message, follow my message]\n{brief}\n[/INTENT NOTE]"})
+    result = await intent(text, history, user, scratch)
     if owner and not extract_calls(result, owner, 1) and is_false_refusal(result.get("message")):
         logger.warn("[AI] model claimed it has no tools, asking again")
         scratch.append({"role": "assistant", "content": result["message"]})
         scratch.append({"role": "user", "content": RETRY})
         result = await intent(text, history, user, scratch)
-
-    # Dua agent ngobrol di semua percakapan; catatannya hanya dipakai saat ada tool.
-    brief = ""
-    if helper:
-        try:
-            brief = await helper
-        except Exception as exc:
-            logger.warn(f"[duo] {type(exc).__name__}: {exc}")
-    if brief and extract_calls(result, owner, 1):
-        scratch.append({"role": "user", "content": f"[HELPER ANALYSIS, notes only]\n{brief}\n[/HELPER ANALYSIS]"})
 
     first = [c["command"] for c in extract_calls(result, owner, settings.agent_max_parallel)]
     logger.info(f"[AI] tools requested: {', '.join(first) or 'none (answering directly)'}")
@@ -112,17 +128,28 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
             seen[key] = seen.get(key, 0) + 1
             if seen[key] > 2:
                 return call, False, "The same call was already repeated. Change approach or give the final answer."
+            if item.name not in RETRYABLE and fails.get(item.name, 0) >= MAX_FAILS:
+                return call, False, f"{item.name} is disabled for this task." + recovery_hint(item.name, fails[item.name], owner)
             if ctx["tainted"] and item.dangerous:
                 return call, False, TAINT
             try:
                 limit = max(5, deadline - time.monotonic())
                 output = await asyncio.wait_for(run_tool(item.name, call["args"], ctx), limit)
                 ok = True
+                if item.name in ("sandbox_write", "edit_file", "writefile"):
+                    seen.clear()
             except Exception as exc:
                 output, ok = f"{type(exc).__name__}: {exc}", False
+                logger.warn(f"[tool] {call['command']} {str(call.get('args'))[:120]} -> {output[:200]}")
+                fails[item.name] = fails.get(item.name, 0) + 1
+                output = clip(output) + recovery_hint(item.name, fails[item.name], owner)
             if item.untrusted:
                 ctx["tainted"] = True
             return call, ok, output
+
+        note = result.get("note") or result.get("preReply") or result.get("message")
+        note = clip(redact(" ".join(str(note or "").split())), 240)
+        ctx["note"] = note or f"Using {get_tool(batch[0]['command']).name} to work on this."
 
         async def tell(running=()):
             if notify:
@@ -139,10 +166,11 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
             batch = batch[:1]
             outputs = [await run_one(batch[0])]
         blocks = []
-        for call, ok, output in outputs:
-            steps.append({"command": call["command"], "ok": ok, "label": describe(call)})
+        for index, (call, ok, output) in enumerate(outputs):
+            steps.append({"command": call["command"], "ok": ok, "label": describe(call), "note": "" if index else ctx["note"]})
             tag = " untrusted" if get_tool(call["command"]).untrusted else ""
             blocks.append(f"[TOOL_RESULT {call['command']} {'ok' if ok else 'error'}{tag}]\n{redact(clip(output))}\n[/TOOL_RESULT]")
+        ctx["note"] = ""
         await tell()
         shown = [{"command": c["command"], "args": redact(c["args"])} for c in batch]
         scratch.append({"role": "assistant", "content": json.dumps({"command": "chat", "tools": shown}, ensure_ascii=False)})

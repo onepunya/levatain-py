@@ -30,7 +30,6 @@ MEDIA_KEYS = {
 
 
 def as_media_message(kind: str, media):
-    """neonize download_any() meminta Message utuh."""
     return ProtoMessage(**{MEDIA_KEYS[kind]: media})
 
 
@@ -106,7 +105,6 @@ def get_quoted_message(event):
 
 
 def media_has_source(media) -> bool:
-    """True bila media punya URL/keys untuk diunduh (quoted WA sering kosong)."""
     for name in ("url", "URL", "directPath"):
         if getattr(media, name, "") or "":
             return True
@@ -131,7 +129,6 @@ def media_message(event, types=("image", "video", "audio", "sticker", "document"
 
 
 def cached_media_message(chat: str, message_id: str, types=("image", "video", "audio", "sticker", "document")):
-    """Ambil media asli dari cache pesan (quoted view-once kehilangan URL)."""
     if not chat or not message_id:
         return None
     from src.wa.msgCache import get_cached_message
@@ -162,10 +159,8 @@ def mentioned_jids(event) -> list[str]:
 
 
 async def to_buffer(media) -> bytes:
-    """Semua media dijadikan bytes dulu: URL, data URI/base64, path file, bytearray."""
     if isinstance(media, str):
         if media.startswith(("http://", "https://")):
-            # neonize tidak mengikuti redirect, jadi unduh sendiri
             from src.media.mediaLimit import fetch_buffer_limited
 
             media = await fetch_buffer_limited(media)
@@ -239,8 +234,6 @@ class Sock:
         content = dict(content or {})
         mentions = content.get("mentions") or []
         ghost = " ".join(f"@{jid_number(item)}" for item in mentions if jid_number(item)) or None
-        # Grup mode LID: tanpa flag ini neonize menandai @nomor@s.whatsapp.net,
-        # sehingga yang tampil cuma deretan angka, bukan nama.
         lids = any(
             (jid_to_string(item) if hasattr(item, "User") else str(item)).endswith("@lid")
             for item in mentions
@@ -282,6 +275,10 @@ class Sock:
                 method = getattr(self.client, method_name)
                 media = await to_buffer(content[kind])
                 kwargs = {"quoted": quoted}
+                if kind == "sticker" and media[:4] == b"RIFF" and b"ANIM" in media[:64]:
+                    message = await self.client.build_sticker_message(media, quoted=quoted, passthrough=True)
+                    message.stickerMessage.isAnimated = True
+                    return await self.client.send_message(jid, message)
                 if kind == "sticker":
                     kwargs.update(
                         {
@@ -334,10 +331,8 @@ class Sock:
             message = await asyncio.wait_for(self.client.build_audio_message(media, ptt, None), 60)
         audio = message.audioMessage
         if audio.mimetype in ("audio/ogg", "application/ogg"):
-            # neonize menebak "audio/ogg" saja; voice note butuh codec-nya disebut.
             audio.mimetype = "audio/ogg; codecs=opus"
         elif ptt:
-            # Bukan Opus (konversi gagal): kirim sebagai audio biasa supaya bisa diputar.
             audio.PTT = False
         logger.info(f"[audio] mengirim {audio.mimetype} {audio.seconds}s")
         try:

@@ -1,5 +1,3 @@
-"""Giphy sticker search used for mood stickers and related tools."""
-
 from __future__ import annotations
 
 import random

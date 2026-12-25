@@ -1,4 +1,3 @@
-"""GitHub-backed remote database (port of MD remoteDb.js)."""
 from __future__ import annotations
 
 import base64

@@ -96,7 +96,6 @@ async def load_db() -> dict:
     if _db is not None:
         return _db
     path = _db_path()
-    # Prefer remote GitHub DB when configured
     try:
         from src.storage import remote_db
 
@@ -178,7 +177,6 @@ async def flush_db() -> None:
 
         ok = await remote_db.push_remote_db(_db, _remote_sha)
         if ok:
-            # refresh sha after push
             current = await remote_db.fetch_remote_db()
             if current:
                 _remote_sha = current.get("sha")

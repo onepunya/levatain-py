@@ -1,5 +1,3 @@
-"""Media size limits and helpers for remote media send/download."""
-
 from __future__ import annotations
 
 import httpx
@@ -92,7 +90,6 @@ async def ensure_url_under_limit(url: str, headers: dict | None = None) -> int:
 
 
 async def _fetch_media(url: str, headers: dict | None = None, timeout: float = 60.0) -> tuple[bytes, str]:
-    """Unduh media (ikut redirect), batasi ukuran, tolak balasan yang bukan media."""
     hdrs = dict(headers or {})
     if not any(key.lower() == "user-agent" for key in hdrs):
         hdrs["User-Agent"] = DEFAULT_UA
@@ -139,11 +136,9 @@ async def send_remote_media(
     mimetype: str | None = None,
     file_name: str | None = None,
 ):
-    """Send media by URL (neonize accepts URL strings). Signature matches plugin call sites."""
     if not url:
         raise ValueError("Empty media URL.")
     data, content_type = await _fetch_media(url)
-    # sama seperti sendAnyMedia di JS: tipe asli dari server menang atas tebakan
     real = content_type.split("/")[0]
     type = real if real in ("image", "video", "audio") else (type or "video").lower()
     if type == "video":

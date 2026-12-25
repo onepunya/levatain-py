@@ -1,4 +1,3 @@
-"""Tool agen tambahan, hanya pustaka standar."""
 import base64
 import hashlib
 import json

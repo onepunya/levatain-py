@@ -7,7 +7,6 @@ from src.wa.messages import msg
 
 
 def _to_png(buffer: bytes) -> bytes:
-    """Sticker webp (termasuk animasi) diubah ke PNG agar bisa tampil sebagai gambar."""
     try:
         image = Image.open(BytesIO(buffer))
         if getattr(image, "is_animated", False):

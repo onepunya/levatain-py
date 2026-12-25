@@ -1,4 +1,3 @@
-"""Upload image to Gemini push storage (port of MD gemini-upload.js)."""
 from __future__ import annotations
 
 import re

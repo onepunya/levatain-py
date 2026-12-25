@@ -1,4 +1,3 @@
-"""Voice / TTS helpers — Speechma (best-effort) → Naga multi-model."""
 from __future__ import annotations
 
 import asyncio
@@ -98,12 +97,10 @@ async def naga_tts(text: str, voice: str | None = None, model: str | None = None
 async def generate_voice_note(text: str, voice: str | None = None) -> bytes:
     settings = config_ref()
     chosen = voice or "Shimmer"
-    # Match MD: generic Naga voices use configured Speechma voice; custom voice IDs pass through.
     speechma_voice = settings.speechma_voice if chosen in ("Shimmer", "bella", None, "") else chosen
     try:
         from src.api.speechma import SpeechmaError, _captcha_key, synthesize
 
-        # Tanpa solver CAPTCHA, Speechma pasti gagal: jangan buang 5 percobaan.
         if not (shutil.which("tesseract") or _captcha_key()):
             raise RuntimeError("no CAPTCHA solver")
 

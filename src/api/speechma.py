@@ -1,7 +1,3 @@
-"""Speechma TTS client ported from the MD implementation.
-
-CAPTCHA flow: local Tesseract OCR first, then 2Captcha when configured.
-"""
 from __future__ import annotations
 
 import asyncio

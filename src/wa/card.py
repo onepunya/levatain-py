@@ -72,7 +72,6 @@ def render_card(title: str, subtitle: str, rows: list, footer: str = "") -> str:
 
 
 async def send_card(sock, jid, rows: list, title: str = "", subtitle: str = "", footer: str = "", raw=None):
-    """Android: kartu WebUI seperti versi JS. iOS atau gagal kirim: teks."""
     if raw is not None and detect_device(raw) != "ios":
         try:
             html = render_info_card(title, subtitle, rows, footer)

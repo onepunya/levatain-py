@@ -1,4 +1,3 @@
-"""Editable progress messages in chat (port of MD progress.js)."""
 from __future__ import annotations
 
 import asyncio
@@ -49,11 +48,9 @@ class ProgressMessage:
             if not force and time.monotonic() - self._last_edit < self.min_interval:
                 return
             if force and wait > 0:
-                # Edit yang terlalu rapat sering tidak sempat tampil di WhatsApp.
                 await asyncio.sleep(wait)
             try:
                 if self._key and self._edit_ok:
-                    # send_message mengembalikan None bila edit gagal
                     result = await self.sock.send_message(self.chat, {"text": text, "edit": self._key})
                     if result is not None:
                         self._last_text = text

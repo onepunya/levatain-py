@@ -1,8 +1,3 @@
-"""DeepFakeMaker clothes remover plugin (port of MD deepmaker.js).
-
-Membuat akun sementara + verifikasi email otomatis, lalu memakai API bertanda tangan.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -214,7 +209,6 @@ async def _api(
         return await _request(client, method, f"{API_BASE}{path}", token, body)
 
 
-# ── temp email ────────────────────────────────────────────────────────────────
 
 
 def _links(text: str) -> list[str]:
@@ -265,7 +259,6 @@ async def _wait_verify_link(address: str, max_wait: float = 180) -> str | None:
 
 
 async def _create_account(bar=None) -> dict:
-    """Register → verifikasi email → login. Mengembalikan token & email."""
     last_error = None
     async with httpx.AsyncClient(timeout=120, follow_redirects=True) as client:
         for attempt in range(1, 4):
@@ -332,7 +325,6 @@ async def _sign_get(
     method: str = "GET",
     body: dict | None = None,
 ):
-    """Tanda tangani request. Parameter tambahan GET masuk query, POST masuk body."""
     query = httpx.QueryParams(_sign_params(extra or {}))
     full = f"{url}?{query}"
     return await _request(client, method, full, token, body=body)

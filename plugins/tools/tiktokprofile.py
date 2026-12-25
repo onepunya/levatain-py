@@ -1,5 +1,3 @@
-"""TikTok profile — baca data publik dari halaman profil tiktok.com."""
-
 from __future__ import annotations
 
 import json

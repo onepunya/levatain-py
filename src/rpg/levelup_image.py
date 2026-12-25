@@ -1,4 +1,3 @@
-"""Kartu level up PNG (padanan levelup-svg.js, digambar dengan Pillow)."""
 from io import BytesIO
 
 from PIL import Image, ImageDraw, ImageFont

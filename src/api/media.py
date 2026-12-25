@@ -114,7 +114,6 @@ async def tourl(buffer: bytes, mimetype: str = "application/octet-stream") -> st
     return await upload_to_url(buffer, mimetype)
 
 async def tiktok(url: str) -> dict:
-    """TikWM downloader matching the mediaApi.tiktok response shape."""
     import asyncio
     base = "https://www.tikwm.com"
     def absolute(value):
@@ -140,7 +139,6 @@ async def tiktok(url: str) -> dict:
             "duration": data.get("duration"), "format": "mp4", "media": media,
             "cover": absolute(data.get("cover")), "size": data.get("size") or "unknown"}
 
-# Keep a single import surface equivalent to MD mediaApi.
 async def ytdl(url, format="mp4", on_progress=None):
     from src.api.youtube import yt_download
     return await yt_download(url, format, on_progress)

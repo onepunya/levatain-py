@@ -1,5 +1,3 @@
-"""Sticker Audio — gabung gambar/stiker + audio/VN (port MD saudio.js via Neonize)."""
-
 from __future__ import annotations
 
 import asyncio
@@ -140,7 +138,6 @@ async def _send_audio_sticker(sock, jid, audio_buf: bytes, visual_buf: bytes):
     assert_buffer_under_limit(opus, "upload")
     assert_buffer_under_limit(webp, "upload")
 
-    # Neonize aioze: build_audio_message/build_sticker_message adalah coroutine.
     audio_msg = await client.build_audio_message(opus, ptt=False)
     sticker_msg = await client.build_sticker_message(webp, passthrough=True)
     if not sticker_msg.HasField("stickerMessage"):
@@ -148,15 +145,12 @@ async def _send_audio_sticker(sock, jid, audio_buf: bytes, visual_buf: bytes):
     if not audio_msg.HasField("audioMessage"):
         raise RuntimeError("build_audio_message did not fill audioMessage")
 
-    # WA hanya memutar audio pada sticker bila dikirim lewat field 134
-    # (audioStickerMessage / FutureProofMessage), sama seperti versi MD.
     from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import FutureProofMessage, Message
 
     sticker = sticker_msg.stickerMessage
     sticker.mimetype = "image/webp"
     sticker.audioMessage.CopyFrom(audio_msg.audioMessage)
 
-    # Nama field protobuf: mediaKeyDomain (1) dan e2EeMediaKey (2), bukan mediaKey.
     audio_key = bytes(sticker.audioMessage.mediaKey)
     sticker_key = bytes(sticker.mediaKey)
     if audio_key:
@@ -201,7 +195,6 @@ async def run(sock, ctx):
 
     visual = await _download_part(sock, visual_part) if visual_part else None
     if visual is None and quoted_visual:
-        # Quoted media sering kehilangan URL; ctx.download bisa ambil dari cache.
         visual = await ctx.download("image", "sticker")
     audio = await _download_part(sock, audio_part) if audio_part else None
     if audio is None and quoted_audio:

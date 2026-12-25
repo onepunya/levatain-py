@@ -1,13 +1,15 @@
 import asyncio
 import ipaddress
+import os
 import re
 import socket
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse, quote
 
 import httpx
 from bs4 import BeautifulSoup
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+from src.util.logger import logger
 
 
 async def assert_public_url(url: str) -> str:
@@ -30,7 +32,12 @@ async def assert_public_url(url: str) -> str:
 
 
 async def safe_fetch(url: str, method: str = "GET", headers: dict | None = None, body=None, max_bytes: int = 1_500_000) -> dict:
-    headers = {"user-agent": UA, **(headers or {})}
+    headers = {
+        "user-agent": UA,
+        "accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+        "accept-language": "id-ID,id;q=0.9,en;q=0.8",
+        **(headers or {}),
+    }
     async with httpx.AsyncClient(timeout=20, follow_redirects=False) as client:
         for _ in range(5):
             url = await assert_public_url(url)
@@ -85,28 +92,109 @@ def parse_page(html: str, base: str) -> dict:
     return {"title": title, "text": text, "links": links, "media": media}
 
 
+STOPWORDS = frozenset(
+    "the and for with what how you your from about into info information latest news "
+    "yang dan untuk dari dengan apa cara itu ini tentang terbaru berita".split()
+)
+
+
+def relevant(query: str, results: list[dict]) -> list[dict]:
+    words = {w for w in re.findall(r"\w+", query.lower()) if len(w) > 2 and w not in STOPWORDS}
+    if not words:
+        return results
+    need = 1 if len(words) < 3 else 2
+
+    def hits(item: dict) -> int:
+        blob = f"{item['title']} {item['snippet']} {item['url']}".lower()
+        return sum(w in blob for w in words)
+
+    return [r for r in results if hits(r) >= need]
+
+
+def _scrape(html: str, row: str, link: str, snippet: str) -> list[dict]:
+    results = []
+    for node in BeautifulSoup(html, "html.parser").select(row):
+        anchor = node.select_one(link)
+        if not anchor:
+            continue
+        href = anchor.get("href", "")
+        href = parse_qs(urlparse(href).query).get("uddg", [href])[0]
+        text = node.select_one(snippet)
+        results.append({"title": anchor.get_text(" ", strip=True), "url": href, "snippet": text.get_text(" ", strip=True) if text else ""})
+    return results
+
+
+async def _duckduckgo(client, query):
+    response = await client.post("https://html.duckduckgo.com/html/", data={"q": query})
+    return _scrape(response.text, ".result", "a.result__a", ".result__snippet")
+
+
+async def _mojeek(client, query):
+    response = await client.get("https://www.mojeek.com/search", params={"q": query})
+    return _scrape(response.text, "ul.results-standard li", "h2 a", "p.s")
+
+
+async def _bing(client, query):
+    response = await client.get("https://www.bing.com/search", params={"q": query})
+    return _scrape(response.text, "li.b_algo", "h2 a", "p")
+
+
+async def _wikipedia(client, query):
+    found = []
+    for lang in ("id", "en"):
+        response = await client.get(
+            f"https://{lang}.wikipedia.org/w/api.php",
+            params={"action": "query", "list": "search", "srsearch": query, "srlimit": 4, "format": "json"},
+        )
+        for row in response.json().get("query", {}).get("search", []):
+            found.append({
+                "title": row["title"],
+                "url": f"https://{lang}.wikipedia.org/wiki/{quote(row['title'].replace(' ', '_'))}",
+                "snippet": BeautifulSoup(row.get("snippet", ""), "html.parser").get_text(),
+            })
+    return found
+
+
+async def _langsearch(query: str, key: str) -> list[dict]:
+    async with httpx.AsyncClient(timeout=20) as client:
+        response = await client.post(
+            "https://api.langsearch.com/v1/web-search",
+            headers={"Authorization": f"Bearer {key}"},
+            json={"query": query, "count": 6},
+        )
+    if response.status_code != 200:
+        raise RuntimeError(f"HTTP {response.status_code}: {response.text[:150]}")
+    rows = response.json()["data"]["webPages"]["value"]
+    return [
+        {"title": r.get("name") or r["url"], "url": r["url"], "snippet": (r.get("snippet") or "")[:500]}
+        for r in rows
+    ]
+
+
 async def web_search(query: str) -> list[dict]:
-    async with httpx.AsyncClient(timeout=20, follow_redirects=True, headers={"user-agent": UA}) as client:
-        response = await client.post("https://html.duckduckgo.com/html/", data={"q": query})
-        results = []
-        for node in BeautifulSoup(response.text, "html.parser").select(".result"):
-            link = node.select_one("a.result__a")
-            if not link:
+    key = os.environ.get("LANGSEARCH_API_KEY", "").strip()
+    if key:
+        try:
+            results = await _langsearch(query, key)
+            logger.info(f"[search] langsearch: {len(results)} results")
+            if results:
+                return results
+        except Exception as exc:
+            logger.warn(f"[search] langsearch: {type(exc).__name__}: {exc}")
+    headers = {"user-agent": UA, "accept-language": "id-ID,id;q=0.9,en;q=0.8"}
+    async with httpx.AsyncClient(timeout=10, follow_redirects=True, headers=headers) as client:
+        for engine in (_duckduckgo, _mojeek, _bing, _wikipedia):
+            name = engine.__name__.strip("_")
+            try:
+                found = await engine(client, query)
+            except Exception as exc:
+                logger.warn(f"[search] {name}: {type(exc).__name__}: {exc}")
                 continue
-            href = link.get("href", "")
-            href = parse_qs(urlparse(href).query).get("uddg", [href])[0]
-            snippet = node.select_one(".result__snippet")
-            results.append({"title": link.get_text(strip=True), "url": href, "snippet": snippet.get_text(" ", strip=True) if snippet else ""})
-        if not results:
-            response = await client.get("https://www.bing.com/search", params={"q": query})
-            for node in BeautifulSoup(response.text, "html.parser").select("li.b_algo"):
-                link = node.select_one("h2 a")
-                if link:
-                    snippet = node.select_one("p")
-                    results.append({"title": link.get_text(strip=True), "url": link.get("href"), "snippet": snippet.get_text(" ", strip=True) if snippet else ""})
-    if not results:
-        raise RuntimeError("The search returned no results.")
-    return results[:6]
+            results = relevant(query, found)
+            logger.info(f"[search] {name}: {len(results)} of {len(found)} results match")
+            if results:
+                return results[:6]
+    raise RuntimeError("No search engine returned relevant results.")
 
 
 async def image_search(query: str) -> list[dict]:

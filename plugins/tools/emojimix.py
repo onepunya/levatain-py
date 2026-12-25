@@ -6,7 +6,6 @@ from src.core.plugin import plugin
 from src.util.sticker import make_sticker
 
 API = "https://emojik.vercel.app/s/{}_{}?size=512"
-# Satu emoji utuh, termasuk warna kulit, variation selector, dan gabungan ZWJ.
 _ONE = r"[\U0001F000-\U0001FAFF\u2300-\u2BFF][\uFE0F\U0001F3FB-\U0001F3FF]*"
 EMOJI = re.compile(rf"{_ONE}(?:\u200D{_ONE})*")
 

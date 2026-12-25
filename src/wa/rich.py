@@ -96,7 +96,6 @@ async def _relay_interactive(sock, jid, interactive: dict, media: Message | None
             header.videoMessage.CopyFrom(media.videoMessage)
         else:
             header.imageMessage.CopyFrom(media.imageMessage)
-    # neonize (Go) menambahkan node <biz> native_flow secara otomatis
     return await sock.client.send_message(to_jid(jid), message)
 
 

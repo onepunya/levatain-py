@@ -46,7 +46,6 @@ def cache_message(event) -> None:
     key = f"{chat}:{message_id}"
     _store.pop(key, None)
     _store[key] = (event.Message, stamp)
-    # View-once quoted sering kehilangan chat JID, jadi simpan indeks per ID.
     _by_id.pop(message_id, None)
     _by_id[message_id] = (event.Message, stamp)
     if len(_store) > MAX_ENTRIES or len(_by_id) > MAX_ENTRIES:

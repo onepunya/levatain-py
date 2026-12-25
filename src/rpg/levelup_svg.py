@@ -1,4 +1,3 @@
-"""Level-up celebration card SVG (port of MD levelup-svg.js)."""
 from __future__ import annotations
 
 import html

@@ -161,7 +161,6 @@ async def _mymemory_translate(text: str, target_code: str) -> str:
     from urllib.parse import quote
 
     email = f"&de={settings.translate_email}" if settings.translate_email else ""
-    # Auto-detect source as id|en pair toward target
     pair = f"auto|{target_code}"
     url = f"https://api.mymemory.translated.net/get?q={quote(text[:450])}&langpair={pair}{email}"
     async with httpx.AsyncClient(timeout=30) as client:

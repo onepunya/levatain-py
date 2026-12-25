@@ -1,5 +1,3 @@
-"""Adult video download via Dirpy (port of MD porndl.js)."""
-
 from __future__ import annotations
 
 import asyncio
@@ -50,11 +48,8 @@ async def download(url: str, type: str = "video") -> dict:
     async with httpx.AsyncClient(
         timeout=90, follow_redirects=True, headers=headers
     ) as client:
-        # Resolve via Dirpy share form
         page = await client.get(f"{BASE}/", params={"url": url})
         html = page.text
-        # Try API-style endpoints used by Dirpy studio
-        # Fallback: scrape download form if present
         form = None
         for tag in _find_tags(html, "form"):
             if (
@@ -63,12 +58,10 @@ async def download(url: str, type: str = "video") -> dict:
             ):
                 form = tag
                 break
-        # Direct status/download flow via POST /studio when panel exists
         csrf = None
         m = re.search(r'name=["\']csrf_token["\']\s+value=["\']([^"\']+)', html)
         if m:
             csrf = m.group(1)
-        # Attempt studio submit
         data = {
             "url": url,
             "file_type": type,
@@ -81,7 +74,6 @@ async def download(url: str, type: str = "video") -> dict:
             payload = {}
         request_id = payload.get("request_id")
         if not request_id:
-            # Try parse location / alternate
             loc = begin.headers.get("location")
             if loc and loc.startswith("http"):
                 return {

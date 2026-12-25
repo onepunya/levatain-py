@@ -1,4 +1,3 @@
-"""Sesi web Gemini memakai GEMINI_COOKIE (port gemini-session.js)."""
 import asyncio
 import hashlib
 import json
@@ -37,7 +36,6 @@ class GeminiError(RuntimeError):
 
 
 async def _request(method: str, url: str, headers: dict, data=None, timeout: float = 30) -> httpx.Response:
-    # Default IPv4, sama seperti GEMINI_IP_FAMILY di MD.
     local = "0.0.0.0" if os.environ.get("GEMINI_IP_FAMILY", "4") == "4" else None
     transport = httpx.AsyncHTTPTransport(local_address=local)
     headers = dict(headers)

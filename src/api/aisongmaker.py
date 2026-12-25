@@ -1,4 +1,3 @@
-"""Async Python port of src/api/aisongmaker.js. Keep endpoint and payload parity."""
 import asyncio
 import base64
 import hashlib
@@ -123,7 +122,6 @@ class AisongMakerClient:
             logger.warn(f"[aisong] failed to save session: {exc}")
 
     async def ensure_session(self, min_credit: int = 10, force_new: bool = False, on_status=None) -> dict:
-        """Pastikan ada sesi valid. Kalau kosong/kredit habis, buat akun baru otomatis."""
         async def status(text):
             if not on_status:
                 return None
@@ -204,7 +202,6 @@ class AisongMakerClient:
         return None
 
     async def auto_login(self, email: str | None = None, on_status=None) -> dict:
-        """Buat akun AisongMaker lewat OTP email sementara, lalu simpan sesi."""
         async def status(text):
             if not on_status:
                 return None
@@ -485,7 +482,6 @@ class AisongMakerClient:
             {"accept-profile": "public"},
         )
 
-    # Compatibility aliases used by existing Python plugins.
     async def refresh(self): return await self.refresh_session()
     async def upload_audio(self, data, file_name="audio.mp3", file_type="audio/mpeg"):
         return (await self.upload_song_audio(data, file_name, file_type))["url"]

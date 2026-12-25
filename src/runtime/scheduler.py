@@ -43,7 +43,6 @@ BMKG_HEADERS = {
 
 
 async def fetch_gempa() -> dict:
-    """Ambil gempa terbaru. www.bmkg.go.id/data sering 403, jadi pakai endpoint TEWS."""
     last_error = None
     for url in (AUTOGEMPA_URL, TEWS_URL):
         try:

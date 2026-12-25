@@ -62,9 +62,16 @@ async def web_read(args, ctx):
     tokens = args.split()
     if not tokens:
         raise ValueError("URL is required.")
-    result = await web.safe_fetch(tokens[0])
+    url = tokens[0].strip("<>()[]\"'`.,")
+    if "://" not in url:
+        url = f"https://{url}"
+    result = await web.safe_fetch(url)
+    if result["status"] >= 400:
+        raise RuntimeError(f"HTTP {result['status']}: the site refused or does not have this page. Try another source.")
     page = web.parse_page(web.decode(result), result["url"])
     offset = next((int(t) for t in tokens[1:] if t.isdigit()), 0)
+    if len(page["text"]) < 80 and len(tokens) == 1:
+        raise RuntimeError("The page has no readable text (it probably needs JavaScript).")
     text = f"{UNTRUSTED}\n{page['title']}\n{result['url']}\n({len(page['text'])} karakter)\n\n{page['text'][offset:offset + 6000]}"
     flags = {t.lower() for t in tokens[1:]}
     if "links" in flags:

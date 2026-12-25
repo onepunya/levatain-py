@@ -15,7 +15,7 @@ def _interface(item) -> dict:
 async def run(sock, ctx):
     args = ctx.raw_args.lower().split()
     data = state(ctx.gdb)
-    if not args:  # tanpa argumen: maintenance seluruh bot, seperti sebelumnya
+    if not args:
         settings = ctx.gdb["settings"]
         settings["maintenance"] = not settings.get("maintenance")
         await ctx.save_db()
@@ -44,7 +44,7 @@ async def run(sock, ctx):
     else:
         key, known = "commands", name in plugins
         if known:
-            name = _interface(plugins[name])["cmd"][0]  # alias ikut terblokir
+            name = _interface(plugins[name])["cmd"][0]
     if args[0] == "on":
         if not known:
             await ctx.reply(f"❌ *{name}* not found.")

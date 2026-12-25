@@ -55,10 +55,12 @@
 git clone https://github.com/onepunya/levatain-py.git
 cd levatain-py
 
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install uv
+uv sync
 
-pip install -r requirements.txt
+uv run index.py                # normal
+uv run dev.py                  # dev: auto-restart on file changes
+# hosting panel: use start.py as the startup file
 ```
 
 ## Configuration
@@ -79,6 +81,7 @@ cp .env.example .env
 | `GEMINI_COOKIE` | Gemini cookie for AI features. |
 | `GEMINI_API_KEY` | Alternative to the Gemini cookie. |
 | `GEMINI_MODEL` | Gemini model, default `gemini-2.5-flash`. |
+| `LANGSEARCH_API_KEY` | API key for web search (LangSearch). Optional; without it, scraped search engines are used. |
 | `DASHBOARD_PORT` | Dashboard port, default `2000`. |
 | `DASHBOARD_PASSWORD` | Dashboard password. Required to open the panel. |
 | `LIMIT_RESET_HOURS` | Limit reset interval, default `3` hours. |

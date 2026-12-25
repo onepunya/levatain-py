@@ -1,4 +1,3 @@
-"""Offline parity tests for the Speechma and YouTube API ports."""
 from __future__ import annotations
 
 import asyncio
@@ -115,7 +114,7 @@ def test_youtube_play_python_plugin_contract(monkeypatch):
         return {"url": "https://youtu.be/abcdefghijk", "title": "Song", "author": "Artist", "duration": "2:00", "thumbnail": "thumb"}
 
     async def download(*args, **kwargs):
-        return {"title": "Song", "thumbnail": "thumb", "data": b"mp3", "size": 3, "backend": "savetube"}
+        return {"title": "Song", "thumbnail": "thumb", "data": b"mp3", "size": 3, "backend": "ytdownloaderhub"}
 
     monkeypatch.setattr(youtube, "resolve_video_meta", resolve)
     monkeypatch.setattr(youtube, "yt_download", download)
@@ -125,47 +124,10 @@ def test_youtube_play_python_plugin_contract(monkeypatch):
     assert result["source_video"] == "https://youtu.be/abcdefghijk"
 
 
-def test_youtube_backend_fallback_order(monkeypatch):
-    calls = []
+def test_youtube_uses_ytdownloaderhub(monkeypatch):
+    async def fake(url, fmt):
+        return {"download_url": f"https://cdn.test/file.{fmt}", "backend": "ytdownloaderhub"}
 
-    async def fail_savetube(*args):
-        calls.append("savetube")
-        raise RuntimeError("down")
-
-    async def fail_ytmp3(*args):
-        calls.append("ytmp3ing")
-        raise RuntimeError("down")
-
-    async def succeed_jaky(*args):
-        calls.append("jaky")
-        return {"download_url": "https://cdn.test/audio.mp3", "backend": "jaky"}
-
-    monkeypatch.setattr(youtube, "savetube_download", fail_savetube)
-    monkeypatch.setattr(youtube, "ytmp3_ing_download", fail_ytmp3)
-    monkeypatch.setattr(youtube, "jaky_info", succeed_jaky)
+    monkeypatch.setattr(youtube, "hub_download_link", fake)
     result = asyncio.run(youtube.get_download_link("https://youtu.be/abcdefghijk", "mp3"))
-    assert result["backend"] == "jaky"
-    assert calls == ["savetube", "ytmp3ing", "jaky"]
-
-
-def test_youtube_mp4_fallback_skips_audio_only_backend(monkeypatch):
-    calls = []
-
-    async def fail_savetube(*args):
-        calls.append("savetube")
-        raise RuntimeError("down")
-
-    async def succeed_jaky(*args):
-        calls.append("jaky")
-        return {"download_url": "https://cdn.test/video.mp4", "backend": "jaky"}
-
-    async def unexpected_ytmp3(*args):
-        calls.append("ytmp3ing")
-        raise AssertionError("MP4 must not use audio-only backend")
-
-    monkeypatch.setattr(youtube, "savetube_download", fail_savetube)
-    monkeypatch.setattr(youtube, "ytmp3_ing_download", unexpected_ytmp3)
-    monkeypatch.setattr(youtube, "jaky_info", succeed_jaky)
-    result = asyncio.run(youtube.get_download_link("https://youtu.be/abcdefghijk", "mp4"))
-    assert result["backend"] == "jaky"
-    assert calls == ["savetube", "jaky"]
+    assert result["backend"] == "ytdownloaderhub"

@@ -37,6 +37,18 @@ def command_list(is_owner: bool) -> str:
     return "\n".join(rows)
 
 
+AUTOLINK = re.compile(r"\[([^\[\]\s]+)\]\((?:https?://(?:www\.google\.com/search\?q=)?)?([^()\s]+)\)")
+
+
+def unlink(text: str) -> str:
+    def plain(match):
+        label, target = match[1], match[2]
+        same = re.sub(r"^https?://", "", label).rstrip("/") == target.rstrip("/")
+        return label if same else match[0]
+
+    return AUTOLINK.sub(plain, str(text))
+
+
 def parse_reply(text: str) -> dict:
     text = re.sub(r"<think>.*?(</think>|$)", "", str(text or ""), flags=re.S | re.I).strip()
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text).strip()
@@ -48,7 +60,6 @@ def parse_reply(text: str) -> dict:
         except ValueError:
             data = None
     if isinstance(data, dict) and "command" not in data:
-        # Model kadang lupa "command" padahal minta tool; jangan sampai tool-nya hilang.
         asked = data.get("tools")
         has_tools = isinstance(asked, list) and any(isinstance(t, dict) and t.get("command") for t in asked)
         if has_tools or (start == 0 and isinstance(data.get("message"), str)):
@@ -57,16 +68,21 @@ def parse_reply(text: str) -> dict:
         if re.match(r'\{\s*"(command|message)"', text):
             return {"command": "chat", "args": "", "message": "⚠️ Broken AI response. Please send it again.", "error": True}
         return {"command": "chat", "args": "", "message": text}
-    tools = [t for t in data.get("tools") or [] if isinstance(t, dict) and t.get("command")]
+    tools = [
+        {**t, "args": unlink(t.get("args") or "")}
+        for t in data.get("tools") or []
+        if isinstance(t, dict) and t.get("command")
+    ]
     return {
         "command": str(data.get("command") or "chat"),
-        "args": str(data.get("args") or ""),
-        "message": str(data.get("message") or ""),
+        "args": unlink(data.get("args") or ""),
+        "message": unlink(data.get("message") or ""),
         "messages": [str(m) for m in data.get("messages") or [] if str(m).strip()],
         "tools": tools,
         "remember": data.get("remember") if isinstance(data.get("remember"), dict) else {},
         "voice": data.get("voice") is True,
         "preReply": str(data.get("preReply") or ""),
+        "note": str(data.get("note") or ""),
     }
 
 
