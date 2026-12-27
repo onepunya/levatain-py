@@ -59,7 +59,7 @@ async def handle_message_revoke(sock, event) -> bool:
     if protocol.type not in (0,):
         return False
     key = protocol.key
-    chat = str(key.remoteJID or event.Info.MessageSource.Chat)
+    chat = str(key.remoteJid or event.Info.MessageSource.Chat)
     message_id = key.ID
     if not claim_revoke(chat, message_id):
         return True

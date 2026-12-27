@@ -2,7 +2,7 @@ import json
 import re
 
 from google.protobuf.json_format import ParseDict
-from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message
+from src.wa.compat import Message
 
 from src.util.logger import logger
 from src.util.utils import fetch_buffer
@@ -100,7 +100,7 @@ async def _relay_interactive(sock, jid, interactive: dict, media: Message | None
 
 
 def _button(name: str, params: dict) -> dict:
-    return {"name": name, "buttonParamsJSON": json.dumps(params)}
+    return {"name": name, "buttonParamsJson": json.dumps(params)}
 
 
 async def send_lang_picker(sock, jid, device: str, quoted=None):

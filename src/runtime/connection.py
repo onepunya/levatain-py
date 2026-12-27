@@ -3,21 +3,7 @@ import signal
 import time
 
 import segno
-from neonize.aioze.client import NewAClient
-from neonize.aioze.events import (
-    CallOfferEv,
-    ConnectedEv,
-    DisconnectedEv,
-    GroupInfoEv,
-    JoinedGroupEv,
-    KeepAliveRestoredEv,
-    KeepAliveTimeoutEv,
-    LoggedOutEv,
-    MessageEv,
-    PairStatusEv,
-    PushNameEv,
-    StreamReplacedEv,
-)
+from src.wa.compat import NewAClient
 
 from src.config import config_ref
 from src.core.loader import load_plugins, plugins
@@ -59,20 +45,16 @@ class Bot:
         self.booted = True
 
     def _build_client(self) -> NewAClient:
-        client = NewAClient(str(self.settings.session_path))
-        client.qr(self._on_qr)
-        client.event(MessageEv)(self._on_message)
-        client.event(PushNameEv)(self._on_push_name)
-        client.event(GroupInfoEv)(self._on_group_info)
-        client.event(CallOfferEv)(self._on_call)
-        client.event(JoinedGroupEv)(self._on_joined_group)
-        client.event(ConnectedEv)(self._on_connected)
-        client.event(DisconnectedEv)(self._on_disconnected)
-        client.event(PairStatusEv)(self._on_pair_status)
-        client.event(LoggedOutEv)(self._on_logged_out)
-        client.event(StreamReplacedEv)(self._on_stream_replaced)
-        client.event(KeepAliveTimeoutEv)(self._on_keepalive_timeout)
-        client.event(KeepAliveRestoredEv)(self._on_keepalive_restored)
+        client = NewAClient(str(self.settings.session_path.parent / "stareys"))
+        client.on("qr", self._on_qr)
+        client.on("message", self._on_message)
+        client.on("push_name", self._on_push_name)
+        client.on("group_info", self._on_group_info)
+        client.on("call", self._on_call)
+        client.on("joined_group", self._on_joined_group)
+        client.on("connected", self._on_connected)
+        client.on("disconnected", self._on_disconnected)
+        client.on("logged_out", self._on_logged_out)
         return client
 
     async def _on_qr(self, client, qr_data) -> None:
@@ -187,25 +169,10 @@ class Bot:
         runtime_state.set_connected(False)
         logger.warning(f"Disconnected (status={getattr(event, 'status', '?')})")
 
-    async def _on_pair_status(self, client, event) -> None:
-        if event.Status == PairStatusEv.ERROR:
-            logger.error(f"Pairing failed: {event.Error}")
-            return
-        logger.info(f"Paired as {jid_to_string(event.ID)}")
-
     async def _on_logged_out(self, client, event) -> None:
         self.logged_out = True
         self.stopping = True
         logger.error("Session logged out! Delete the session/ folder and restart.")
-
-    async def _on_stream_replaced(self, client, event) -> None:
-        logger.error("Session replaced by another device. Stop the other instance.")
-
-    async def _on_keepalive_timeout(self, client, event) -> None:
-        logger.warning("Keepalive timeout")
-
-    async def _on_keepalive_restored(self, client, event) -> None:
-        logger.info("Keepalive restored")
 
     def _install_signals(self) -> None:
         loop = asyncio.get_running_loop()

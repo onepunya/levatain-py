@@ -77,7 +77,7 @@ class Context:
 
         info = context_info(self.raw)
         found = media_message(self.raw, wanted)
-        stanza = getattr(info, "stanzaID", "") if info is not None else ""
+        stanza = getattr(info, "stanzaId", "") if info is not None else ""
         if not stanza and isinstance(self.quoted, dict):
             stanza = self.quoted.get("stanzaId") or ""
         if not found and stanza:

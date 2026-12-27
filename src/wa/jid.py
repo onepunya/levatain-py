@@ -1,7 +1,7 @@
 import re
 from time import monotonic
 
-from neonize.utils import JIDToNonAD, build_jid
+from src.wa.compat import JIDToNonAD, build_jid
 
 USER_SERVER = "s.whatsapp.net"
 GROUP_SERVER = "g.us"

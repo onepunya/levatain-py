@@ -14,7 +14,7 @@ async def run(sock, ctx):
         await ctx.reply(msg("need.command"))
         return
     raw_hash = (
-        getattr(sticker, "fileSHA256", None)
+        getattr(sticker, "fileSha256", None)
         or getattr(sticker, "fileSha256", None)
         or b""
     )

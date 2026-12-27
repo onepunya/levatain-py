@@ -9,9 +9,9 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import ExtendedTextMessage, Message
-from neonize.proto.Neonize_pb2 import Message as MessageEv, MessageInfo, MessageSource
-from neonize.utils import build_jid
+from src.wa.compat import ExtendedTextMessage, Message
+from tests.fakes import MessageEv, MessageInfo, MessageSource
+from src.wa.compat import build_jid
 
 from src.config import load_settings, set_config
 from src.core.handler import handler

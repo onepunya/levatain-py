@@ -246,7 +246,7 @@ async def _handle_sticker_command(sock, ctx) -> bool:
     sticker = getattr(inner, "stickerMessage", None) if inner is not None else None
     if sticker is None or not sticker.ListFields():
         return False
-    raw_hash = getattr(sticker, "fileSHA256", None) or getattr(sticker, "fileSha256", None) or b""
+    raw_hash = getattr(sticker, "fileSha256", None) or getattr(sticker, "fileSha256", None) or b""
     digest = bytes(raw_hash).hex()
     mapping = (ctx.db.get("settings") or {}).get("stickerCmds") or {}
     command = mapping.get(digest)

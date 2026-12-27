@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from PIL import Image
-from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import (
+from src.wa.compat import (
     ContextInfo,
     ExtendedTextMessage,
     ImageMessage,
@@ -55,14 +55,14 @@ class MediaSock(FakeSock):
 
 
 def make_media_event(caption, field, sender="628111111111", group=False, msg_id="MEDIA1"):
-    from neonize.proto.Neonize_pb2 import Message as MessageEv, MessageInfo, MessageSource
-    from neonize.utils import build_jid
+    from tests.fakes import MessageEv, MessageInfo, MessageSource
+    from src.wa.compat import build_jid
 
     chat = build_jid("1203630001", "g.us") if group else build_jid(sender, "s.whatsapp.net")
     sender_jid = build_jid(sender, "s.whatsapp.net")
     source = MessageSource(Chat=chat, Sender=sender_jid, SenderAlt=sender_jid, IsFromMe=False, IsGroup=group)
     value = (
-        StickerMessage(fileSHA256=b"\x00" * 32)
+        StickerMessage(fileSha256=b"\x00" * 32)
         if field == "stickerMessage"
         else ImageMessage(mimetype="image/png", caption=caption)
     )
@@ -130,8 +130,8 @@ async def main():
     sock.media = sticker
     sock.sent.clear()
     toimg_ctx = ContextInfo(
-        quotedMessage=Message(stickerMessage=StickerMessage(fileSHA256=b"\x00" * 32)),
-        stanzaID="Q0",
+        quotedMessage=Message(stickerMessage=StickerMessage(fileSha256=b"\x00" * 32)),
+        stanzaId="Q0",
         participant="628111111111@s.whatsapp.net",
     )
     toimg_ev = make_event("!toimg", sender="628111111111", msg_id="TI1")
@@ -193,8 +193,8 @@ async def main():
 
     digest = bytes.fromhex("aabbcc")
     reply_raw = Message(conversation="stiker")
-    quote_msg = Message(stickerMessage=StickerMessage(fileSHA256=digest))
-    ctx_info = ContextInfo(quotedMessage=quote_msg, stanzaID="Q1", participant="628111111111@s.whatsapp.net")
+    quote_msg = Message(stickerMessage=StickerMessage(fileSha256=digest))
+    ctx_info = ContextInfo(quotedMessage=quote_msg, stanzaId="Q1", participant="628111111111@s.whatsapp.net")
     text_inner = Message(extendedTextMessage=ExtendedTextMessage(text="!setsticker ping", contextInfo=ctx_info))
     ev = make_event("!setsticker ping", sender="628111111111", msg_id="SS1")
     ev.Message.CopyFrom(text_inner)
@@ -208,7 +208,7 @@ async def main():
     )
 
     sticker_cmd_ev = make_event("", sender="628111111111", msg_id="SS2")
-    sticker_cmd_ev.Message.CopyFrom(Message(stickerMessage=StickerMessage(fileSHA256=digest)))
+    sticker_cmd_ev.Message.CopyFrom(Message(stickerMessage=StickerMessage(fileSha256=digest)))
     sock.sent.clear()
     await handler(sock, sticker_cmd_ev)
     check("sticker trigger command", sock.sent and "ms" in sock.sent[-1][1].get("text", ""), str(sock.sent[-1:]))

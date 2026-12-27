@@ -2,7 +2,7 @@ import asyncio
 import tempfile
 from pathlib import Path
 
-from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message
+from src.wa.compat import Message
 
 from src.core.plugin import plugin
 from src.wa.jid import to_jid

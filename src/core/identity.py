@@ -70,7 +70,7 @@ def build_quoted(event, bot_nums) -> dict | None:
         "sender": sender,
         "text": text,
         "fromMe": digits(jid_number(sender)) in bot_set,
-        "stanzaId": ctx.stanzaID,
+        "stanzaId": ctx.stanzaId,
         "raw": {"message": quoted, "contextInfo": ctx},
     }
 

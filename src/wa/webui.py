@@ -4,7 +4,7 @@ import uuid
 from pathlib import Path
 
 from google.protobuf.json_format import ParseDict
-from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message
+from src.wa.compat import Message
 
 MAX_BYTES = 64 * 1024
 BOT_JID = "867051314767696@bot"
@@ -30,7 +30,7 @@ def build_webui(html: str, title: str = "WebUI") -> Message:
             "messageContextInfo": {
                 "deviceListMetadata": {},
                 "deviceListMetadataVersion": 2,
-                "botMetadata": {"botResponseID": response_id},
+                "botMetadata": {"botResponseId": response_id},
             },
             "botForwardedMessage": {
                 "message": {
@@ -41,7 +41,7 @@ def build_webui(html: str, title: str = "WebUI") -> Message:
                         "contextInfo": {
                             "forwardingScore": 1,
                             "isForwarded": True,
-                            "forwardedAiBotMessageInfo": {"botJID": BOT_JID},
+                            "forwardedAiBotMessageInfo": {"botJid": BOT_JID},
                             "forwardOrigin": "META_AI",
                         },
                     }

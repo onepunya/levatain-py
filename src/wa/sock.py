@@ -5,9 +5,9 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message as ProtoMessage
-from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import ExtendedTextMessage
-from neonize.utils import ParticipantChange
+from src.wa.compat import Message as ProtoMessage
+from src.wa.compat import ExtendedTextMessage
+from src.wa.compat import ParticipantChange
 
 from src.util.logger import logger
 from src.wa.jid import (
@@ -68,15 +68,15 @@ def message_text(event) -> str:
         doc = inner.documentWithCaptionMessage.message.documentMessage
         return doc.caption
     if inner.buttonsResponseMessage.ListFields():
-        return inner.buttonsResponseMessage.selectedButtonID
+        return inner.buttonsResponseMessage.selectedButtonId
     if inner.templateButtonReplyMessage.ListFields():
-        return inner.templateButtonReplyMessage.selectedID
+        return inner.templateButtonReplyMessage.selectedId
     if inner.listResponseMessage.ListFields():
-        return inner.listResponseMessage.singleSelectReply.selectedRowID
+        return inner.listResponseMessage.singleSelectReply.selectedRowId
     if inner.interactiveResponseMessage.ListFields():
         reply = inner.interactiveResponseMessage
         try:
-            params = json.loads(reply.nativeFlowResponseMessage.paramsJSON or "{}")
+            params = json.loads(reply.nativeFlowResponseMessage.paramsJson or "{}")
             picked = params.get("id") or params.get("selectedId") or params.get("rowId") or params.get("row_id")
         except (ValueError, AttributeError):
             picked = ""
@@ -105,7 +105,7 @@ def get_quoted_message(event):
 
 
 def media_has_source(media) -> bool:
-    for name in ("url", "URL", "directPath"):
+    for name in ("url", "directPath"):
         if getattr(media, name, "") or "":
             return True
     return bool(getattr(media, "mediaKey", b"") or b"")
@@ -148,7 +148,7 @@ def mentioned_jids(event) -> list[str]:
     if info is None:
         return []
     out: list[str] = []
-    for raw in info.mentionedJID:
+    for raw in info.mentionedJid:
         value = str(raw)
         if value and value not in out:
             out.append(value)
@@ -333,7 +333,7 @@ class Sock:
         if audio.mimetype in ("audio/ogg", "application/ogg"):
             audio.mimetype = "audio/ogg; codecs=opus"
         elif ptt:
-            audio.PTT = False
+            audio.ptt = False
         logger.info(f"[audio] mengirim {audio.mimetype} {audio.seconds}s")
         try:
             result = await asyncio.wait_for(self.client.send_message(jid, message), 60)
@@ -345,15 +345,8 @@ class Sock:
 
     async def send_presence_update(self, state: str, jid) -> None:
         try:
-            from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import ChatPresence, ChatPresenceMedia
-
-            value = {"composing": ChatPresence.COMPOSING, "paused": ChatPresence.PAUSED}.get(state)
-            if value is not None:
-                await self.client.send_chat_presence(
-                    to_jid(jid),
-                    value,
-                    ChatPresenceMedia.ChatPresenceMediaTEXT,
-                )
+            if state in ("composing", "paused"):
+                await self.client.send_chat_presence(to_jid(jid), state)
         except Exception:
             pass
 

@@ -18,7 +18,7 @@ def _chat(chat) -> str:
 
 def _key(key) -> str:
     if hasattr(key, "ID"):
-        return f"{_chat(key.remoteJID)}:{key.ID}"
+        return f"{_chat(key.remoteJid)}:{key.ID}"
     if isinstance(key, dict):
         return f"{_chat(key.get('remoteJid'))}:{key.get('id', '')}"
     return str(key)

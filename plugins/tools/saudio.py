@@ -145,7 +145,7 @@ async def _send_audio_sticker(sock, jid, audio_buf: bytes, visual_buf: bytes):
     if not audio_msg.HasField("audioMessage"):
         raise RuntimeError("build_audio_message did not fill audioMessage")
 
-    from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import FutureProofMessage, Message
+    from src.wa.compat import FutureProofMessage, Message
 
     sticker = sticker_msg.stickerMessage
     sticker.mimetype = "image/webp"

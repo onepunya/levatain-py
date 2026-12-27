@@ -175,12 +175,12 @@ async def main():
         str(sock.sent[-1:]),
     )
 
-    from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import AudioMessage, ContextInfo, ExtendedTextMessage
-    from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message as ProtoMessage
+    from src.wa.compat import AudioMessage, ContextInfo, ExtendedTextMessage
+    from src.wa.compat import Message as ProtoMessage
 
     ctx_info = ContextInfo(
         quotedMessage=ProtoMessage(audioMessage=AudioMessage(mimetype="audio/mpeg")),
-        stanzaID="Q5",
+        stanzaId="Q5",
         participant="628222222222@s.whatsapp.net",
     )
     ev = make_event("!bassboost", sender="628444444444", msg_id="E2")
