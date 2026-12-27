@@ -43,6 +43,7 @@ def unwrap_message(message, depth: int = 0):
         "viewOnceMessageV2Extension",
         "documentWithCaptionMessage",
         "editedMessage",
+        "associatedChildMessage",
     ):
         part = getattr(message, wrapper, None)
         if part is not None and part.ListFields() and part.message.ListFields():

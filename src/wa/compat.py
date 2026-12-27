@@ -24,6 +24,7 @@ from stareys._engine.messages.wa_message import WAMessage, WAMessageKey
 from stareys._engine.proto import WAProto_pb2 as proto
 
 from src.util.logger import logger
+from src.wa.fulltrace import FullTrace
 
 Message = proto.Message
 ContextInfo = proto.ContextInfo
@@ -197,6 +198,8 @@ class NewAClient:
         self._trace_buffer: list[str] = []
         self._trace_json = ""
         self.stareys.on_raw()(self._collect)
+        self.full = FullTrace()
+        self.stareys.on_raw()(self.full.event)
         self.me = None
         self.handlers: dict[str, object] = {}
         self._stopped = asyncio.Event()
@@ -258,7 +261,15 @@ class NewAClient:
 
     @property
     def tracing(self) -> bool:
-        return bool(self._trace_to)
+        return bool(self._trace_to) or self.full.active
+
+    def start_full_trace(self, chat) -> None:
+        self.stop_trace()
+
+        async def send(data: bytes, name: str):
+            return await self.send_document(parse(chat), data, filename=name, mimetype="text/plain")
+
+        self.full.start(send)
 
     def start_trace(self, chat) -> None:
         self.stop_trace()
@@ -266,6 +277,7 @@ class NewAClient:
         self._trace_task = asyncio.create_task(self._flush_trace())
 
     def stop_trace(self) -> None:
+        self.full.stop()
         self._trace_to = ""
         self._trace_buffer = []
         if self._trace_task:
@@ -328,6 +340,8 @@ class NewAClient:
         self._stopped.clear()
         await self.stareys.start()
         self._cache = install_cache(self.engine.socket)
+        self.engine.socket.events.on("node", self.full.incoming)
+        self.engine.socket.events.on("node.outgoing", self.full.outgoing)
         if self._trace_to:
             self.start_trace(self._trace_to)
         self.engine.on("messages.upsert", self._on_upsert)
@@ -441,9 +455,10 @@ class NewAClient:
                 message.conversation = text
         if ghost_mentions:
             self._mention(message, ghost_mentions, mentions_are_lids)
+        body = message.associatedChildMessage.message if message.HasField("associatedChildMessage") else message
         media = next((name[: -len("Message")] for name in
                       ("imageMessage", "videoMessage", "audioMessage", "stickerMessage",
-                       "documentMessage", "ptvMessage") if message.HasField(name)), None)
+                       "documentMessage", "ptvMessage") if body.HasField(name)), None)
         nodes = None
         if message.HasField("interactiveMessage") and message.interactiveMessage.HasField("nativeFlowMessage"):
             nodes = [_native_flow_biz_node()]
@@ -566,6 +581,23 @@ class NewAClient:
         sticker.width = sticker.height = 512
         self._quote(message, quoted)
         return message
+
+    async def sticker_react(self, chat, target, data, wrapped: bool = True) -> SendResult:
+        built = data
+        if isinstance(data, bytes):
+            built = await self.build_sticker_message(data, passthrough=True)
+        message = Message()
+        link = message.messageContextInfo.messageAssociation
+        link.associationType = proto.MessageAssociation.STICKER_ANNOTATION
+        key = link.parentMessageKey
+        key.remoteJid = str(parse(chat))
+        key.id = target.Info.ID
+        key.fromMe = target.Info.MessageSource.IsFromMe
+        if target.Info.MessageSource.IsGroup:
+            key.participant = str(target.Info.MessageSource.Sender)
+        holder = message.associatedChildMessage.message if wrapped else message
+        holder.stickerMessage.CopyFrom(built.stickerMessage)
+        return await self.send_message(chat, message)
 
     async def send_image(self, to, data, **kw):
         ghost, lids = kw.pop("ghost_mentions", None), kw.pop("mentions_are_lids", False)

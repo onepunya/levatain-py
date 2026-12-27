@@ -6,6 +6,7 @@ from src.core.praiseGate import hold, is_target, prompt_text
 from src.limits.limit import build_limit_card, check_and_consume
 from src.storage.db import save_db
 from src.util.logger import logger
+from src.wa import indicator
 from src.wa.messages import msg
 
 DEFAULT_COOLDOWN = 3
@@ -75,10 +76,7 @@ async def execute_command(sock, plugin, command: str, ctx, label: str | None = N
             return
     logger.cmd(ctx.primary_id, label)
     ctx.command = command
-    try:
-        await ctx.react("⏳")
-    except Exception:
-        pass
+    loading = await indicator.start(sock, ctx)
     ok = True
     try:
         if interface.get("botAdmin") and not ctx.is_bot_admin:
@@ -92,9 +90,6 @@ async def execute_command(sock, plugin, command: str, ctx, label: str | None = N
             await ctx.reply(msg("fail.generic", {"msg": f"{type(exc).__name__}: {exc}"}))
         except Exception:
             pass
-    try:
-        await ctx.react("✅" if ok else "❌")
-    except Exception:
-        pass
+    await indicator.finish(sock, ctx, loading, ok)
     user["hit"] = (user.get("hit", 0) or 0) + 1
     await save_db()
