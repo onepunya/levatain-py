@@ -91,7 +91,7 @@ def _image_variants(raw: bytes) -> list[tuple[str, bytes]]:
 async def solve_with_tesseract(base64_image: str) -> str:
     try:
         import pytesseract
-        from pytesseract import Output  # noqa: F401
+        from pytesseract import Output
     except ImportError as exc:
         raise SpeechmaError("pytesseract is not installed; moving on to 2Captcha", captcha=True) from exc
     encoded = re.sub(r"^data:image/\w+;base64,", "", base64_image)

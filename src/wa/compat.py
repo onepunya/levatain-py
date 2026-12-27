@@ -1,17 +1,21 @@
-"""Lapisan tipis: API bergaya neonize yang dipakai bot, di atas Stareys."""
-
 from __future__ import annotations
 
 import asyncio
 import io
 import json
 import mimetypes
+import os
+import os
+import re
 import shutil
 import tempfile
+import time
 from dataclasses import dataclass, field
 from enum import Enum
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace as NS
+from zoneinfo import ZoneInfo
 
 from PIL import Image
 from stareys import Client, Events
@@ -130,15 +134,79 @@ def thumbnail(data: bytes) -> bytes:
         return b""
 
 
+CACHE_TTL = 300.0
+
+
+def install_cache(socket) -> dict:
+    store: dict = {}
+    fetch_meta, fetch_devices = socket.group_metadata, socket.get_usync_devices
+
+    async def cached(key, fetch):
+        hit = store.get(key)
+        if hit and time.monotonic() - hit[0] < CACHE_TTL:
+            return hit[1]
+        value = await fetch()
+        if len(store) > 500:
+            store.clear()
+        store[key] = (time.monotonic(), value)
+        return value
+
+    async def group_metadata(jid: str):
+        return await cached(("group", jid), lambda: fetch_meta(jid))
+
+    async def get_usync_devices(jids, **kw):
+        key = ("devices", tuple(sorted(j for j in jids if j)), tuple(sorted(kw.items())))
+        return list(await cached(key, lambda: fetch_devices(jids, **kw)))
+
+    socket.group_metadata, socket.get_usync_devices = group_metadata, get_usync_devices
+    return store
+
+
+RAHASIA = ("creds.", "app_state.", "tctoken.", "message.decrypted", "messaging-history.", "connection.")
+
+
+def ringkas(data, batas: int = 240) -> str:
+    teks = re.sub(r"\d{7,}", lambda m: m[0][:3] + "***" + m[0][-2:], str(data))
+    return teks[:batas]
+
+
+HIDDEN_KEYS = ("secret", "mediakey", "sha256", "thumbnail", "devicelist", "messagecontextinfo",
+               "signature", "sidecar", "waveform", "token", "directpath", "url")
+
+
+def clean(value):
+    if isinstance(value, dict):
+        return {k: clean(v) for k, v in value.items()
+                if v not in (None, "", [], {}) and not any(h in str(k).lower().replace("_", "") for h in HIDDEN_KEYS)}
+    if isinstance(value, (list, tuple)):
+        return [clean(v) for v in value[:5]]
+    if isinstance(value, str) and len(value) > 120:
+        return value[:120] + "..."
+    return value
+
+
 class NewAClient:
-    """Method bernama sama dengan yang dulu dipanggil pada neonize."""
 
     def __init__(self, session_dir: str):
-        self.stareys = Client(session_dir, reconnect=True)
+        level = os.environ.get("STAREYS_LOG", "").strip().lower() or "silent"
+        self.stareys = Client(session_dir, reconnect=True, log_level=level)
+        if os.environ.get("STAREYS_TRACE", "").strip() == "1":
+            self.stareys.on_raw()(self._trace)
+        self._trace_to = ""
+        self._trace_task: asyncio.Task | None = None
+        self._trace_buffer: list[str] = []
+        self._trace_json = ""
+        self.stareys.on_raw()(self._collect)
         self.me = None
         self.handlers: dict[str, object] = {}
         self._stopped = asyncio.Event()
         self._tasks: set[asyncio.Task] = set()
+
+        if os.getenv("STAREYS_DEBUG") == "1":
+            @self.stareys.on_raw()
+            async def pantau(event):
+                isi = "(disembunyikan)" if event.name.startswith(RAHASIA) else ringkas(event.data)
+                logger.info(f"[debug] {event.name}: {isi}")
 
         @self.stareys.on(Events.QR_CODE)
         async def qr(event):
@@ -157,7 +225,84 @@ class NewAClient:
                 await self._fire("logged_out", NS())
                 self._stopped.set()
 
-    # --- siklus hidup -------------------------------------------------
+    async def _trace(self, event) -> None:
+        secret = ("creds.", "app_state.", "tctoken.", "message.decrypted", "messaging-history.")
+        body = "(disembunyikan)" if event.name.startswith(secret) else str(event.data)[:300]
+        logger.info(f"[trace] {event.name}: {body}")
+
+    TRACE_SKIP = ("creds.", "app_state.", "tctoken.", "messaging-history.", "message.decrypted",
+                  "messages.update", "message-receipt.", "presence.", "chats.", "contacts.",
+                  "lid-mapping.")
+
+    async def _collect(self, event) -> None:
+        if not self._trace_to or event.name.startswith(self.TRACE_SKIP) or len(self._trace_buffer) >= 30:
+            return
+        data = event.data
+        if event.name == "messages.upsert":
+            keys = [m.get("key", {}) for m in data.get("messages", [])] if isinstance(data, dict) else []
+            if all(k.get("fromMe", k.get("from_me")) for k in keys):
+                return
+        action = data.get("action", "") if isinstance(data, dict) else ""
+        label = f"{event.name} {action}".strip()
+        self._trace_buffer.append(label)
+        body = json.dumps(clean(data), indent=1, ensure_ascii=False, default=str).replace("```", "'''")
+        self._trace_json = body if len(body) <= 1800 else body[:1800] + "\n... (dipotong)"
+
+    INTRO = (
+        "⚡ *STAREYS LIVE LOG*\n▱▱▱▱▱ Booting logger...",
+        "⚡ *STAREYS LIVE LOG*\n▰▰▱▱▱ Hooking into engine...",
+        "⚡ *STAREYS LIVE LOG*\n▰▰▰▰▱ Monitoring WhatsApp protocol...",
+        "⚡ *STAREYS LIVE LOG*\n▰▰▰▰▰ Listening for triggered events",
+    )
+    EDIT_LIMIT = 14 * 60
+
+    @property
+    def tracing(self) -> bool:
+        return bool(self._trace_to)
+
+    def start_trace(self, chat) -> None:
+        self.stop_trace()
+        self._trace_to = str(parse(chat))
+        self._trace_task = asyncio.create_task(self._flush_trace())
+
+    def stop_trace(self) -> None:
+        self._trace_to = ""
+        self._trace_buffer = []
+        if self._trace_task:
+            self._trace_task.cancel()
+            self._trace_task = None
+
+    async def _new_panel(self):
+        chat = parse(self._trace_to)
+        sent = await self.send_message(chat, self.INTRO[0])
+        for frame in self.INTRO[1:]:
+            await asyncio.sleep(1.2)
+            await self.edit_message(chat, sent.ID, Message(conversation=frame))
+        return sent.ID
+
+    async def _flush_trace(self) -> None:
+        chat = parse(self._trace_to)
+        panel, born, total, rows = None, 0.0, 0, []
+        while self._trace_to and not self._stopped.is_set():
+            try:
+                if panel is None or time.monotonic() - born > self.EDIT_LIMIT:
+                    panel, born = await self._new_panel(), time.monotonic()
+                if self._trace_buffer:
+                    lines, self._trace_buffer = self._trace_buffer, []
+                    total += len(lines)
+                    stamp = datetime.now(ZoneInfo("Asia/Jakarta")).strftime("%H:%M:%S")
+                    rows = (rows + [f"`{stamp}` ▸ {line}" for line in lines])[-5:]
+                    text = ("⚡ *STAREYS LIVE LOG*\n_Monitoring WhatsApp protocol_\n\n"
+                            + "\n".join(rows)
+                            + f"\n\n```\n{self._trace_json}\n```"
+                            + f"\n\n🟢 Live · {total} events triggered")
+                    await self.edit_message(chat, panel, Message(conversation=text))
+            except Exception as exc:
+                logger.warn(f"[trace] gagal kirim: {exc}")
+                panel = None
+                await asyncio.sleep(30)
+            await asyncio.sleep(5)
+
     @property
     def engine(self):
         return self.stareys.engine
@@ -182,6 +327,9 @@ class NewAClient:
     async def connect(self) -> None:
         self._stopped.clear()
         await self.stareys.start()
+        self._cache = install_cache(self.engine.socket)
+        if self._trace_to:
+            self.start_trace(self._trace_to)
         self.engine.on("messages.upsert", self._on_upsert)
         self.engine.on("call", self._on_call)
         self.engine.on("group-participants.update", self._on_participants)
@@ -193,6 +341,8 @@ class NewAClient:
 
     async def stop(self) -> None:
         self._stopped.set()
+        if self._trace_task:
+            self._trace_task.cancel()
         await self.stareys.stop()
 
     async def PairPhone(self, phone: str, *_args) -> str:
@@ -206,7 +356,6 @@ class NewAClient:
         lid = parse(me.lid) if me.lid else None
         self.me = NS(JID=jid, LID=lid)
 
-    # --- event masuk --------------------------------------------------
     def _alt(self, jid: str) -> JID:
         alt = self.engine._alt_jid_preserve_device(jid)
         return parse(alt) if alt else JID("", "")
@@ -220,7 +369,7 @@ class NewAClient:
             sender = item.key.participant or chat
         alt = self._alt(sender)
         if not alt and is_group and sender.endswith("@lid"):
-            try:  # nomor telepon hanya tersedia lewat metadata grup
+            try:
                 await self.get_group_info(parse(chat))
             except Exception as exc:
                 logger.debug(f"[lid] {exc}")
@@ -252,6 +401,7 @@ class NewAClient:
             self._spawn(self._fire("call", NS(basicCallMeta=meta)))
 
     async def _on_participants(self, data) -> None:
+        self._cache.clear()
         people = [parse(p if isinstance(p, str) else p.get("id")) for p in data.get("participants", [])]
         action = data.get("action")
         event = NS(JID=parse(data["id"]), Name=NS(Name=""),
@@ -262,6 +412,7 @@ class NewAClient:
         self._spawn(self._fire("group_info", event))
 
     async def _on_groups_update(self, updates) -> None:
+        self._cache.clear()
         for item in updates:
             event = NS(JID=parse(item["id"]), Name=NS(Name=item.get("subject") or ""),
                        Join=[], Leave=[], Promote=[], Demote=[])
@@ -274,7 +425,6 @@ class NewAClient:
             info = NS(JID=parse(jid), GroupName=NS(Name=subject or ""))
             self._spawn(self._fire("joined_group", NS(GroupInfo=info)))
 
-    # --- kirim --------------------------------------------------------
     async def generate_message_id(self) -> str:
         import secrets
 
@@ -297,6 +447,7 @@ class NewAClient:
         nodes = None
         if message.HasField("interactiveMessage") and message.interactiveMessage.HasField("nativeFlowMessage"):
             nodes = [_native_flow_biz_node()]
+        mulai = time.monotonic()
         message_id = await self.engine._send_proto_message(
             jid, message,
             stanza_type="media" if media else "text",
@@ -304,6 +455,9 @@ class NewAClient:
             fanout=True, include_phash=False, wait_ack=False, timeout_s=30.0,
             additional_nodes=nodes,
         )
+        lama = time.monotonic() - mulai
+        if lama > 1.5:
+            logger.warn(f"[kirim] lambat {lama:.1f}s ke {jid.partition('@')[2]}")
         return SendResult(message_id)
 
     @staticmethod
@@ -473,7 +627,6 @@ class NewAClient:
     async def clear_chat(self, jid, item) -> None:
         await self.engine.clear_chat(str(parse(jid)), [item])
 
-    # --- grup dan profil ----------------------------------------------
     async def get_group_info(self, jid):
         meta = await self.engine.socket.group_metadata(str(parse(jid)))
         people = []
@@ -550,7 +703,6 @@ class NewAClient:
 
 
 def __getattr__(name: str):
-    """Tipe pesan lain (ImageMessage, dst.) diambil dari proto."""
     found = getattr(proto.Message, name, None)
     if found is None:
         raise AttributeError(name)
