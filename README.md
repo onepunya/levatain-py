@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/onepunya/levatain-py/main/assets/sc.jpg" width="260" alt="Levatain">
+  <img src="https://raw.githubusercontent.com/onepunya/onepunya/refs/heads/main/IMG-20261218-WA6542.jpg" width="260" alt="Levatain">
 </p>
 
 <h1 align="center">LEVATAIN-PY</h1>
