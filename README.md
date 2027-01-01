@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/Stareys-0.1.2-25D366?logo=whatsapp&logoColor=white" alt="Stareys">
-  <img src="https://img.shields.io/badge/Plugin-115-success" alt="Plugin">
-  <img src="https://img.shields.io/badge/Command-286-informational" alt="Command">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Stareys-%E2%89%A50.1.2-25D366?logo=whatsapp&logoColor=white" alt="Stareys">
+  <img src="https://img.shields.io/badge/Plugin-110-success" alt="Plugin">
+  <img src="https://img.shields.io/badge/Command-280%2B-informational" alt="Command">
 </p>
 
 ---
@@ -24,6 +24,7 @@
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Running](#running)
+- [Voice Call AI](#voice-call-ai-experimental)
 - [Folder Structure](#folder-structure)
 - [Adding a Plugin](#adding-a-plugin)
 - [Notes](#notes)
@@ -39,12 +40,14 @@
 - **RPG**: 64 game commands in English and Indonesian.
 - **Limits and plans**: daily limits, registration, and Basic/Pro/Max plans.
 - **Owner**: bot control commands, including maintenance mode for the whole bot, a command, or a category (`.mt`).
+- **Voice call AI**: two-way phone conversation with Gemini Live (experimental).
 - **Dashboard**: web panel on port 2000, optionally through Cloudflare Tunnel.
 - **Reactions and typing**: every command gets a reaction, and the AI agent shows a typing status.
 
 ## Requirements
 
-- Python 3.10 or newer
+- Python 3.11 or newer
+- [Stareys](https://github.com/onepunya/stareys) 0.1.2 or newer (installed by `uv sync`)
 - `ffmpeg` (stickers, audio, media conversion)
 - Captcha OCR: Linux servers get Tesseract with the `tesserocr` package; on Termux run `pkg install tesseract`
 - A WhatsApp number for pairing
@@ -117,6 +120,7 @@ python scripts/check_plugins.py
 │   ├── audiochanger/
 │   ├── download/
 │   ├── fun/
+│   ├── general/
 │   ├── group/
 │   ├── limit/
 │   ├── main/
@@ -127,9 +131,14 @@ python scripts/check_plugins.py
 ├── src/
 │   ├── ai/               # Gemini and agent
 │   ├── api/              # External service clients
+│   ├── calls/            # Voice call AI and the Go call device
 │   ├── core/             # Context, handler, loader, plugin
+│   ├── dashboard/        # Web panel and tunnel
 │   ├── groups/           # Group features
+│   ├── limits/           # Daily limits
+│   ├── media/            # Media size limit
 │   ├── menu/             # Menu and command catalog
+│   ├── rpg/              # RPG game logic
 │   ├── runtime/          # Connection, listeners, scheduler
 │   ├── storage/          # Database
 │   ├── wa/               # WhatsApp helpers (sock, messages, cache)
@@ -176,12 +185,35 @@ Inside `run`, `ctx` gives you:
 - Limit and user data are stored in `database/`.
 - Logs are written to `logs/`.
 
-## Voice Call Test (experimental)
+## Voice Call AI (experimental)
 
-Requires `ffmpeg`, a recent Go toolchain for one build, and `GEMINI_API_KEY` or `GEMINI_COOKIE`.
+Talk to the bot on a WhatsApp voice call. With a Gemini API key the audio streams both ways: Gemini decides when to answer, and you can interrupt it.
 
-1. Build: `sh src/calls/device/build.sh`. To build on another machine for a Linux x86 panel: `GOOS=linux GOARCH=amd64 sh src/calls/device/build.sh`, then upload `src/calls/device/callbridge`.
-2. Pair: `.call pair 628xx` (bot number), enter the code under Linked devices.
-3. Test: `.call hello, who are you?`
+**Needs:** `ffmpeg`, `CALL_GEMINI_API_KEY` (or `GEMINI_API_KEY`), and Linux x86_64 or arm64. The call device (Go) is built automatically on first use and again when `main.go` or `build.sh` changes. This takes a few minutes and needs internet.
 
-The bridge is a separate linked device with its own session in `session/callbridge.db`. It cannot call its own number.
+1. Pair the call device: `.call pair 628xx` (bot number), then enter the code under **Linked devices**.
+2. Call the owner: `.call`
+3. Auto answer: `.call answer on|owner|off`
+4. Stop: `.call off`, or all commands: `.call help`
+
+To hang up by voice, say for example "udah dulu", "matiin", "tutup teleponnya", or "bye".
+
+| Variable | Description |
+| --- | --- |
+| `CALL_LIVE_MODEL` | Live model, default `gemini-live-1`. `.env.example` uses `gemini-4-live`. |
+| `CALL_LIVE_VOICE` | Gemini voice, default `Kore`. |
+| `CALL_LIVE_SILENCE_MS` | Silence before Gemini answers. Empty = server default. |
+| `CALL_INFO` | Extra instructions, such as the language or answer length. |
+| `CALL_GREETING` | Opening sentence. |
+| `CALL_TTS` | Fallback voice: `edge` (default), `speechma`, or `naga`. |
+| `CALL_VAD_RMS` | Fallback speech threshold, default `0.015`. |
+| `CALLBRIDGE_BIN` | Path to a prebuilt call device. |
+
+If the Live session fails, the call falls back to turn-by-turn answers with TTS.
+
+Notes:
+
+- The call device is a separate linked device with its own session in `session/callbridge.db`. It cannot call its own number.
+- Earphones help: echo can interrupt the AI.
+- Free tier limits depend on the model, and Google may use free tier audio to improve its products. Tell callers if others use your bot.
+- Logs: `logs/callbridge.log` and `logs/callbridge-build.log`.

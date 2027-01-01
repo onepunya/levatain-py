@@ -11,7 +11,7 @@ from src.util.logger import logger
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = ("plugins", "src", "tests", "assets")
 ROOT_FILES = ("index.py", "magic.py", "pyproject.toml", "uv.lock", "dev.py", "start.py", "README.md", ".env.example", ".gitignore", "LICENSE")
-SUFFIXES = {".py", ".html", ".md", ".txt", ".css", ".js", ".json"}
+SUFFIXES = {".py", ".go", ".sh", ".html", ".md", ".txt", ".css", ".js", ".json"}
 
 
 def is_enabled() -> bool:
