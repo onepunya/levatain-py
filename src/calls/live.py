@@ -5,6 +5,7 @@ import base64
 import io
 import json
 import os
+import re
 import time
 import wave
 from array import array
@@ -16,6 +17,13 @@ URL = (
     "google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
 )
 CHUNK = 3200  # 100 ms of 16 kHz 16-bit mono
+
+
+GOODBYE = re.compile(
+    r"\b(matiin|matikan|tutup (aja |saja )?(tele?pon|panggilan|call)\w*|tutup (dulu|aja|ya)|(udah|sudah) dulu|"
+    r"dadah|bye|sampai (jumpa|nanti)|hang ?up|end (the )?call)\b",
+    re.IGNORECASE,
+)
 
 
 def api_key() -> str:
@@ -61,6 +69,11 @@ class Session:
 
         if self.auto:
             del setup["realtimeInputConfig"]
+            setup["systemInstruction"]["parts"].append(
+                {"text": "Only when the caller clearly says goodbye or asks to hang up, say one short goodbye, then call end_call."}
+            )
+            setup["inputAudioTranscription"] = {}
+            setup["tools"] = [{"functionDeclarations": [{"name": "end_call", "description": "Hang up this phone call."}]}]
             silence = os.environ.get("CALL_LIVE_SILENCE_MS")
             if silence:
                 setup["realtimeInputConfig"] = {"automaticActivityDetection": {"silenceDurationMs": int(silence)}}
@@ -94,7 +107,7 @@ class Session:
         await self._send({"realtimeInput": {"activityEnd": {}}})
         return await asyncio.wait_for(self._receive(), timeout=30)
 
-    async def duplex(self, mic: asyncio.Queue, play, flush, said) -> None:
+    async def duplex(self, mic: asyncio.Queue, play, flush, said, hangup) -> None:
         """Stream both directions at once until the socket fails or the task is cancelled."""
 
         async def send() -> None:
@@ -104,8 +117,23 @@ class Session:
 
         async def receive() -> None:
             pending, words = bytearray(), []
+            heard = ""  # ucapan terakhir penelepon
+            wants = closed = False  # diminta tutup / sudah menutup
             while True:
-                content = json.loads(await self.socket.recv()).get("serverContent") or {}
+                message = json.loads(await self.socket.recv())
+                spoken = (message.get("serverContent") or {}).get("inputTranscription") or {}
+                heard = (heard + (spoken.get("text") or ""))[-120:]
+                wants = wants or bool(GOODBYE.search(heard))
+                for call in (message.get("toolCall") or {}).get("functionCalls") or []:
+                    if call.get("name") == "end_call":
+                        allowed = wants
+                        logger.warn(f"[call] end_call {'diterima' if allowed else 'ditolak'}, terdengar: {heard!r}")
+                        result = "ok" if allowed else "Rejected: the caller did not ask to hang up. Keep talking."
+                        reply = {"id": call.get("id"), "name": "end_call", "response": {"result": result}}
+                        await self._send({"toolResponse": {"functionResponses": [reply]}})
+                content = message.get("serverContent") or {}
+                if closed:
+                    continue  # abaikan balasan susulan supaya tidak dobel
                 if content.get("interrupted"):
                     pending.clear()
                     await flush()
@@ -119,8 +147,14 @@ class Session:
                     await play(to_16k(bytes(pending[:usable])))
                     del pending[:usable]
                 if content.get("turnComplete") or content.get("interrupted"):
-                    if answer := "".join(words).strip():
+                    answer = "".join(words).strip()
+                    if answer:
                         await said(answer)
+                    # tutup setelah salam penutup selesai, dengan atau tanpa end_call
+                    if content.get("turnComplete") and answer and (wants or GOODBYE.search(answer)):
+                        logger.warn(f"[call] AI menutup panggilan, terdengar: {heard!r}")
+                        closed = True
+                        await hangup()
                     words.clear()
 
         tasks = [asyncio.create_task(send()), asyncio.create_task(receive())]

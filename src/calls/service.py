@@ -217,9 +217,13 @@ class CallService:
         async def said(answer: str) -> None:
             self._spawn(self._say(call["chat"], f"📞 AI: {answer}"))
 
+        async def hangup() -> None:
+            await bridge.send(cmd="bye", id=call_id)
+
         try:
             session = await call["live"]
-            await session.duplex(call["mic"], play, flush, said)
+            logger.warn("[call] mode duplex aktif")
+            await session.duplex(call["mic"], play, flush, said, hangup)
         except Exception as exc:
             logger.warn(f"[call] duplex failed, using default AI: {type(exc).__name__}: {exc}")
             if call.get("live"):
