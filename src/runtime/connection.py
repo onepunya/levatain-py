@@ -162,7 +162,21 @@ class Bot:
             start_background_jobs()
         except Exception as exc:
             logger.error(f"Background jobs failed: {type(exc).__name__}: {exc}")
+        try:
+            from src.calls.service import service as calls
+
+            async def notify(chat_id, text):
+                await self.sock.send_message(chat_id, {"text": text})
+
+            self.call_task = asyncio.create_task(calls.restore(self.settings, notify))
+            self.call_task.add_done_callback(self._on_calls_restored)
+        except Exception as exc:
+            logger.error(f"Call device failed: {type(exc).__name__}: {exc}")
         logger.info(f"Connected as {info} | {len(plugins)} commands | Owner: {self.settings.owner_number or '(not set)'}")
+
+    def _on_calls_restored(self, task) -> None:
+        if not task.cancelled() and task.exception():
+            logger.error(f"Call device failed: {task.exception()}")
 
     async def _on_disconnected(self, client, event) -> None:
         self.attempt_connected = False
@@ -238,6 +252,12 @@ class Bot:
 
             stop_tunnel()
             stop_dashboard()
+        except Exception:
+            pass
+        try:
+            from src.calls.device.bridge import bridge
+
+            await bridge.stop()
         except Exception:
             pass
         client = self.client

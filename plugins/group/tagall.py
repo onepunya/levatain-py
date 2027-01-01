@@ -2,16 +2,9 @@ from src.core.plugin import plugin
 from src.wa.jid import jid_number, jid_to_string
 
 
-def _participant_id(participant) -> str:
-    phone = getattr(participant, "PhoneNumber", None)
-    if phone is not None and phone.User:
-        return jid_to_string(phone)
-    return jid_to_string(participant.JID)
-
-
 async def run(sock, ctx):
     text = " ".join(ctx.body.split(" ")[1:]) or "📢 Attention!"
-    mentions = [_participant_id(participant) for participant in ctx.participants]
+    mentions = [jid_to_string(participant.JID) for participant in ctx.participants]
     if ctx.command == "tagall":
         tags = " ".join(f"@{jid_number(value)}" for value in mentions)
         await ctx.reply(f"{text}\n\n{tags}", {"mentions": mentions})

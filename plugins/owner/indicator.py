@@ -21,8 +21,7 @@ async def run(sock, ctx):
 PLUGIN = (
     plugin("setloading", "setdone", "resetindicator")
     .in_("owner")
-    .desc("Custom sticker for loading and done")
-    .prefix_only()
+    .desc("Custom sticker for loading and done")    
     .owner_only()
     .run(run)
 )

@@ -3,7 +3,7 @@ import json
 import re
 import time
 
-from src.ai import attachments, browser, extra_tools, more_tools, site_deploy, user_tools
+from src.ai import attachments, browser, extra_tools, more_tools, selfcheck, site_deploy, user_tools
 from src.ai.engine import intent
 from src.ai.tools import clip, get_tool, redact, run_tool
 from src.config import config_ref
@@ -16,15 +16,51 @@ TAINT = "Blocked: untrusted web/file content was read in this run, so tools that
 _DENY = r"(?:ng?gak|tidak|tak|belum|gak|ga|no|not|don't|can't|cannot)"
 _TOOL = r"(?:tools?\b|sandbox_\w+|site_deploy|send_file)"
 FALSE_REFUSAL = re.compile(rf"\b{_DENY}\b[^.!?\n]{{0,40}}{_TOOL}|{_TOOL}[^.!?\n]{{0,60}}\b{_DENY}\s+(?:aktif|tersedia|ada|active|available)\b", re.I)
+# "aku tidak bisa menjalankan curl / mengakses endpoint itu" tanpa mencoba tool sama sekali
+CANT_ACT = re.compile(
+    rf"\b(?:aku|saya|gue|gw|i)\b[^.!?\n]{{0,20}}\b{_DENY}(?!\w)[^.!?\n]{{0,25}}"
+    r"\b(?:menjalankan|jalankan|mengakses|akses|membuka|buka|mengecek|cek|memanggil|run|execute|access|open|call|fetch)\b"
+    r"[^.!?\n]{0,40}\b(?:curl|endpoint|api|url|link|perintah|command|terminal|server|script|kode|code|file)\b",
+    re.I,
+)
 RETRY = (
     "[SYSTEM CHECK] That answer is wrong. The tools listed under AGENT TOOLS ARE active: the bot runs them "
     "when you put them in the JSON \"command\"/\"args\" fields. They are not native functions. "
-    "Do the owner's last request now, replying with JSON only."
+    "Do the user's last request now, replying with JSON only. If truly no listed tool fits, say so briefly."
 )
 
 
 def is_false_refusal(text) -> bool:
-    return bool(FALSE_REFUSAL.search(re.sub(r"[*`]", "", str(text or ""))))
+    plain = re.sub(r"[*`]", "", str(text or "")).replace("’", "'")
+    return any(p.search(plain) for p in (FALSE_REFUSAL, CANT_ACT, selfcheck.CANNED, selfcheck.NO_ACCESS))
+
+
+MAX_SELF_RETRY = 2
+
+
+async def ask(text: str, history: list, user: dict, scratch: list) -> dict:
+    """intent() yang mengecek jawabannya sendiri dan mengulang kalau salah."""
+    owner = bool(user.get("is_owner"))
+    extra: list = []
+    for attempt in range(MAX_SELF_RETRY + 1):
+        # percobaan terakhir: buang riwayat lama yang mungkin menular
+        past = history[-2:] if attempt == MAX_SELF_RETRY else history
+        result = await intent(text, past, user, [*scratch, *extra])
+        broken = bool(result.get("error"))
+        refused = not extract_calls(result, owner, 1) and is_false_refusal(selfcheck.answer_text(result))
+        if not (broken or refused):
+            return result
+        if attempt == MAX_SELF_RETRY:
+            break
+        logger.warn(f"[AI] self-check: {'error' if broken else 'penolakan palsu'}, percobaan ulang {attempt + 1}")
+        if broken:
+            await asyncio.sleep(1.5 * (attempt + 1))
+        else:
+            extra = [{"role": "assistant", "content": result.get("message") or "-"}, {"role": "user", "content": RETRY}]
+    # Penolakan bawaan model tidak diteruskan; jawaban jujur lain tetap dikirim apa adanya
+    if not result.get("error") and selfcheck.CANNED.search(selfcheck.answer_text(result)):
+        return {"command": "chat", "args": "", "message": selfcheck.GIVE_UP, "error": True}
+    return result
 
 
 def extract_calls(result: dict, is_owner: bool, parallel: int) -> list[dict]:
@@ -93,8 +129,8 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
     scratch, steps, seen = [], [], {}
     fails: dict[str, int] = {}
     ctx["tainted"] = False
-    if owner:
-        history = [h for h in history if h.get("role") != "assistant" or not is_false_refusal(h.get("content"))]
+    text = selfcheck.expand_choice(text, history)
+    history = [h for h in history if h.get("role") != "assistant" or not is_false_refusal(h.get("content"))]
     if helpers:
         try:
             brief = await helpers()
@@ -103,12 +139,7 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
             logger.warn(f"[duo] {type(exc).__name__}: {exc}")
         if brief:
             scratch.append({"role": "user", "content": f"[INTENT NOTE from a helper; if it disagrees with my message, follow my message]\n{brief}\n[/INTENT NOTE]"})
-    result = await intent(text, history, user, scratch)
-    if owner and not extract_calls(result, owner, 1) and is_false_refusal(result.get("message")):
-        logger.warn("[AI] model claimed it has no tools, asking again")
-        scratch.append({"role": "assistant", "content": result["message"]})
-        scratch.append({"role": "user", "content": RETRY})
-        result = await intent(text, history, user, scratch)
+    result = await ask(text, history, user, scratch)
 
     first = [c["command"] for c in extract_calls(result, owner, settings.agent_max_parallel)]
     logger.info(f"[AI] tools requested: {', '.join(first) or 'none (answering directly)'}")
@@ -116,7 +147,7 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
     while calls := extract_calls(result, owner, settings.agent_max_parallel):
         if len(steps) >= max_steps or time.monotonic() > deadline:
             scratch.append({"role": "user", "content": LIMIT})
-            result = await intent(text, history, user, scratch)
+            result = await ask(text, history, user, scratch)
             if extract_calls(result, owner, 1):
                 result = {"command": "chat", "args": "", "message": "⚠️ Step limit reached, the task is not finished."}
             break
@@ -175,7 +206,7 @@ async def run_agent_loop(text: str, history: list, user: dict, ctx: dict, notify
         shown = [{"command": c["command"], "args": redact(c["args"])} for c in batch]
         scratch.append({"role": "assistant", "content": json.dumps({"command": "chat", "tools": shown}, ensure_ascii=False)})
         scratch.append({"role": "user", "content": "\n".join(blocks) + "\n" + CONTINUE})
-        result = await intent(text, history, user, scratch)
+        result = await ask(text, history, user, scratch)
 
     for key in ("message", "args"):
         result[key] = redact(result.get(key, ""))

@@ -89,6 +89,8 @@ async def handler(sock, event) -> None:
         db["groups"].pop(bad, None)
     merge_alternate_user(db, primary_id, identity["alt_id"])
     ensure_user(db, primary_id, event)
+    if event.Info.Pushname:
+        db["users"][primary_id]["pushname"] = event.Info.Pushname[:60]
     if identity["jid"]:
         db["users"][primary_id]["jid"] = identity["jid"]
     if identity["lid"]:

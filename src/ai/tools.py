@@ -3,6 +3,7 @@ import asyncio
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import sys
@@ -343,9 +344,23 @@ def format_response(result: dict) -> str:
     return f"HTTP {result['status']} {result['url']}\n{clip(text)}"
 
 
-@tool("httpget", "HTTP GET for APIs and status checks. args: url", aliases=("fetch", "http_get"), parallel_safe=True, untrusted=True)
+def url_from_curl(args: str) -> str:
+    """Terima URL polos atau perintah `curl` GET yang ditempel apa adanya."""
+    text = args.strip()
+    if not text.lower().startswith("curl "):
+        return text
+    tokens = shlex.split(text.replace("\\\n", " "))
+    if any(t in ("-d", "--data", "--data-raw", "-F", "-H", "--header", "POST", "PUT", "DELETE") for t in tokens):
+        raise ValueError("This curl needs headers or a body: use http_post instead.")
+    for token in tokens[1:]:
+        if token.startswith(("http://", "https://")):
+            return token
+    raise ValueError("No URL found in the curl command.")
+
+
+@tool("httpget", "HTTP GET for APIs and status checks. args: url (or a pasted curl GET command)", aliases=("fetch", "http_get", "curl"), parallel_safe=True, untrusted=True)
 async def httpget(args, ctx):
-    return format_response(await web.safe_fetch(args.strip()))
+    return format_response(await web.safe_fetch(url_from_curl(args)))
 
 
 @tool("http_post", "HTTP POST. Line 1 URL, optional 'Header: value' lines, blank line, body", aliases=("post",), dangerous=True, untrusted=True)

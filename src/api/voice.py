@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import shutil
 import subprocess
 import tempfile
@@ -94,14 +95,38 @@ async def naga_tts(text: str, voice: str | None = None, model: str | None = None
     raise VoiceError(last)
 
 
+async def edge_tts_audio(text: str, voice: str | None = None) -> bytes:
+    import edge_tts
+
+    chosen = voice or os.environ.get("EDGE_TTS_VOICE") or "id-ID-GadisNeural"
+    audio = bytearray()
+
+    async def collect():
+        async for chunk in edge_tts.Communicate(text, chosen).stream():
+            if chunk["type"] == "audio":
+                audio.extend(chunk["data"])
+
+    await asyncio.wait_for(collect(), timeout=30)
+    if len(audio) < 100:
+        raise VoiceError("Edge TTS returned empty audio.")
+    return bytes(audio)
+
+
 async def generate_voice_note(text: str, voice: str | None = None) -> bytes:
+    if not voice or voice.endswith("Neural"):
+        try:
+            return await edge_tts_audio(text, voice)
+        except Exception as exc:
+            logger.warn(f"[tts] Edge failed ({type(exc).__name__}: {exc}), trying the others...")
+        voice = None
     settings = config_ref()
     chosen = voice or "Shimmer"
     speechma_voice = settings.speechma_voice if chosen in ("Shimmer", "bella", None, "") else chosen
     try:
+        from src.api.ocr import has_local_ocr
         from src.api.speechma import SpeechmaError, _captcha_key, synthesize
 
-        if not (shutil.which("tesseract") or _captcha_key()):
+        if not (has_local_ocr() or _captcha_key()):
             raise RuntimeError("no CAPTCHA solver")
 
         timeout_ms = max(1000, int(os.environ.get("SPEECHMA_TIMEOUT_MS", "55000")))

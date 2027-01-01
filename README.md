@@ -46,7 +46,7 @@
 
 - Python 3.10 or newer
 - `ffmpeg` (stickers, audio, media conversion)
-- `tesseract` (optional, captcha OCR)
+- Captcha OCR: Linux servers get Tesseract with the `tesserocr` package; on Termux run `pkg install tesseract`
 - A WhatsApp number for pairing
 
 ## Installation
@@ -175,3 +175,13 @@ Inside `run`, `ctx` gives you:
 - The dashboard and tunnel only run when `DASHBOARD_PASSWORD` is set.
 - Limit and user data are stored in `database/`.
 - Logs are written to `logs/`.
+
+## Voice Call Test (experimental)
+
+Requires `ffmpeg`, a recent Go toolchain for one build, and `GEMINI_API_KEY` or `GEMINI_COOKIE`.
+
+1. Build: `sh src/calls/device/build.sh`. To build on another machine for a Linux x86 panel: `GOOS=linux GOARCH=amd64 sh src/calls/device/build.sh`, then upload `src/calls/device/callbridge`.
+2. Pair: `.call pair 628xx` (bot number), enter the code under Linked devices.
+3. Test: `.call hello, who are you?`
+
+The bridge is a separate linked device with its own session in `session/callbridge.db`. It cannot call its own number.

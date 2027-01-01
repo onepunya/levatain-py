@@ -12,3 +12,8 @@ media/
 *.log
 .levatain/
 .aisong-session.json
+
+src/calls/device/callbridge
+src/calls/device/go.mod
+src/calls/device/go.sum
+src/calls/device/.stamp

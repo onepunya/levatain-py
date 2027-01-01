@@ -5,6 +5,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from src.ai.client import chat
+from src.ai.selfcheck import clean
 from src.ai.tools import tools_prompt
 from src.config import config_ref
 from src.util.logger import logger
@@ -50,8 +51,10 @@ def unlink(text: str) -> str:
 
 
 def parse_reply(text: str) -> dict:
-    text = re.sub(r"<think>.*?(</think>|$)", "", str(text or ""), flags=re.S | re.I).strip()
-    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text).strip()
+    text = clean(re.sub(r"<think>.*?(</think>|$)", "", str(text or ""), flags=re.S | re.I))
+    # Lepas fence hanya kalau membungkus JSON; blok kode di jawaban biasa jangan dipotong.
+    if re.match(r"```(?:json)?\s*\{", text):
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text).strip()
     data = None
     start = text.find("{")
     if start != -1:

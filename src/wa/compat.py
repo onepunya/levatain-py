@@ -25,6 +25,7 @@ from stareys._engine.proto import WAProto_pb2 as proto
 
 from src.util.logger import logger
 from src.wa.fulltrace import FullTrace
+from src.wa.hosted import skip_hosted_devices
 
 Message = proto.Message
 ContextInfo = proto.ContextInfo
@@ -340,6 +341,7 @@ class NewAClient:
         self._stopped.clear()
         await self.stareys.start()
         self._cache = install_cache(self.engine.socket)
+        skip_hosted_devices(self.engine.socket)
         self.engine.socket.events.on("node", self.full.incoming)
         self.engine.socket.events.on("node.outgoing", self.full.outgoing)
         if self._trace_to:
@@ -478,7 +480,8 @@ class NewAClient:
     @staticmethod
     def _mention(message, ghost: str, lids: bool) -> None:
         server = "lid" if lids else USER
-        jids = [f"{token.lstrip('@')}@{server}" for token in ghost.split()]
+        tokens = [token.lstrip("@") for token in ghost.split()]
+        jids = [token if "@" in token else f"{token}@{server}" for token in tokens]
         for name in ("extendedTextMessage", "imageMessage", "videoMessage", "documentMessage"):
             if message.HasField(name):
                 getattr(message, name).contextInfo.mentionedJid.extend(jids)

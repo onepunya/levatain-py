@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
+from src.api.ocr import read_digits
 from src.config import config_ref
 from src.util.logger import logger
 
@@ -89,11 +90,6 @@ def _image_variants(raw: bytes) -> list[tuple[str, bytes]]:
 
 
 async def solve_with_tesseract(base64_image: str) -> str:
-    try:
-        import pytesseract
-        from pytesseract import Output
-    except ImportError as exc:
-        raise SpeechmaError("pytesseract is not installed; moving on to 2Captcha", captcha=True) from exc
     encoded = re.sub(r"^data:image/\w+;base64,", "", base64_image)
     try:
         raw = base64.b64decode(encoded)
@@ -106,14 +102,10 @@ async def solve_with_tesseract(base64_image: str) -> str:
         for name, data in variants:
             try:
                 image = Image.open(io.BytesIO(data))
-                text = await asyncio.to_thread(
-                    pytesseract.image_to_string,
-                    image,
-                    config="--psm 7 -c tessedit_char_whitelist=0123456789 -c user_defined_dpi=300",
-                )
+                text = await read_digits(image)
             except Exception as exc:
                 if name == "original":
-                    logger.warn(f"[speechma] Tesseract OCR failed: {exc}")
+                    logger.warn(f"[speechma] Tesseract OCR failed: {type(exc).__name__}: {exc}")
                 continue
             digits = re.sub(r"\D", "", text or "")
             seen.append(f"{name}={digits or '-'}")
@@ -170,7 +162,7 @@ async def solve_captcha(image: str) -> str:
             raise SpeechmaError(f"2Captcha mengembalikan kode bukan {CAPTCHA_LEN} digit", captcha=True)
         logger.info("[speechma] 2Captcha succeeded")
         return code
-    raise SpeechmaError("Failed to solve CAPTCHA. Install Tesseract + pytesseract or set TWOCAPTCHA_KEY", captcha=True)
+    raise SpeechmaError("Failed to solve CAPTCHA. Check the [speechma] OCR log or set TWOCAPTCHA_KEY", captcha=True)
 
 
 async def fetch_captcha(client: httpx.AsyncClient) -> dict[str, Any]:

@@ -211,9 +211,17 @@ class Sock:
     def bot_numbers(self) -> list[str]:
         numbers: list[str] = []
         me = getattr(self.client, "me", None)
+        if me is None or not getattr(me, "LID", None):
+            refresh = getattr(self.client, "_load_me", None)
+            if refresh:
+                refresh()
+                me = getattr(self.client, "me", None)
         if me is None:
             return numbers
-        for value in (getattr(me, "JID", None), getattr(me, "LID", None)):
+        alias = getattr(self.client, "_alt", None)
+        jid = getattr(me, "JID", None)
+        mapped = alias(str(jid)) if alias and jid else None
+        for value in (jid, getattr(me, "LID", None), mapped):
             if value is not None:
                 number = jid_number(value)
                 if number and number not in numbers:
@@ -234,7 +242,9 @@ class Sock:
             content = {"text": content}
         content = dict(content or {})
         mentions = content.get("mentions") or []
-        ghost = " ".join(f"@{jid_number(item)}" for item in mentions if jid_number(item)) or None
+        ghost = " ".join(
+            f"@{jid_to_string(item) if hasattr(item, 'User') else item}" for item in mentions if jid_number(item)
+        ) or None
         lids = any(
             (jid_to_string(item) if hasattr(item, "User") else str(item)).endswith("@lid")
             for item in mentions
