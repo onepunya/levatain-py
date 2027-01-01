@@ -10,7 +10,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/Stareys-0.1.1-25D366?logo=whatsapp&logoColor=white" alt="Stareys">
+  <img src="https://img.shields.io/badge/Stareys-0.1.2-25D366?logo=whatsapp&logoColor=white" alt="Stareys">
   <img src="https://img.shields.io/badge/Plugin-115-success" alt="Plugin">
   <img src="https://img.shields.io/badge/Command-286-informational" alt="Command">
 </p>
